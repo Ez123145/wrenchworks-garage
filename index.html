@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V47</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V48</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V47</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V48</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -7541,7 +7541,12 @@ const SLOTS=[
   {id:'rotary',name:'Twin-rotor rotary',price:9000,lvl:4,base:{hp:255,tq:165,rpk:8000,red:9500,cyl:4},wt:-60,sty:7,snd:.2,info:'Tiny, light and revs to the moon. Brap brap.'},
   {id:'jz',name:'3.0 twin-cam inline-six',price:11000,lvl:4,base:{hp:320,tq:315,rpk:5800,red:7200,cyl:6},wt:60,sty:8,snd:.1,info:'A legend. Handles huge boost.'},
   {id:'ls',name:'6.2 small-block V8',price:14000,lvl:5,base:{hp:430,tq:425,rpk:5900,red:6600,cyl:8},wt:40,sty:8,snd:.2,info:'The swap that fits everything. Big torque everywhere.'},
-  {id:'hemi',name:'6.2 supercharged crate V8',price:32000,lvl:7,base:{hp:707,tq:650,rpk:6000,red:6500,cyl:8},wt:120,sty:12,snd:.35,info:'Over 700 horsepower straight out of the crate.'}]},
+  {id:'hemi',name:'6.2 supercharged crate V8',price:32000,lvl:7,base:{hp:707,tq:650,rpk:6000,red:6500,cyl:8},wt:120,sty:12,snd:.35,info:'Over 700 horsepower straight out of the crate.'},
+  {id:'bb',name:'9.4 big-block V8',price:24000,lvl:6,base:{hp:620,tq:640,rpk:5600,red:6400,cyl:8},wt:110,sty:11,snd:.32,info:'Old-school muscle. Tons of torque that shakes the whole car at idle.'},
+  {id:'r3',name:'Triple-rotor rotary',price:26000,lvl:6,base:{hp:430,tq:300,rpk:8300,red:9600,cyl:6},wt:-20,sty:12,snd:.3,info:'Three rotors. Light, tiny and it screams like a race car.'},
+  {id:'v10',name:'8.4 V10',price:38000,lvl:7,base:{hp:645,tq:600,rpk:6200,red:6800,cyl:10},wt:90,sty:13,snd:.33,info:'Ten cylinders. A wild, uneven howl and huge torque.'},
+  {id:'v12',name:'6.5 V12',price:55000,lvl:8,base:{hp:780,tq:530,rpk:8500,red:9200,cyl:12},wt:80,sty:15,snd:.36,info:'A supercar engine. Smooth, high revving and sounds like a jet fighter.'},
+  {id:'v16',name:'8.0 quad-cam V16',price:90000,lvl:10,base:{hp:1000,tq:820,rpk:7000,red:7800,cyl:16},wt:180,sty:18,snd:.42,info:'Sixteen cylinders. The biggest engine in the game, 1,000 horsepower before you add any boost. Heavy!'}]},
  {id:'fuel',cat:'engine',name:'Fuel system',opts:[
   {id:'stock',name:'Stock injectors and pump'},
   {id:'inj',name:'Bigger injectors and fuel pump',price:900,hp:.03,lvl:2,info:'Needed for Stage 3 tunes and big boost.'},
@@ -7595,12 +7600,15 @@ const SLOTS=[
   {id:'stock',name:'No turbo'},
   {id:'turbo1',name:'Small turbo',price:2800,boost:.38,lag:.35,snd:.15,sty:5,lvl:2,info:'Quick to spool. Turbo whistle and blow-off valve.'},
   {id:'turbo2',name:'Big single turbo',price:5200,boost:.75,lag:.8,snd:.2,sty:8,lvl:4,info:'Huge power once it spools. Watch the lag.'},
-  {id:'twin',name:'Twin turbos',price:8500,boost:.95,lag:.55,snd:.25,sty:10,lvl:6,info:'Two turbos, less lag, massive power.'}]},
+  {id:'twin',name:'Twin turbos',price:8500,boost:.95,lag:.55,snd:.25,sty:10,lvl:6,info:'Two turbos, less lag, massive power.'},
+  {id:'quad',name:'Quad turbos',price:18000,boost:1.25,lag:.7,snd:.32,sty:14,lvl:9,info:'Four turbos! The most boost in the game. Big lag down low, then it goes insane. Needs good tires.'}]},
  {id:'super',cat:'power',name:'Supercharger',notIf:['swap:hemi'],notWhy:'The supercharged crate V8 already has a supercharger',opts:[
   {id:'stock',name:'No supercharger'},
   {id:'cent',name:'Centrifugal supercharger',price:4200,boost:.38,snd:.2,sty:6,lvl:3,info:'Belt-driven. Boost builds with rpm and it whistles. You can run it with a turbo too (twincharging).'},
   {id:'roots',name:'Roots blower',price:4800,boost:.5,snd:.3,sty:9,lvl:3,info:'Instant boost and that famous whine. Sticks out of the hood. Add a turbo for twincharging.'},
-  {id:'screw',name:'Twin-screw supercharger',price:7000,boost:.65,snd:.32,sty:10,lvl:5,info:'The strongest blower. Huge boost from idle.'}]},
+  {id:'screw',name:'Twin-screw supercharger',price:7000,boost:.65,snd:.32,sty:10,lvl:5,info:'Strong blower. Huge boost from idle.'},
+  {id:'bigscrew',name:'Giant 4.5 L twin-screw supercharger',price:11000,boost:.85,snd:.38,sty:12,lvl:7,info:'A massive twin-screw blower. Crazy boost right off idle and a loud whine.'},
+  {id:'twinroots',name:'Twin Roots blowers',price:15000,boost:.95,snd:.45,sty:16,lvl:8,info:'Two blowers side by side sticking out of the hood. Pure show and pure power.'}]},
  {id:'bov',cat:'power',name:'Blow-off valve',opts:[
   {id:'stock',name:'Stock quiet valve'},
   {id:'bov',name:'Loud blow-off valve',price:300,sty:2,snd:.04,lvl:1,need:['power'],info:'PSSSH! Every time you shift. Needs a turbo.'}]},
@@ -7732,7 +7740,7 @@ const SLOTS=[
   {id:'stock',name:'Stock hood'},
   {id:'vent',name:'Vented hood',price:700,sty:4,lvl:1},
   {id:'scoop',name:'Hood scoop',price:900,sty:6,hp:.01,lvl:2},
-  {id:'blower',name:'Blower through the hood',price:1200,sty:10,need:['super:roots|screw'],lvl:3,info:'A cutout so your blower sticks through the hood. Needs a Roots or twin-screw supercharger.'}]},
+  {id:'blower',name:'Blower through the hood',price:1200,sty:10,need:['super:roots|screw|bigscrew|twinroots'],lvl:3,info:'A cutout so your blower sticks through the hood. Needs a Roots or twin-screw supercharger.'}]},
  {id:'hoodmat',cat:'body',name:'Hood material',opts:[
   {id:'stock',name:'Steel hood'},
   {id:'carbon',name:'Carbon hood',price:1500,sty:6,wt:-25,lvl:3,info:'Works with any hood style: vented, scoop or blower cutout.'}]},
@@ -8065,13 +8073,13 @@ function drawEngineBay(ctx,B,build,t){const cab=B.hood[1]-B.hood[0]<10;const h0=
  else{ // block, valve cover, intake
   ctx.fillStyle='#4a525c';ctx.fillRect(cx-W*.26,eb,W*.52,eh*.6);ctx.fillStyle=P('tune')!=='stock'||P('heads')!=='stock'?'#c8262b':'#7b8590';ctx.fillRect(cx-W*.24,eb+eh*.6,W*.48,eh*.18);
   ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(cx-W*.24,eb+eh*.74,W*.48,.4);
-  if(P('swap')!=='stock'){ctx.save();ctx.scale(1,-1);ctx.fillStyle='#fff';ctx.font='bold 2.6px Arial';ctx.fillText({k24:'2.4 I-4',rotary:'ROTARY',jz:'I-6 TWIN CAM',ls:'V8 6.2',hemi:'V8 SC'}[P('swap')]||'SWAP',cx-W*.18,-(eb+eh*.3));ctx.restore();}
+  if(P('swap')!=='stock'){ctx.save();ctx.scale(1,-1);ctx.fillStyle='#fff';ctx.font='bold 2.6px Arial';ctx.fillText({k24:'2.4 I-4',rotary:'ROTARY',jz:'I-6 TWIN CAM',ls:'V8 6.2',hemi:'V8 SC',bb:'BIG BLOCK',r3:'3-ROTOR',v10:'V10',v12:'V12',v16:'V16'}[P('swap')]||'SWAP',cx-W*.18,-(eb+eh*.3));ctx.restore();}
   const sup=P('super')!=='stock'||P('swap')==='hemi';if(sup){ctx.fillStyle='#c0c7cf';ctx.fillRect(cx-W*.2,eb+eh*.78,W*.4,eh*.3);ctx.fillStyle='#8a929b';for(let i=0;i<5;i++)ctx.fillRect(cx-W*.18+i*W*.08,eb+eh*.82,W*.03,eh*.22);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(cx+W*.26,eb+eh*.5,1.6,0,7);ctx.fill();}
   // air filter
   const fx=h1-W*.14;if(P('intake')!=='stock'){ctx.fillStyle='#e23b3b';ctx.beginPath();ctx.moveTo(fx-2,eb+eh*.55);ctx.lineTo(fx+2.2,eb+eh*.4);ctx.lineTo(fx+2.2,eb+eh*.9);ctx.closePath();ctx.fill();ctx.strokeStyle='#999';ctx.lineWidth=.35;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(fx-1+i,eb+eh*.5);ctx.lineTo(fx-1+i,eb+eh*.8);ctx.stroke();}}
   else{ctx.fillStyle='#22272e';ctx.fillRect(fx-2,eb+eh*.5,4,eh*.35);}
   // turbos
-  const tb=P('power');if(tb==='turbo1'||tb==='turbo2'||tb==='twin'){const n=tb==='twin'?2:1,r=tb==='turbo1'?1.7:2.2;for(let i=0;i<n;i++){const tx=h0+W*.16+i*W*.16,ty=eb+eh*.45;ctx.fillStyle='#e8892b';ctx.beginPath();ctx.arc(tx,ty,r,0,7);ctx.fill();ctx.strokeStyle='#6b3b10';ctx.lineWidth=.4;ctx.beginPath();for(let a=0;a<12;a+=.3){const rr=r*(1-a/14);ctx.lineTo(tx+Math.cos(a+t*20)*rr,ty+Math.sin(a+t*20)*rr);}ctx.stroke();ctx.fillStyle='#9aa3ad';ctx.fillRect(tx-.5,ty+r-.2,1,eh*.35);}}
+  const tb=P('power');if(tb==='turbo1'||tb==='turbo2'||tb==='twin'||tb==='quad'){const n=tb==='quad'?4:tb==='twin'?2:1,r=tb==='turbo1'?1.7:2.2;for(let i=0;i<n;i++){const tx=h0+W*.16+i*W*(n>2?.09:.16),ty=eb+eh*.45;ctx.fillStyle='#e8892b';ctx.beginPath();ctx.arc(tx,ty,r,0,7);ctx.fill();ctx.strokeStyle='#6b3b10';ctx.lineWidth=.4;ctx.beginPath();for(let a=0;a<12;a+=.3){const rr=r*(1-a/14);ctx.lineTo(tx+Math.cos(a+t*20)*rr,ty+Math.sin(a+t*20)*rr);}ctx.stroke();ctx.fillStyle='#9aa3ad';ctx.fillRect(tx-.5,ty+r-.2,1,eh*.35);}}
   if(P('intercooler')!=='stock'){ctx.fillStyle='#9aa3ad';ctx.fillRect(h1-1.6,fl-.5,1.6,eh*.55);ctx.strokeStyle='#5c636b';ctx.lineWidth=.25;for(let y=0;y<6;y++){ctx.beginPath();ctx.moveTo(h1-1.4,fl+y*eh*.09);ctx.lineTo(h1+.2,fl+y*eh*.09);ctx.stroke();}}
   if(P('nos')!=='stock'){ctx.fillStyle='#2f6fd6';ctx.fillRect(h0+.5,eb,2.2,eh*.85);ctx.fillStyle='#ddd';ctx.fillRect(h0+.9,eb+eh*.85,1.4,.9);}
   if(P('headers')!=='stock'){ctx.strokeStyle='#d9a066';ctx.lineWidth=.7;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(cx-W*.2+i*W*.1,eb+.2);ctx.quadraticCurveTo(cx-W*.24+i*W*.1,eb-1.4,cx-W*.32,eb-1.8);ctx.stroke();}}
@@ -9246,7 +9254,7 @@ function scoreBuild(b,show){
  c.wheels=((SLOT.wheels.opts.find(o=>o.id===(b.parts.wheels||'stock'))||{}).sty||0)*1.4+((optOf(b,'wsize').size||0))*1.2+(has('brakes',['bbk'])?4:0);
  c.stance=(st.low*2.2)+(b.air&&has('susp',['air'])?10:0)+(has('flares',['wide'])?10:0)+(has('susp',['coil'])?3:0);
  c.lift=st.lift*2.2+(has('tires',['mt'])?8:has('tires',['at'])?4:0)+(has('rack',['lightbar','both'])?4:0)+(has('front',['bullbar'])?3:0);
- c.power=Math.min(40,st.hp/22)+(has('hood',['blower','scoop'])?6:0)+(has('super',['roots','screw','cent'])?4:0)+(has('power',['twin','turbo2'])?4:0);
+ c.power=Math.min(40,st.hp/22)+(has('hood',['blower','scoop'])?6:0)+(has('super',['roots','screw','cent','bigscrew','twinroots'])?4:0)+(has('power',['twin','turbo2','quad'])?4:0)+(has('super',['twinroots'])?3:0)+(has('swap',['v10','v12','v16'])?4:0);
  c.aero=['front','skirts','flares','rear','wing','pins'].reduce((a,s)=>a+((optOf(b,s).sty)||0),0);
  c.lights=(has('glow',['rgb'])?14:has('glow',['single'])?9:0)+(has('halo',['halo'])?5:0)+(has('lights',['led'])?3:0)+(has('rack',['lightbar','both'])?6:0)+(has('tint',['mirror','limo'])?3:0);
  c.bass=st.bass*8;c.sound=st.sound*12;
@@ -10141,11 +10149,12 @@ function engine3(build,L){const B=L.B,X=L.X,Y=L.Y,g=new THREE.Group(),P=k=>(buil
  const bay=topPanel(L,h0,h1,.12,.86,MS({color:'#0c0e11',roughness:.85}));g.add(bay);const by=Y(top)+.02,len=X(h1-h0);
  const metal=MS({color:'#59616b',metalness:.8,roughness:.35}),red=MS({color:'#c8262b',metalness:.4,roughness:.3}),alu=MS({color:'#c3c9cf',metalness:1,roughness:.25});
  if(ev){g.add(box3(len*.6,.14,W*.6,MS({color:'#2b3440',roughness:.5}),X(cx),by+.07,0));g.add(box3(len*.62,.02,W*.08,MS({color:'#ff7a1a',emissive:'#ff5a00',emissiveIntensity:.4}),X(cx),by+.15,0));return g;}
- const v8=(L.car.cyl||4)>=8||P('swap')==='ls'||P('swap')==='hemi';const tuned=P('tune')!=='stock'||P('heads')!=='stock';
+ const cyl=L.st.cyl||L.car.cyl||4,v8=cyl>=8;const tuned=P('tune')!=='stock'||P('heads')!=='stock';
  g.add(box3(len*.5,.12,W*.36,metal,X(cx),by+.06,0));
- for(const sd of (v8?[-1,1]:[0])){const vc=box3(len*.52,.06,W*(v8?.1:.2),tuned?red:metal,X(cx),by+.15,sd*W*.12);g.add(vc);}
- if(P('super')!=='stock'||P('swap')==='hemi'){g.add(box3(len*.34,.14,W*.18,alu,X(cx),by+.25,0));for(let i=0;i<5;i++)g.add(box3(len*.3,.1,.012,MS({color:'#8a929b',metalness:1,roughness:.3}),X(cx),by+.26,(i-2)*W*.03));g.add(mesh(new THREE.CylinderGeometry(.06,.06,.04,20),MS({color:'#222'}),X(h1)-.1,by+.22,0));}
- const tb=P('power');if(tb==='turbo1'||tb==='turbo2'||tb==='twin'){const n=tb==='twin'?2:1,r=tb==='turbo1'?.07:.09;for(let i=0;i<n;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.035,10,20),MS({color:'#d9822b',metalness:.8,roughness:.35}));t.position.set(X(cx)-len*.1+i*len*.25,by+.12,W*.3*(i?-1:1));t.rotation.y=Math.PI/2;g.add(t);}}
+ const vl=Math.min(.8,.4+cyl*.025);for(const sd of (v8?[-1,1]:[0])){const vc=box3(len*vl,.06,W*(v8?.1:.2),tuned?red:metal,X(cx),by+.15,sd*W*.12);g.add(vc);}
+ if(cyl>=10)g.add(box3(len*.25,.03,W*.3,MS({map:ctex(128,32,(x)=>{x.fillStyle='#1a1c20';x.fillRect(0,0,128,32);x.fillStyle='#ff8a2b';x.font='900 24px Arial';x.textAlign='center';x.fillText('V'+cyl,64,25);}),roughness:.4}),X(cx),by+.19,0));
+ if(P('super')!=='stock'||P('swap')==='hemi'){for(const zz of (P('super')==='twinroots'?[-W*.11,W*.11]:[0])){g.add(box3(len*.34,.14,W*.16,alu,X(cx),by+.25,zz));}for(let i=0;i<5;i++)g.add(box3(len*.3,.1,.012,MS({color:'#8a929b',metalness:1,roughness:.3}),X(cx),by+.26,(i-2)*W*.03));g.add(mesh(new THREE.CylinderGeometry(.06,.06,.04,20),MS({color:'#222'}),X(h1)-.1,by+.22,0));}
+ const tb=P('power');if(tb==='turbo1'||tb==='turbo2'||tb==='twin'||tb==='quad'){const n=tb==='quad'?4:tb==='twin'?2:1,r=tb==='turbo1'?.07:.09;for(let i=0;i<n;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.035,10,20),MS({color:'#d9822b',metalness:.8,roughness:.35}));t.position.set(X(cx)-len*.15+(i>>1)*len*.3,by+.12,W*.3*(i%2?-1:1));t.rotation.y=Math.PI/2;g.add(t);}}
  if(P('intake')!=='stock'){const f=new THREE.Mesh(new THREE.ConeGeometry(.07,.16,16),red);f.rotation.z=-Math.PI/2;f.position.set(X(h1)-.18,by+.1,-W*.28);g.add(f);}
  if(P('intercooler')!=='stock')g.add(box3(.05,.18,W*.7,alu,X(h1)-.02,by+.04,0));
  if(P('nos')!=='stock'){const n=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.36,16),MS({color:'#2f6fd6',metalness:.6,roughness:.25}));n.rotation.z=Math.PI/2;n.position.set(X(cx),by+.06,W*.36);g.add(n);}
@@ -10174,7 +10183,7 @@ function buildCar3(build,mode){const L=carLayout(build);const root=new THREE.Gro
   const hd=optOf(build,'hood').id,sx=B.hood[0]+(B.hood[1]-B.hood[0])*.35,sy=topYOf(L.out,sx);
   if(hd==='scoop'){const sc=box3(L.X(12),.1,L.W*.32,paintMat(p,col),L.X(sx)-hx,L.Y(sy)+.06-hy,0,1);hinge.add(sc);hinge.add(box3(.02,.06,L.W*.26,MS({color:'#050506'}),L.X(sx)-hx-L.X(6),L.Y(sy)+.07-hy,0));}
   if(hd==='vent')for(let i=0;i<5;i++)hinge.add(box3(.03,.015,L.W*.3,MS({color:'#050506'}),L.X(sx)-hx+i*.07,L.Y(sy)+.025-hy,0));
-  if(hd==='blower'){const bl=new THREE.Group();bl.add(box3(L.X(9),.16,L.W*.26,MS({color:'#c5cad0',metalness:1,roughness:.25}),0,.08,0,1));bl.add(box3(L.X(10),.12,L.W*.3,MS({color:'#1d1f22',roughness:.5}),0,.24,0,1));bl.position.set(L.X(sx),L.Y(sy)+.02,0);body.add(bl);}
+  if(hd==='blower')for(const bz of (optOf(build,'super').id==='twinroots'?[-L.W*.12,L.W*.12]:[0])){const bl=new THREE.Group();const bw=bz?.55:1;bl.add(box3(L.X(9),.16,L.W*.26*bw,MS({color:'#c5cad0',metalness:1,roughness:.25}),0,.08,0,1));bl.add(box3(L.X(10),.12,L.W*.3*bw,MS({color:'#1d1f22',roughness:.5}),0,.24,0,1));bl.position.set(L.X(sx),L.Y(sy)+.02,bz);body.add(bl);}
   car.engine=engine3(build,L);car.engine.visible=false;body.add(car.engine);}
  if(optOf(build,'roof').id==='carbon'&&B.win.length>2)body.add(topPanel(L,B.win[1][0],B.win[2][0],.05,.86,MS({map:carbonTex(),roughness:.3,metalness:.3})));
  if(optOf(build,'trunk').id==='carbon')body.add(topPanel(L,B.trunk[0]+.4,B.trunk[0]+10,.05,.86,MS({map:carbonTex(),roughness:.3,metalness:.3})));
@@ -10569,6 +10578,7 @@ body.ww-phone #wwCoopBadge{top:2px;font-size:11px;padding:3px 10px}`;document.he
 })();
 
 </script><!-- /WrenchWorks co-op -->
+
 
 
 
