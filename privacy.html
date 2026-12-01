@@ -16,12 +16,23 @@ p,li{color:#cbd5df}a{color:#ffad61}
 <body>
 <main>
 <h1>Wrench<span>Works</span> Garage: Privacy Policy</h1>
-<p class="muted">Last updated: November 25, 2026</p>
+<p class="muted">Last updated: December 1, 2026</p>
 
-<p>WrenchWorks Garage is a free car repair and street racing game made by Ezra Strickland. This page explains what information the game uses and why. The short version: the game has no accounts, no ads, no in-app purchases and no tracking, and the developer does not collect or sell your personal information.</p>
+<p>WrenchWorks Garage is a free car repair and street racing game made by Ezra Strickland. This page explains what information the game uses and why. The short version: accounts are optional, there are no ads, no in-app purchases and no tracking, and the developer never sells your personal information.</p>
 
 <h2>Information saved on your device</h2>
-<p>Your game progress is saved only on your own device, in your browser's or app's local storage. This includes your garage, cars, parts, money, settings, achievements, the name you choose for online play, your friend code and your friends list. This information is not sent to the developer. You can delete it at any time by clearing the site data for the game, uninstalling the app, or using the game's reset option.</p>
+<p>Your game progress is saved on your own device, in your browser's or app's local storage (and also in your online save if you choose to make an account, see above). This includes your garage, cars, parts, money, settings, achievements, the name you choose for online play, your friend code and your friends list. If you play as a guest, this information is not sent anywhere. You can delete it at any time by clearing the site data for the game, uninstalling the app, or using the game's reset option.</p>
+
+<h2>Optional account and cloud save</h2>
+<p>You can play as a guest with no account. If you choose to make an account so your progress syncs between devices:</p>
+<ul>
+<li>Sign-in is handled by Google Firebase Authentication. It stores your email address (or your Google account's email and name if you use Google sign-in) and a random user ID. Your password is handled by Firebase; the developer never sees it.</li>
+<li>Your game save (garage, cars, parts, money, progress and settings) is stored in Google Cloud Firestore under your user ID, with the time it was last saved. Security rules make sure only you can read or change your save.</li>
+<li>This data is used only to sign you in and sync your game. It is not used for ads and is not sold or shared.</li>
+<li><b>Deleting your account:</b> open Settings, tap Account &amp; save sync, then Delete my account. This deletes your account and your online save right away. You can also email the developer to ask for deletion.</li>
+</ul>
+<p>Firebase is run by Google; see the <a href="https://firebase.google.com/support/privacy">Firebase privacy information</a>.</p>
+<p><b>Save codes:</b> the game can also show a save code or save file you can copy to another device yourself. It never leaves your device unless you send it somewhere.</p>
 
 <h2>Online play</h2>
 <p>Online play (drag races, car show battles, garage co-op and friends) is optional. When you use it:</p>
@@ -38,7 +49,7 @@ p,li{color:#cbd5df}a{color:#ffad61}
 
 <h2>What the game does not do</h2>
 <ul>
-<li>No sign-in or accounts.</li>
+<li>No required sign-in. Accounts are optional and only used for cloud saves.</li>
 <li>No ads, analytics or tracking.</li>
 <li>No access to your contacts, location, camera, microphone or files.</li>
 <li>No selling or sharing of personal information.</li>
