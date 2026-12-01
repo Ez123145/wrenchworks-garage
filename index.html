@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V48</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V49</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V48</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V49</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -8516,6 +8516,7 @@ let gCat='engine',preview=null;
 let hoodUp=false;
 let hoodAuto=false;const hoodLabel=()=>{const b=body.querySelector('#stHoodBtn');if(b)b.textContent=hoodUp?'🔧 Close hood':'🔧 Open hood';};
 const v3dOn=()=>S.view3d!==false&&t3ok();
+handlers.acct=()=>{if(window.wwAccount)window.wwAccount.open();else toastST('Accounts are not available here.');};
 handlers.v3d=()=>{S.view3d=!v3dOn();save();const bt=document.getElementById('stV3d');if(bt)bt.textContent=v3dOn()?'🖼 2D view':'🧊 3D view';if(!v3dOn())toastST(t3ok()?'🖼 Classic 2D view':'3D needs WebGL, which this device does not have.');};
 handlers.hoodup=()=>{hoodUp=!hoodUp;hoodAuto=false;hoodLabel();sfx(hoodUp?'hoodopen':'hoodclose');};
 SCREENS.garage=()=>{
@@ -8681,6 +8682,7 @@ SCREENS.settings=()=>{
  +'<div class="st-card"><b>🎵 Music: '+(musicOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Turn the background music on or off. Engine sounds and effects keep playing. You can also tap 🎵 in the top bar.</p><button class="st-btn" data-act="music">TURN '+(musicOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>📋 Starter guide: '+(S.guide&&S.guide.skip?'SKIPPED':'ON')+'</b><p style="color:#aab6c3;font-size:14px">The step-by-step checklist for new players. Skip it if you already know how to play.</p><button class="st-btn" data-act="'+(S.guide&&S.guide.skip?'guideon':'guideskip')+'">'+(S.guide&&S.guide.skip?'TURN GUIDE BACK ON':'SKIP GUIDE')+'</button></div>'
  +'<div class="st-card"><b>🎨 Creative mode: '+(S.creative?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">On: every part and car is free and unlocked, so you can build anything. Racing becomes free play: no story crews, no The List, no tournaments or daily challenge, and you do not earn rep, levels or trophies. Online you can only play with friends who also have creative mode on.<br>Off: the normal story. Earn Street cash, rep and trophies from races and shows.</p><button class="st-btn" data-act="creative">TURN '+(S.creative?'OFF':'ON')+'</button></div>'
+ +'<div class="st-card"><b>☁ Account & save sync</b><p style="color:#aab6c3;font-size:14px">Sign in to keep your progress online, or use a save code to move it to another phone or computer.</p><button class="st-btn" data-act="acct">OPEN</button></div>'
  +'<div class="st-card"><b>🎓 Race coach: '+(coachOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">A box at the top of the race screen that tells you what to press next: burnout, roll up, rev, launch and shift. Turn it off once you know how to race and the screen gets cleaner.</p><button class="st-btn" data-act="coach">TURN '+(coachOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>⚙ Auto-drive: '+(S.auto?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The car does the burnout, stages, launches and shifts for you, but with slow reactions and only good shifts, and race winnings are cut in half. Good for learning.</p><button class="st-btn" data-act="auto">TURN '+(S.auto?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🔊 Sound: '+(AUD.on?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Engine sounds, turbos, horns and the crowd.</p><button class="st-btn" data-act="sound">TURN '+(AUD.on?'OFF':'ON')+'</button></div>'
@@ -10578,6 +10580,109 @@ body.ww-phone #wwCoopBadge{top:2px;font-size:11px;padding:3px 10px}`;document.he
 })();
 
 </script><!-- /WrenchWorks co-op -->
+<!-- WrenchWorks account --><script>
+/* WrenchWorks V49 · Accounts and save sync.
+   Two ways to move progress between devices:
+   1. Save code: copy a code (or save file) on one device, paste/load it on another. Works with no account.
+   2. Account (Firebase): sign in with Google or email and your progress syncs by itself.
+   Accounts switch on when WW_FIREBASE below is filled in with the project's web config. */
+(function(){'use strict';
+const WW_FIREBASE=null; // paste the Firebase web config object here, e.g. {apiKey:'...',authDomain:'...',projectId:'...',appId:'...'}
+const SKIP=new Set(['wwNetLocal','wwAcctSeen','wwSyncBase','wwSyncHash','wwSyncDirty','wwCloudOn']);
+const isSave=k=>/^ww/i.test(k)&&!SKIP.has(k);
+const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
+function snapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSave(k))o[k]=localStorage.getItem(k);}}catch(e){}return o;}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36)+':'+s.length;}
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function pack(obj){const json=JSON.stringify({v:1,at:Date.now(),d:obj});const raw=new TextEncoder().encode(json);
+ if(window.CompressionStream){const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());return 'WW1:'+b64(buf);}
+ return 'WW0:'+b64(raw);}
+async function unpack(code){code=String(code||'').trim().replace(/\s+/g,'');const m=code.match(/^WW([01]):(.+)$/);if(!m)throw new Error('That is not a WrenchWorks save code.');
+ let bytes=unb64(m[2]);if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('This browser is too old to read save codes.');const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));bytes=new Uint8Array(await new Response(ds).arrayBuffer());}
+ const o=JSON.parse(new TextDecoder().decode(bytes));if(!o||o.v!==1||typeof o.d!=='object')throw new Error('That save code is broken or from a different game.');return o;}
+function applySave(d){const keep={};for(const k of SKIP)keep[k]=LS.get(k);const old=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSave(k))old.push(k);}}catch(e){}old.forEach(LS.del);for(const k in d)if(isSave(k))LS.set(k,d[k]);}
+/* ---------- UI ---------- */
+const css=`#wwAcct{position:fixed;inset:0;z-index:99990;background:rgba(5,7,10,.82);display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;padding:12px}
+#wwAcct .box{background:#14181e;border:2px solid #ff8a2b;border-radius:16px;max-width:460px;width:100%;max-height:94vh;overflow:auto;color:#e8edf2;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#wwAcct h2{margin:0 0 4px;font-size:22px}#wwAcct h2 b{color:#ff8a2b}#wwAcct p{color:#aab6c3;font-size:14px;margin:6px 0 12px;line-height:1.35}
+#wwAcct button{display:block;width:100%;margin:7px 0;padding:12px;border-radius:10px;border:0;font-weight:800;font-size:15px;cursor:pointer;background:#2a313b;color:#fff}
+#wwAcct button.go{background:#ff8a2b;color:#111}#wwAcct button.g{background:#fff;color:#222}#wwAcct button.red{background:#5a1d22;color:#ffd6d6}#wwAcct button.sm{display:inline-block;width:auto;padding:8px 12px;font-size:13px;margin:4px 4px 0 0}
+#wwAcct input,#wwAcct textarea{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:9px;border:1px solid #3a4350;background:#0c0f13;color:#fff;font-size:15px}
+#wwAcct textarea{height:90px;font-size:11px;font-family:monospace}#wwAcct .msg{min-height:18px;font-size:13px;color:#ffd02b;margin:4px 0}#wwAcct .or{text-align:center;color:#6f7b88;font-size:12px;margin:8px 0}
+#wwAcct .who{background:#0c0f13;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}#wwAcct .who b{color:#22c55e}#wwAcct .x{float:right;background:none;width:auto;display:inline;margin:0;padding:0 4px;font-size:20px;color:#aab6c3}`;
+let st=null;function ui(html){if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}let el=document.getElementById('wwAcct');if(!el){el=document.createElement('div');el.id='wwAcct';document.body.appendChild(el);}el.innerHTML='<div class="box">'+html+'</div>';return el;}
+function close(){const el=document.getElementById('wwAcct');if(el)el.remove();LS.set('wwAcctSeen','1');}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function msg(t,ok){const m=document.querySelector('#wwAcct .msg');if(m){m.textContent=t;m.style.color=ok?'#22c55e':'#ffd02b';}}
+function welcome(){const fb=!!WW_FIREBASE;const u=fb&&FB.user;
+ if(u)return account();
+ const el=ui('<button class="x" data-a="close">✕</button><h2>Wrench<b>Works</b> Garage</h2><p>'+(fb?'Make a free account so your garage, cars and Street Tuner progress save online and follow you to any phone or computer.':'Move your progress to another phone or computer with a save code.')+'</p>'
+ +(fb?'<button class="g" data-a="google">Sign in with Google</button><div class="or">or with email</div><input id="wwAE" type="email" placeholder="Email" autocomplete="email"><input id="wwAP" type="password" placeholder="Password (6 or more letters)" autocomplete="current-password"><button class="go" data-a="login">Sign in</button><button data-a="signup">Make a new account</button><button class="sm" data-a="forgot">Forgot password?</button><div class="or">or</div>':'')
+ +'<button data-a="code">🔑 Save code (copy progress to another device)</button><button data-a="guest">Play as guest</button><div class="msg"></div>'
+ +'<p style="font-size:12px">'+(fb?'Guests can make an account later and keep their progress. ':'')+'Game by Ezra Strickland.</p>');
+ bind(el);}
+function account(){const u=FB.user;const el=ui('<button class="x" data-a="close">✕</button><h2>☁ Your account</h2><div class="who">Signed in as <b>'+esc(u.email||u.displayName||'player')+'</b><br><span style="color:#aab6c3;font-size:13px">'+esc(syncText())+'</span></div>'
+ +'<button class="go" data-a="syncnow">Sync now</button><button data-a="code">🔑 Save code</button><button data-a="signout">Sign out</button><button class="red" data-a="delete">Delete my account</button><div class="msg"></div>');bind(el);}
+function syncText(){const b=+LS.get('wwSyncBase')||0;return b?'Last synced '+new Date(b).toLocaleString():'Not synced yet';}
+async function codeScreen(){const code=await pack(snapshot());const el=ui('<button class="x" data-a="close">✕</button><h2>🔑 Save code</h2><p><b>To move your progress:</b> copy this code, send it to yourself (text, email, notes), then on the other device open this screen and paste it under "Load a code".</p>'
+ +'<textarea id="wwAC" readonly>'+code+'</textarea><button class="sm" data-a="copy">📋 Copy code</button><button class="sm" data-a="file">💾 Download save file</button>'
+ +'<div class="or">Load a code from another device</div><textarea id="wwAL" placeholder="Paste a WW1: save code here"></textarea><button class="go" data-a="load">Load this code</button><button class="sm" data-a="pick">📂 Open a save file</button><input id="wwAF" type="file" accept=".wwsave,.txt" style="display:none"><button data-a="back">Back</button><div class="msg"></div>');bind(el);}
+async function loadCode(code){try{const o=await unpack(code);if(!confirmBox('Load this save from '+new Date(o.at).toLocaleString()+'? It replaces the progress on this device.'))return;applySave(o.d);LS.set('wwSyncDirty','1');msg('Loaded! Restarting the game…',true);setTimeout(()=>location.reload(),700);}catch(e){msg(e.message||'Could not read that code.');}}
+function confirmBox(t){return window.confirm(t);}
+function bind(el){el.onclick=async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;const E=()=>(document.getElementById('wwAE')||{}).value||'',P=()=>(document.getElementById('wwAP')||{}).value||'';
+ try{
+ if(a==='close'||a==='guest')return close();
+ if(a==='back')return FB.user?account():welcome();
+ if(a==='code')return codeScreen();
+ if(a==='copy'){const t=document.getElementById('wwAC');try{await navigator.clipboard.writeText(t.value);msg('Copied! Paste it somewhere you can open on your other device.',true);}catch(e){t.select();document.execCommand&&document.execCommand('copy');msg('Copied.',true);}return;}
+ if(a==='file'){const t=document.getElementById('wwAC').value;const u=URL.createObjectURL(new Blob([t],{type:'text/plain'}));const x=document.createElement('a');x.href=u;x.download='WrenchWorks-save-'+new Date().toISOString().slice(0,10)+'.wwsave';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('Save file downloaded.',true);return;}
+ if(a==='pick'){const f=document.getElementById('wwAF');f.onchange=async()=>{const file=f.files[0];if(file)loadCode(await file.text());};f.click();return;}
+ if(a==='load')return loadCode(document.getElementById('wwAL').value);
+ if(a==='google'){msg('Opening Google sign-in…',true);await FB.google();return;}
+ if(a==='login'){if(!E()||!P())return msg('Type your email and password.');msg('Signing in…',true);await FB.login(E(),P());return;}
+ if(a==='signup'){if(!E()||P().length<6)return msg('Type an email and a password with 6 or more letters.');msg('Making your account…',true);await FB.signup(E(),P());return;}
+ if(a==='forgot'){if(!E())return msg('Type your email first, then tap Forgot password.');await FB.reset(E());msg('Check your email for a reset link.',true);return;}
+ if(a==='syncnow'){msg('Syncing…',true);await FB.sync(true);msg('Synced! '+syncText(),true);return;}
+ if(a==='signout'){await FB.signout();LS.del('wwCloudOn');close();toast('Signed out. Your progress stays on this device.');return;}
+ if(a==='delete'){if(!confirmBox('Delete your account and your online save? The progress on this device stays. This cannot be undone.'))return;await FB.del();close();toast('Your account and online save were deleted.');return;}
+ }catch(e){msg(fbErr(e));}};}
+function fbErr(e){const c=(e&&e.code)||'';return ({'auth/wrong-password':'Wrong password.','auth/invalid-credential':'Wrong email or password.','auth/user-not-found':'No account with that email. Tap Make a new account.','auth/email-already-in-use':'That email already has an account. Tap Sign in.','auth/invalid-email':'That email does not look right.','auth/weak-password':'Use a longer password (6 or more letters).','auth/popup-closed-by-user':'Google sign-in was closed.','auth/network-request-failed':'No internet. Try again when you are online.','auth/requires-recent-login':'For safety, sign out, sign back in, then delete again.','auth/too-many-requests':'Too many tries. Wait a minute and try again.'})[c]||(e&&e.message)||'Something went wrong.';}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14181e;color:#fff;border:2px solid #ff8a2b;border-radius:12px;padding:10px 16px;z-index:99991;font:700 14px Arial;max-width:90vw;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3800);}
+/* ---------- Firebase cloud sync ---------- */
+const FB={user:null,ready:null,db:null,auth:null,
+ load(){if(this.ready)return this.ready;if(!WW_FIREBASE)return this.ready=Promise.reject(new Error('Accounts are not switched on yet. Use a save code for now.'));
+  const V='10.12.2',src=n=>'https://www.gstatic.com/firebasejs/'+V+'/'+n+'.js';const add=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('Could not reach the save server. Check your internet.'));document.head.appendChild(s);});
+  return this.ready=add(src('firebase-app-compat')).then(()=>Promise.all([add(src('firebase-auth-compat')),add(src('firebase-firestore-compat'))])).then(()=>{const app=firebase.apps.length?firebase.app():firebase.initializeApp(WW_FIREBASE);this.auth=firebase.auth();this.db=firebase.firestore();
+   return new Promise(ok=>{let first=true;this.auth.onAuthStateChanged(u=>{this.user=u;if(u){LS.set('wwCloudOn','1');this.sync(false).catch(()=>{});const el=document.getElementById('wwAcct');if(el&&!first)account();}if(first){first=false;ok();}});});});},
+ async google(){await this.load();const p=new firebase.auth.GoogleAuthProvider();try{await this.auth.signInWithPopup(p);}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return this.auth.signInWithRedirect(p);throw e;}},
+ async login(e,p){await this.load();await this.auth.signInWithEmailAndPassword(e,p);},
+ async signup(e,p){await this.load();await this.auth.createUserWithEmailAndPassword(e,p);},
+ async reset(e){await this.load();await this.auth.sendPasswordResetEmail(e);},
+ async signout(){await this.load();await this.auth.signOut();this.user=null;},
+ doc(){return this.db.collection('saves').doc(this.user.uid);},
+ async upload(){const code=await pack(snapshot());if(code.length>900000)throw new Error('Your save is too big to sync. Use a save file instead.');const at=Date.now();await this.doc().set({code,at,game:'WrenchWorks Garage'});LS.set('wwSyncBase',String(at));LS.set('wwSyncHash',hashStr(JSON.stringify(snapshot())));LS.del('wwSyncDirty');const w=document.querySelector('#wwAcct .who span');if(w)w.textContent=syncText();},
+ busy:false,
+ async sync(force){if(!this.user||this.busy)return;this.busy=true;try{const snap=await this.doc().get();const cloud=snap.exists?snap.data():null;const base=+LS.get('wwSyncBase')||0;const dirty=!!LS.get('wwSyncDirty')||hashStr(JSON.stringify(snapshot()))!==LS.get('wwSyncHash');
+  if(cloud&&cloud.at>base){let useCloud=true;if(dirty&&base)useCloud=confirmBox('Your online save (from '+new Date(cloud.at).toLocaleString()+') is newer, but this device also has new progress.\n\nOK = use the online save\nCancel = keep this device and replace the online save');
+   else if(dirty&&!base)useCloud=confirmBox('This account already has a save from '+new Date(cloud.at).toLocaleString()+'.\n\nOK = load that save on this device\nCancel = keep this device\'s progress and replace the online save');
+   if(useCloud){const o=await unpack(cloud.code);applySave(o.d);LS.set('wwSyncBase',String(cloud.at));LS.set('wwSyncHash',hashStr(JSON.stringify(snapshot())));LS.del('wwSyncDirty');toast('☁ Loaded your online save. Restarting…');setTimeout(()=>location.reload(),900);return;}
+   await this.upload();return;}
+  if(dirty||force||!cloud)await this.upload();}finally{this.busy=false;}},
+ async del(){await this.load();if(!this.user)return;await this.doc().delete();await this.user.delete();this.user=null;LS.del('wwCloudOn');LS.del('wwSyncBase');}};
+// watch for progress changes, upload every 30 seconds and when the game is put away
+setInterval(()=>{const h=hashStr(JSON.stringify(snapshot()));if(h!==LS.get('wwSyncHash'))LS.set('wwSyncDirty','1');if(FB.user&&LS.get('wwSyncDirty'))FB.sync(false).catch(()=>{});},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&FB.user&&LS.get('wwSyncDirty'))FB.upload().catch(()=>{});});
+/* ---------- hooks: first launch, settings buttons ---------- */
+function open(){if(WW_FIREBASE)FB.load().then(()=>welcome(),()=>welcome());else welcome();}
+window.wwAccount={open,codeScreen,pack,unpack,snapshot,hasCloud:()=>!!WW_FIREBASE,user:()=>FB.user};
+function boot(){if(WW_FIREBASE&&LS.get('wwCloudOn'))FB.load().catch(()=>{});if(!LS.get('wwAcctSeen'))setTimeout(open,900);
+ new MutationObserver(()=>{const d=document.getElementById('wwSettingsClose');if(d&&!document.getElementById('wwAcctBtn')){const b=document.createElement('button');b.id='wwAcctBtn';b.type='button';b.textContent='☁ Account & save sync';b.style.cssText='margin-bottom:8px;background:#ff8a2b;color:#111;font-weight:800';b.onclick=open;d.parentNode.insertBefore(b,d);}}).observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script><!-- /WrenchWorks account -->
+
 
 
 
