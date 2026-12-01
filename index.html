@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V54</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V57</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V54</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V57</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -7963,7 +7963,7 @@ function stepRunner(c,dt,opt){
  if(c.tireK!=null&&c.tireK<1&&c.t<2.5){const k=(1-c.tireK)*(1-c.t/2.5)*1.3;drive*=1-k;c.slip=Math.max(c.slip||0,k*1.4);}
  const a=(drive-aero-roll)/m;
  c.lastA=a/G;
- c.v=Math.max(0,c.v+a*dt);c.x+=c.v*dt;c.t+=dt;c.rpm=Math.min(st.red+120,c.shiftT>0?Math.max(1000,rpm*.7):rpm);
+ c.v=Math.max(0,c.v+a*dt);if(c.devV&&c.v<c.devV)c.v=Math.min(c.devV,c.v+Math.max(75,c.devV*1.6)*dt);c.x+=c.v*dt;c.t+=dt;c.rpm=Math.min(st.red+120,c.shiftT>0?Math.max(1000,rpm*.7):rpm);
  c.maxV=Math.max(c.maxV,c.v);
  if(!c.t60&&c.v>=26.82)c.t60=c.t;
  return a;
@@ -8682,6 +8682,7 @@ SCREENS.settings=()=>{
  +'<div class="st-card"><b>🎵 Music: '+(musicOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Turn the background music on or off. Engine sounds and effects keep playing. You can also tap 🎵 in the top bar.</p><button class="st-btn" data-act="music">TURN '+(musicOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>📋 Starter guide: '+(S.guide&&S.guide.skip?'SKIPPED':'ON')+'</b><p style="color:#aab6c3;font-size:14px">The step-by-step checklist for new players. Skip it if you already know how to play.</p><button class="st-btn" data-act="'+(S.guide&&S.guide.skip?'guideon':'guideskip')+'">'+(S.guide&&S.guide.skip?'TURN GUIDE BACK ON':'SKIP GUIDE')+'</button></div>'
  +'<div class="st-card"><b>🎨 Creative mode: '+(S.creative?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">On: every part and car is free and unlocked, so you can build anything. Racing becomes free play: no story crews, no The List, no tournaments or daily challenge, and you do not earn rep, levels or trophies. Online you can only play with friends who also have creative mode on.<br>Off: the normal story. Earn Street cash, rep and trophies from races and shows.</p><button class="st-btn" data-act="creative">TURN '+(S.creative?'OFF':'ON')+'</button></div>'
+ +(isDev()?'<div class="st-card" style="border:2px solid #ff2bd6"><b>🛠 Developer</b><p style="color:#aab6c3;font-size:14px">Only shows on your account. In any race, after you launch, tap 🚀 (or press B) to fly past the other car, as long as they have not finished yet. Works online too, and prizes and bets still count.</p><b>Show my 🛠DEV tag online: '+(S.devTag!==false?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:13px">ON: friends see 🛠DEV by your name, and a message when you boost. OFF: they do not.</p><button class="st-btn" data-act="devtag">TURN '+(S.devTag!==false?'OFF':'ON')+'</button></div>':'')
  +'<div class="st-card"><b>☁ Account & save sync</b><p style="color:#aab6c3;font-size:14px">Sign in to keep your progress online, or use a save code to move it to another phone or computer.</p><button class="st-btn" data-act="acct">OPEN</button></div>'
  +'<div class="st-card"><b>🎓 Race coach: '+(coachOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">A box at the top of the race screen that tells you what to press next: burnout, roll up, rev, launch and shift. Turn it off once you know how to race and the screen gets cleaner.</p><button class="st-btn" data-act="coach">TURN '+(coachOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>⚙ Auto-drive: '+(S.auto?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The car does the burnout, stages, launches and shifts for you, but with slow reactions and only good shifts, and race winnings are cut in half. Good for learning.</p><button class="st-btn" data-act="auto">TURN '+(S.auto?'OFF':'ON')+'</button></div>'
@@ -8840,6 +8841,7 @@ SCREENS.racego=arg=>{
  +'<button class="st-btn go" id="stGas" style="min-width:170px;font-size:19px;padding:14px">GAS<br><small style="font-size:11px">SPACE</small></button>'
  +'<button class="st-btn alt" id="stDeep">DEEP<br><small style="font-size:11px">D</small></button>'
  +'<button class="st-btn" id="stLaunch" style="min-width:170px;font-size:19px;padding:14px;background:#22c55e;box-shadow:0 4px 0 #15803d;color:#04170a">LAUNCH<br><small style="font-size:11px">ENTER · ↑</small></button>'
++(isDev()?'<button class="st-btn" id="stDev" style="display:none;min-width:90px;background:#ff2bd6;box-shadow:0 4px 0 #9b1580;color:#fff;font-size:17px">🚀<br><small style="font-size:11px">B</small></button>':'')
  +'<button class="st-btn" id="stNos" style="min-width:100px;background:#7b4dff;box-shadow:0 4px 0 #4c2bb0;color:#fff;font-size:17px">N2O<br><small style="font-size:11px">N</small></button>'
  +'<button class="st-btn alt" id="stPurge">💨 PURGE<br><small style="font-size:11px">P</small></button>'
  +'<button class="st-btn alt" id="stLift">LIFT<br><small style="font-size:11px">hold ↓</small></button>'
@@ -8884,6 +8886,7 @@ SCREENS.racego=arg=>{
   else {R.combo=0;c.shiftT+=.06;R.shifts.late++;say('Late shift! Hit the limiter.','#ef4444');}
   if(st.sound>.3||st.pops)burst('pop',Math.max(st.sound,st.pops?.7:0));if(optOf(b,'power').id!=='stock')burst('bov',optOf(b,'bov').id==='bov'?1.3:.5);R.flame=.12;}
  R.doShift=doShift;
+ function devBoost(){if(!isDev())return;if(!me.launched||me.rec.fin)return say('Launch first, then hit the boost!','#ff8adf');if(op&&op.rec.fin)return say('Too late, they already crossed the line.','#ff8adf');if(R.devB)return;R.devB=true;burst('nos');say('🚀 DEV BOOST!','#ff2bd6');if(R.online&&S.devTag!==false)try{NET.send('devboost');}catch(e){}}
  function nos(){if(!me.launched||!st.nos||me.nosLeft<=0||me.nosOn||me.rec.fin)return;me.nosOn=true;R.nosUsed=true;trophy('nos');burst('nos');say('NITROUS!','#b28cff');}
  function purge(){if(!st.nos||me.launched||R.purged)return;R.purged=true;me.nosK=1.08;R.purgeT=1.2;burst('nos');say('Nitrous purged. Lines are full!','#dfe8ff');}
  function burnDown(){if(R.phase!=='box'||me.stg>0)return;R.burnHeld=true;if(!R.burned){R.burned=true;burst('screech');}}
@@ -8891,8 +8894,8 @@ SCREENS.racego=arg=>{
  const $=id=>body.querySelector(id);
  const btn={gas:$('#stGas'),burn:$('#stBurn'),deep:$('#stDeep'),launch:$('#stLaunch'),nos:$('#stNos'),purge:$('#stPurge'),lift:$('#stLift')};
  const hold=(el,dn,up)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();dn();});if(up)['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,up));};
- hold(btn.gas,gasDown,gasUp);hold(btn.burn,burnDown,burnUp);hold(btn.deep,deep);hold(btn.launch,launchPress);hold(btn.nos,nos);hold(btn.purge,purge);hold(btn.lift,()=>{R.lift=true;},()=>{R.lift=false;});
- keyH.down=e=>{const k=e.key;
+ hold(btn.gas,gasDown,gasUp);hold(btn.burn,burnDown,burnUp);hold(btn.deep,deep);hold(btn.launch,launchPress);hold(btn.nos,nos);if($('#stDev'))hold($('#stDev'),devBoost);hold(btn.purge,purge);hold(btn.lift,()=>{R.lift=true;},()=>{R.lift=false;});
+ keyH.down=e=>{const k=e.key;if((k==='b'||k==='B')&&isDev()){devBoost();return true;}
   if(k===' '||k==='w'||k==='W'){if(!e.repeat)gasDown();return true;}
   if(k==='Enter'||k==='ArrowUp'||k==='l'||k==='L'||k==='ArrowRight'){if(!e.repeat)launchPress();return true;}
   if(k==='b'||k==='B'){if(!e.repeat)burnDown();return true;}if(k==='d'||k==='D'){if(!e.repeat)deep();return true;}
@@ -8904,7 +8907,7 @@ SCREENS.racego=arg=>{
  const show=(el,on)=>{el.style.display=on?'':'none';};
  drawFn=t=>{const now=performance.now();let dt=Math.min(.05,(now-last)/1000);last=now;tick(R,dt);
   const ph=(me.launched?'race':me.stg>=2?'staged':me.stg>0?'stage':'box')+(me.rec.fin?'f':'');
-  if(ph!==lastPh){lastPh=ph;const pre=!me.launched;show(btn.burn,ph==='box');show(btn.gas,pre);show(btn.deep,!R.easy&&(ph==='staged'&&me.stg<3||ph==='stage'));show(btn.launch,!(R.easy&&pre));show(btn.purge,pre&&!!st.nos&&ph==='box');show(btn.nos,!!st.nos&&!pre);show(btn.lift,!pre&&!me.rec.fin);
+  if(ph!==lastPh){lastPh=ph;const pre=!me.launched;show(btn.burn,ph==='box');show(btn.gas,pre);show(btn.deep,!R.easy&&(ph==='staged'&&me.stg<3||ph==='stage'));show(btn.launch,!(R.easy&&pre));show(btn.purge,pre&&!!st.nos&&ph==='box');show(btn.nos,!!st.nos&&!pre);if($('#stDev'))show($('#stDev'),!pre&&!me.rec.fin);show(btn.lift,!pre&&!me.rec.fin);
    btn.gas.innerHTML=(ph==='box'?(R.easy?'ROLL UP ▶':'STAGE ▶'):ph==='stage'?'STAGE':R.easy?'GET READY…':'HOLD GAS')+'<br><small style="font-size:11px">'+(ph==='staged'?(R.easy?'launches on green':TOUCH?'hold':'hold · SPACE'):TOUCH?'tap':'tap · SPACE')+'</small>';
    btn.launch.innerHTML=(pre?'LAUNCH':'SHIFT')+'<br><small style="font-size:11px">'+(TOUCH?'tap':pre?'ENTER · ↑':'SPACE · ENTER · ↑')+'</small>';btn.launch.style.opacity=pre&&me.stg<2?.45:1;}
   const c=$('#stRace');if(!c)return;const ctx=fitCanvas(c);
@@ -9001,7 +9004,8 @@ function tick(R,dt){
  const n=Math.max(1,Math.round(dt*240)),h=dt/n;
  for(let i=0;i<n;i++){for(const c of op?[me,op]:[me]){if(!c.launched)continue;const isMe=c===me;if(!isMe&&R.online)continue;
   if(!c.rec.fin){
-   if(isMe)c.thr=R.lift?.15:1;else if(R.bracket&&c.x>R.D*.82&&c.v>1){const proj=(R.t-c.rec.left)+(R.D-c.x)/c.v;c.thr=proj<R.bracket.opDial+.004?.25:1;}
+   if(isMe)c.thr=R.lift?.15:1;
+   if(isMe&&R.devB){let tg=Math.max(c.v,55);if(op&&!op.rec.fin&&op.x<R.D){const tOp=(R.D-op.x)/Math.max(op.v||0,8);tg=Math.max(tg,(R.D-c.x)/Math.max(.3,tOp*.55));}c.devV=Math.min(600,tg);}else if(R.bracket&&c.x>R.D*.82&&c.v>1){const proj=(R.t-c.rec.left)+(R.D-c.x)/c.v;c.thr=proj<R.bracket.opDial+.004?.25:1;}
    stepRunner(c,h);
    if(!isMe){if(c.rpm>=R.opSp[c.gear]*(1-(1-R.opp.skill)*.12)&&c.shiftT<=0)shift(c);if(c.st.nos&&c.gear>=1&&c.t>1.4)c.nosOn=true;}
    const now=R.t-dt+(i+1)*h;
@@ -9550,12 +9554,13 @@ window.WWNet=window.WWNet||(()=>{
   const start=tries=>{const p=N.peer=new window.Peer('wwgarage-'+N.code,{debug:0});
    p.on('open',()=>{if(N.peer===p)set('wait');});
    p.on('error',e=>{if(N.peer!==p)return;if(e&&e.type==='unavailable-id'&&tries<4){try{p.destroy();}catch(x){}N.code=newCode();start(tries+1);}else if(N.state!=='on')fail(e&&e.type==='browser-incompatible'?'browser':'server');});
-   p.on('disconnected',()=>{if(N.peer===p&&N.state==='wait')try{p.reconnect();}catch(x){}});
+   p.on('disconnected',()=>{if(N.peer===p&&N.state==='wait')setTimeout(()=>{if(N.peer===p&&N.state==='wait'&&p.disconnected&&!p.destroyed)try{p.reconnect();}catch(x){}},800);});
    p.on('connection',c=>{if(N.peer!==p)return;if(N.conn&&N.conn.open){c.on('open',()=>{try{c.send({t:'_busy'});}catch(x){}setTimeout(()=>c.close(),600);});return;}attach(c);});};
   start(0);};
- function dial(targetId,label){N.to=setTimeout(()=>{if(N.state==='joining')fail(label==='friend'?'offline':'noroom');},local()?4000:16000);
+ // joining: if the server found the room but the direct link is slow, try once more before giving up, and say what really happened
+ function dial(targetId,label,tryNo){tryNo=tryNo||1;let opened=false;clearTimeout(N.to);N.to=setTimeout(()=>{if(N.state!=='joining')return;if(!opened)return fail('server');if(tryNo<2){try{N.peer&&N.peer.destroy();}catch(x){}N.peer=null;return dial(targetId,label,2);}fail(label==='friend'?'offline':'slow');},local()?4000:(tryNo<2?14000:20000));
   loadPeer().then(()=>{if(N.state!=='joining')return;const p=N.peer=new window.Peer({debug:0});
-   p.on('open',()=>{if(N.peer!==p||N.state!=='joining')return;attach(p.connect(targetId,{reliable:true}));});
+   p.on('open',()=>{opened=true;if(N.peer!==p||N.state!=='joining')return;attach(p.connect(targetId,{reliable:true}));});
    p.on('error',e=>{if(N.peer!==p||N.state==='on')return;fail(e&&e.type==='peer-unavailable'?(label==='friend'?'offline':'noroom'):'server');});}).catch(()=>fail('load'));}
  N.joinRoom=code=>{N.leave('',true);N.isHost=false;N.viaFriend=false;N.code=N.clean(code);if(N.code.length!==4){emit('fail','badcode');return;}set('joining');
   if(local()){bcOpen();N.send('_hello');N.hello=setInterval(()=>N.send('_hello'),400);N.to=setTimeout(()=>{if(N.state==='joining')fail('noroom');},4000);return;}
@@ -9593,7 +9598,7 @@ window.WWNet=window.WWNet||(()=>{
 const NET=window.WWNet;
 const ON={peer:null,inv:null,sent:null};
 function netName(){if(!S.netName)S.netName='Racer '+(100+Math.floor(Math.random()*900));return S.netName;}
-function netMe(){const b=JSON.parse(JSON.stringify(cur()));const s=perfSummary(b);return {v:NET_V,name:netName(),build:b,lvl:level(),hp:s.hp,et:s.et,pi:s.pi,cr:!!S.creative,fid:NET.fid,title:S.title||'',ev:S.event&&S.event.best!=null?{w:S.event.w,et:S.event.best}:null};}
+function netMe(){const b=JSON.parse(JSON.stringify(cur()));const s=perfSummary(b);return {v:NET_V,name:netName()+(isDev()&&S.devTag!==false?' 🛠DEV':''),dev:isDev()&&S.devTag!==false,build:b,lvl:level(),hp:s.hp,et:s.et,pi:s.pi,cr:!!S.creative,fid:NET.fid,title:S.title||'',ev:S.event&&S.event.best!=null?{w:S.event.w,et:S.event.best}:null};}
 function netHello(force){const p=netMe();const sig=JSON.stringify(p);if(!force&&sig===ON.lastSig)return;ON.lastSig=sig;NET.send('hello',{where:'st',p});}
 function netPeerTake(p){if(!p)return;ON.peer=p;if(p.ev&&p.ev.et&&p.fid&&p.fid!==NET.fid){S.evFriends=(S.evFriends||[]).filter(f=>f.fid!==p.fid&&f.w===weekNo());S.evFriends.push({fid:p.fid,name:p.name,w:p.ev.w,et:p.ev.et});}if(p.fid&&NET.isFriend(p.fid))NET.updateFriend(p.fid,{name:p.name,car:p.build&&p.build.car});}
 const NET_WIN=300,NET_LOSS=120;
@@ -9604,7 +9609,7 @@ const netCrOk=()=>!netBad();
 function netBad(){const P=ON.peer;if(!P)return '';if(P.fid&&P.fid===NET.fid)return 'That is you, in another tab or window. Online play is for two different players.';if(P.v!==NET_V)return 'You and '+P.name+' have different versions of the game. Both of you should reload the page (or reopen the app) to get the newest version.';if(!!P.cr!==!!S.creative)return netCrMsgRaw();return '';}
 const netCrMsg=()=>netBad()||netCrMsgRaw();
 const netCrMsgRaw=()=>'Creative mode does not match. You have it '+(S.creative?'ON':'OFF')+' and '+(ON.peer?ON.peer.name:'your friend')+' has it '+(ON.peer&&ON.peer.cr?'ON':'OFF')+'. Both players need the same setting in ⚙ Settings to race or show together.';
-const NETFAIL={load:'Could not reach the online service. This network may block it (school Wi-Fi often does). Try home Wi-Fi or phone data.',server:'The online service is not answering right now. Try again in a minute.',noroom:'No room with that code. Check the code, and make sure your friend is still on the waiting screen.',badcode:'Room codes have 4 letters or numbers.',lost:'Connection lost.',offline:'Your friend\'s game is not open right now. They need to have WrenchWorks open to get your invite.',busy:'Your friend is busy playing with someone else right now. Try again in a bit.',badfriend:'Friend codes have 6 letters or numbers (like ABC-123).',browser:'This browser does not support online play. Try Chrome.'};
+const NETFAIL={load:'Could not reach the online service. This network may block it (school Wi-Fi often does). Try home Wi-Fi or phone data.',server:'The online service is not answering right now. Try again in a minute.',noroom:'No room with that code right now. Check the code, and make sure your friend is still on the waiting screen with the game open. If their screen went to sleep, the room closes, so have them tap HOST again.',slow:'Found the room, but the connection could not finish. Tap JOIN to try again. If it keeps happening, the Wi-Fi you are on may be blocking game connections.',badcode:'Room codes have 4 letters or numbers.',lost:'Connection lost.',offline:'Your friend\'s game is not open right now. They need to have WrenchWorks open to get your invite.',busy:'Your friend is busy playing with someone else right now. Try again in a bit.',badfriend:'Friend codes have 6 letters or numbers (like ABC-123).',browser:'This browser does not support online play. Try Chrome.'};
 NET.on('open',()=>{netHello(true);if(root&&root.style.display!=='none')toastST(NET.viaFriend?'🌐 Connected with your friend!':'🌐 Connected! You are in a room together.');if(root&&screen==='online')go('online');});
 NET.on('hello',m=>{netPeerTake(m.p);if(ON.callInv){const ci=ON.callInv;ON.callInv=null;if(netCrOk())setTimeout(()=>handlers.netinv(ci),150);else toastST('🌐 '+netCrMsg());}if(root&&screen==='online')go('online');});
 NET.on('state',()=>{if(root&&root.style.display!=='none'&&screen==='online')go('online');});
@@ -9703,6 +9708,14 @@ SCREENS.online=()=>{const st=NET.state,P=ON.peer;const me=netMe();
  body.innerHTML=h;
 };
 {const _go=go;go=function(s,a){_go(s,a);try{if(NET.state==='on'&&(s==='online'||s==='hub'||s==='garage'||s==='dealer'||s==='settings'))netHello();}catch(e){}};}
+
+// a sleeping screen can drop the host's room: when the game comes back, put the room back online
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&NET.state==='wait'&&NET.isHost&&NET.peer&&NET.peer.disconnected&&!NET.peer.destroyed)NET.peer.reconnect();}catch(e){}});
+
+// developer tools: only for Ezra's own signed-in account
+function isDev(){try{const u=window.wwAccount&&window.wwAccount.user&&window.wwAccount.user();return !!(u&&u.emailVerified!==false&&String(u.email||'').toLowerCase()==='ezrastrickland1217@gmail.com');}catch(e){return false;}}
+NET.on('devboost',()=>{try{if(RACE&&RACE.online&&typeof toastST==='function')toastST('🚀 '+(ON.peer?ON.peer.name:'Your friend')+' used DEV BOOST!');}catch(e){}});
+handlers.devtag=()=>{S.devTag=S.devTag===false;save();go('settings');};
 /* ===== Street Tuner V43 · weekly events, seasons and rivals =====
    Everything is worked out from the date, so every player gets the same event in the same week
    without a server. Weeks start Monday. A season is 5 weeks. */
@@ -10481,7 +10494,7 @@ function sbCard(){const d=S.sbLast||{bud:10000,time:300,rule:'same',car:S.active
  +'<span>Race</span><select id="sbDist">'+sbOpt([['quarter','¼ mile'],['eighth','⅛ mile']],d.dist)+'</select>'
  +(S.creative?'':'<span>Prize</span><select id="sbPrize">'+sbOpt(SB_PRIZE,d.prize)+'</select><span>Bet</span><input id="sbBet" type="number" min="0" step="100" inputmode="numeric" value="'+(d.bet||0)+'">')+'</div>'
  +'<div style="color:#8fa0b1;font-size:12px;margin-top:6px">"Car" means: the car you both use (same), your car (own), or the car your friend has to use (swap). The bet only counts when the prize is set to Bet. You have '+money(S.cash)+'.</div>'
- +'<button class="st-btn go" style="margin-top:8px" data-act="sbinv">SEND SPEED BUILD</button></div>';}
+ +'<button class="st-btn go" style="margin-top:8px" data-act="sbinv">SEND SPEED BUILD</button>'+(S.sbLastRes?' <button class="st-btn alt" style="margin-top:8px" data-act="sblast">🔍 LAST SPEED BUILD</button>':'')+'</div>';}
 handlers.sbinv=()=>{if(NET.state!=='on'||!ON.peer){toastST('Join a room with a friend first.');return go('online');}if(!netCrOk()){toastST('🌐 '+netCrMsg());return go('online');}
  const v=id=>{const e=body.querySelector('#'+id);return e?e.value:null;};const cfg={bud:+v('sbBud')||60000,time:+(v('sbTime')||0),rule:v('sbRule')||'same',car:v('sbCar')||'coupe',dist:v('sbDist')||'quarter',prize:S.creative?'none':(v('sbPrize')||'fixed'),bet:S.creative?0:Math.max(0,Math.round(+(v('sbBet')||0)/100)*100),from:NET.fid,cr:!!S.creative};
  if(cfg.prize!=='bet')cfg.bet=0;if(cfg.prize==='bet'&&cfg.bet<100){toastST('Set a bet of at least $100, or pick a different prize.');return;}if(cfg.bet>S.cash){toastST('You only have '+money(S.cash)+' to bet.');return;}
@@ -10504,15 +10517,15 @@ function sbBar(){let b=document.getElementById('stSbBar');if(!SB.on){if(b)b.remo
  const left=SB.end?Math.max(0,Math.ceil((SB.end-Date.now())/1000)):null;const t=left==null?'∞':Math.floor(left/60)+':'+String(left%60).padStart(2,'0');let hp='';try{hp=computeStats(cur()).hp+' hp';}catch(e){}
  b.innerHTML='<span style="color:'+(left!=null&&left<=20?'#ff4d4d':'#ffd02b')+'">⏱ '+t+'</span><span>💵 '+money(S.cash)+' left</span><span>'+hp+'</span>'+(SB.done?'<span style="color:#22c55e">✔ Done, waiting for '+escH(ON.peer?ON.peer.name:'your friend')+'…</span>':'<button data-sb="done" style="background:#22c55e;border:0;border-radius:8px;padding:5px 10px;font-weight:900;cursor:pointer">I\'M DONE</button>')+(SB.oppB?'<span style="color:#8fd3ff">'+escH(ON.peer?ON.peer.name:'Friend')+' is done</span>':'');}
 function sbTick(){if(!SB.on){clearInterval(SB.iv);return;}if(SB.end&&Date.now()>=SB.end&&!SB.done){toastST('⏱ Time is up!');sbDone(true);}sbBar();}
-function sbDone(auto){if(SB.done||!SB.on)return;SB.done=true;SB.myB=JSON.parse(JSON.stringify(cur()));NET.send('sbdone',{b:SB.myB,p:netMe()});if(!auto)toastST('✔ Locked in! Waiting for '+(ON.peer?ON.peer.name:'your friend')+'…');sbBar();sbMaybeRace();}
-NET.on('sbdone',m=>{if(!SB.on)return;SB.oppB=m.b;if(m.p)netPeerTake(m.p);toastST('🏎 '+(ON.peer?ON.peer.name:'Your friend')+' finished building!');sbBar();sbMaybeRace();});
-function sbMaybeRace(){if(!SB.done||!SB.oppB)return;if(!NET.isHost)return;setTimeout(()=>{if(!SB.on)return;netStart('race',SB.cfg.dist,{sb:1});},1500);}
+function sbDone(auto){if(SB.done||!SB.on)return;SB.done=true;SB.myB=JSON.parse(JSON.stringify(cur()));SB.myLeft=S.cash;NET.send('sbdone',{b:SB.myB,left:S.cash,p:netMe()});if(!auto)toastST('✔ Locked in! Waiting for '+(ON.peer?ON.peer.name:'your friend')+'…');sbBar();sbMaybeRace();}
+NET.on('sbdone',m=>{if(!SB.on)return;SB.oppB=m.b;SB.oppLeft=m.left;if(m.p)netPeerTake(m.p);toastST('🏎 '+(ON.peer?ON.peer.name:'Your friend')+' finished building!');sbBar();sbMaybeRace();});
+function sbMaybeRace(){if(!SB.done||!SB.oppB)return;if(!NET.isHost)return;setTimeout(()=>{if(!SB.on||(RACE&&RACE.arg&&RACE.arg.sb))return;ON.startAt=0;netStart('race',SB.cfg.dist,{sb:1});},1500);}
 /* --- the race: you race your speed-build cars --- */
 function sbRaceOpp(base){return Object.assign(base,{build:SB.oppB||base.build,cash:0,sb:1});}
 /* --- after the race: put your real garage back, then pay out --- */
 function sbRestore(){if(!S._sbReal)return;const r=S._sbReal;S.cars=r.cars;S.active=r.active;S.cash=r.cash;S.creative=r.creative;S._sbReal=null;S.sbOn=false;SB.on=false;clearInterval(SB.iv);sbBar();save();}
 function sbFinish(R){if(!SB.on)return;const c=SB.cfg,res=R.res||{};const win=!!res.win;const my=res.et,op=R.op&&R.op.rec?R.op.rec.et:null;
- const myB=SB.myB||JSON.parse(JSON.stringify(cur())),opB=SB.oppB;sbRestore();
+ const myB=SB.myB||JSON.parse(JSON.stringify(cur())),opB=SB.oppB;const bud=c.bud,myLeft=SB.myLeft,opLeft=SB.oppLeft;sbRestore();
  let pay=0,why='';const margin=(my!=null&&op!=null&&!res.red)?Math.abs(op-my):null;
  if(!c.cr&&!S.creative){if(c.prize==='bet'){pay=win?c.bet:-c.bet;why=win?'won the bet':'lost the bet';}
   else if(c.prize==='margin'){pay=win?Math.min(5000,Math.max(250,Math.round((margin||0)*10)*250)):NET_LOSS;why=win?'speed build win':'speed build';}
@@ -10520,12 +10533,28 @@ function sbFinish(R){if(!SB.on)return;const c=SB.cfg,res=R.res||{};const win=!!r
   if(pay>0)earn(pay,why);else if(pay<0){S.cash=Math.max(0,S.cash+pay);save();}}
  const hp=b=>{try{return computeStats(b).hp;}catch(e){return '?';}};const nm=b=>b&&CARS[b.car]?CARS[b.car].name:'car';
  const m=document.createElement('div');m.className='st-modal';m.style.zIndex=9500;
- m.innerHTML='<div class="st-card" style="max-width:480px;text-align:center"><div style="font-size:48px">'+(win?'🏆':'🔧')+'</div><h2 style="margin:4px 0">'+(win?'You built the faster car!':escH(ON.peer?ON.peer.name:'Your friend')+' built the faster car')+'</h2>'
+ m.innerHTML='<div class="st-card" style="max-width:520px;text-align:center;max-height:92vh;overflow:auto;box-sizing:border-box"><div style="font-size:48px">'+(win?'🏆':'🔧')+'</div><h2 style="margin:4px 0">'+(win?'You built the faster car!':escH(ON.peer?ON.peer.name:'Your friend')+' built the faster car')+'</h2>'
  +'<table style="width:100%;font-size:14px;margin:8px 0;border-collapse:collapse"><tr style="color:#8fa0b1"><td></td><td>You</td><td>'+escH(ON.peer?ON.peer.name:'Friend')+'</td></tr><tr><td>Car</td><td>'+escH(nm(myB))+'</td><td>'+escH(nm(opB))+'</td></tr><tr><td>Power</td><td>'+hp(myB)+' hp</td><td>'+(opB?hp(opB)+' hp':'?')+'</td></tr><tr><td>Time</td><td>'+(res.red?'Red light':my!=null?my.toFixed(3)+' s':'-')+'</td><td>'+(op!=null?op.toFixed(3)+' s':'-')+'</td></tr></table>'
  +(margin!=null?'<p style="color:#cbd5df">'+(win?'You won':'They won')+' by '+margin.toFixed(3)+' seconds.</p>':'')
  +'<p style="font-size:18px;font-weight:900;color:'+(pay>=0?'#22c55e':'#ff6b6b')+'">'+(c.cr||S.creative?'Just for fun (creative mode)':(pay>=0?'+':'−')+money(Math.abs(pay)))+'</p>'
- +'<p style="color:#8fa0b1;font-size:13px">Your real garage is back, exactly how you left it.</p><button class="st-btn go" data-act="sbagain">SPEED BUILD AGAIN</button> <button class="st-btn alt" data-nav="online">DONE</button></div>';
+ +'<p style="color:#8fa0b1;font-size:13px">Your real garage is back, exactly how you left it.</p><button class="st-btn" data-act="sbbuilds">🔍 SEE BOTH BUILDS</button> <button class="st-btn go" data-act="sbagain">SPEED BUILD AGAIN</button> <button class="st-btn alt" data-nav="online">DONE</button><div id="sbBuilds" style="display:none"></div></div>';
+ S.sbLastRes={me:myB,op:opB,opName:ON.peer?ON.peer.name:'Friend',bud,myLeft,opLeft,myT:my,opT:op,win,at:Date.now()};save();
  root.appendChild(m);}
+handlers.sbbuilds=()=>{const d=document.getElementById('sbBuilds');if(!d)return sbShowLast();if(d.style.display==='none'){d.innerHTML=sbCompare(S.sbLastRes);d.style.display='block';d.scrollIntoView({behavior:'smooth',block:'nearest'});}else d.style.display='none';};
+function sbShowLast(){const r=S.sbLastRes;if(!r)return toastST('No speed build yet.');const m=document.createElement('div');m.className='st-modal';m.style.zIndex=9500;m.innerHTML='<div class="st-card" style="max-width:560px"><h2 style="margin:0 0 6px">🔍 Last speed build</h2>'+sbCompare(r)+'<button class="st-btn alt" style="margin-top:10px" onclick="this.closest(\'.st-modal\').remove()">CLOSE</button></div>';root.appendChild(m);}
+handlers.sblast=sbShowLast;
+/* side by side: every part both players put on, plus the numbers */
+function sbCompare(r){if(!r||!r.me)return '';const A=r.me,B=r.op;const ps=b=>{try{return perfSummary(b);}catch(e){return null;}};const pa=ps(A),pb=B?ps(B):null;const nm=b=>b&&CARS[b.car]?CARS[b.car].name:'?';
+ const row=(l,a,b,hl)=>'<tr style="border-top:1px solid #222c36"><td style="color:#8fa0b1;padding:4px 6px;white-space:nowrap">'+l+'</td><td style="padding:4px 6px'+(hl===1?';color:#22c55e;font-weight:800':'')+'">'+a+'</td><td style="padding:4px 6px'+(hl===2?';color:#22c55e;font-weight:800':'')+'">'+b+'</td></tr>';
+ const better=(x,y,low)=>x==null||y==null||x===y?0:(low?x<y:x>y)?1:2;
+ let h='<div style="overflow:auto;max-height:52vh;margin-top:8px"><table style="width:100%;font-size:13px;border-collapse:collapse;text-align:left"><tr style="color:#ffd02b;font-weight:800"><td></td><td style="padding:4px 6px">You</td><td style="padding:4px 6px">'+escH(r.opName||'Friend')+'</td></tr>';
+ h+=row('Car',escH(nm(A)),escH(nm(B)));
+ if(pa){h+=row('Power',pa.hp+' hp',pb?pb.hp+' hp':'?',better(pa.hp,pb&&pb.hp));h+=row('Torque',pa.tq+' lb-ft',pb?pb.tq+' lb-ft':'?',better(pa.tq,pb&&pb.tq));h+=row('Weight',Math.round(pa.wt)+' lb',pb?Math.round(pb.wt)+' lb':'?',better(pa.wt,pb&&pb.wt,true));h+=row('Race time',(r.myT!=null?r.myT.toFixed(3)+' s':'-'),(r.opT!=null?r.opT.toFixed(3)+' s':'-'),better(r.myT,r.opT,true));}
+ if(r.bud!=null)h+=row('Money spent',r.myLeft!=null?money(r.bud-r.myLeft):'?',r.opLeft!=null?money(r.bud-r.opLeft):'?');
+ h+='<tr><td colspan="3" style="color:#ff8a2b;font-weight:800;padding:8px 6px 2px">Parts</td></tr>';let any=false;
+ for(const s of SLOTS){const a=A.parts&&A.parts[s.id],b=B&&B.parts&&B.parts[s.id];if((!a||a==='stock')&&(!b||b==='stock'))continue;any=true;const on=(bd,id)=>{if(!id||id==='stock')return '<span style="color:#55606b">stock</span>';const o=s.opts.find(x=>x.id===id);return escH(o?o.name:id);};h+=row(escH(s.name),on(A,a),on(B,b));}
+ if(!any)h+='<tr><td colspan="3" style="color:#8fa0b1;padding:4px 6px">Nobody bought any parts!</td></tr>';
+ return h+'</table></div>';}
 handlers.sbagain=()=>{document.querySelectorAll('.st-modal').forEach(x=>x.remove());go('online');};
 function sbAbort(msg){if(!SB.on)return;sbRestore();toastST('🏎 '+msg+' Your real garage is back.');try{if(root&&root.style.display!=='none')go('online');}catch(e){}}
 // friend left in the middle
@@ -10767,6 +10796,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
+
+
+
+
 
 
 
