@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V53</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V54</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V53</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V54</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -10463,23 +10463,23 @@ function garage3dOff(c2d){hideGL();if(c2d)c2d.style.pointerEvents='';}
    Both of you build at the same time in a separate speed-build garage (your real garage is saved and untouched).
    When the time runs out (or both tap DONE) you race the cars you built. The prize is paid into your real garage. */
 const SB={on:false,cfg:null,end:0,done:false,oppB:null,myB:null,iv:null};
-const SB_BUD=[[15000,'$15,000'],[30000,'$30,000'],[60000,'$60,000'],[120000,'$120,000'],[250000,'$250,000']];
-const SB_TIME=[[120,'2 minutes'],[180,'3 minutes'],[300,'5 minutes'],[600,'10 minutes'],[0,'No time limit']];
-const SB_RULE=[['same','Same car for both (you pick it)'],['own','Each of you picks your own car'],['swap','You pick their car, they pick yours']];
-const SB_PRIZE=[['fixed','Winner gets $500'],['margin','Win by more, earn more ($250 per 0.1 s, up to $5,000)'],['bet','Bet: winner takes the pot']];
+const SB_BUD=[[1000,'$1,000'],[2500,'$2,500'],[5000,'$5,000'],[10000,'$10,000'],[15000,'$15,000'],[30000,'$30,000'],[60000,'$60,000'],[120000,'$120,000'],[250000,'$250,000']];
+const SB_TIME=[[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min'],[600,'10 min'],[0,'No limit']];
+const SB_RULE=[['same','Same car for both'],['own','Each picks own car'],['swap','Pick each other\'s car']];
+const SB_PRIZE=[['fixed','Winner gets $500'],['margin','$250 per 0.1 s you win by'],['bet','Bet: winner takes all']];
 const sbOpt=(arr,sel)=>arr.map(([v,l])=>'<option value="'+v+'"'+(String(v)===String(sel)?' selected':'')+'>'+escH(l)+'</option>').join('');
 const sbCars=sel=>CAR_ORDER.filter(k=>CARS[k]).map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+escH(CARS[k].name)+'</option>').join('');
 const sbName=(arr,v)=>{const f=arr.find(x=>String(x[0])===String(v));return f?f[1]:v;};
 function sbCfgText(c){return sbName(SB_BUD,c.bud)+' budget · '+sbName(SB_TIME,c.time)+' · '+(DISTS[c.dist]?DISTS[c.dist].name:'¼ mile')+'<br>'+escH(sbName(SB_RULE,c.rule))+(c.rule==='same'?': '+escH(CARS[c.car].name):'')
  +'<br>Prize: '+(S.creative||c.cr?'just for fun (creative mode)':c.prize==='bet'?'bet '+money(c.bet)+' each, winner takes '+money(c.bet*2):escH(sbName(SB_PRIZE,c.prize)));}
 /* --- the card on the Online screen --- */
-function sbCard(){const d=S.sbLast||{bud:60000,time:300,rule:'same',car:S.active&&S.cars[S.active]?S.cars[S.active].car:'coupe',dist:'quarter',prize:'fixed',bet:500};
+function sbCard(){const d=S.sbLast||{bud:10000,time:300,rule:'same',car:S.active&&S.cars[S.active]?S.cars[S.active].car:'coupe',dist:'quarter',prize:'fixed',bet:500};
  return '<div class="st-card"><b style="font-size:19px">🏎 Speed build</b><p style="color:#cbd5df;font-size:14px">You both get the same money and a timer. Build the fastest car you can, then race it. Your real garage is not touched. You set the rules:</p>'
- +'<div style="display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;font-size:14px">'
+ +'<style>.sb-g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;font-size:14px}.sb-g select,.sb-g input,#sbGCar{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:7px 8px;border-radius:8px;border:1px solid #33404d;background:#0b0f14;color:#fff;font-size:14px}</style><div class="sb-g">'
  +'<span>Budget</span><select id="sbBud">'+sbOpt(SB_BUD,d.bud)+'</select><span>Time limit</span><select id="sbTime">'+sbOpt(SB_TIME,d.time)+'</select>'
  +'<span>Cars</span><select id="sbRule">'+sbOpt(SB_RULE,d.rule)+'</select><span>Car</span><select id="sbCar">'+sbCars(d.car)+'</select>'
  +'<span>Race</span><select id="sbDist">'+sbOpt([['quarter','¼ mile'],['eighth','⅛ mile']],d.dist)+'</select>'
- +(S.creative?'':'<span>Prize</span><select id="sbPrize">'+sbOpt(SB_PRIZE,d.prize)+'</select><span>Bet</span><input id="sbBet" type="number" min="0" step="100" value="'+(d.bet||0)+'" style="width:100%">')+'</div>'
+ +(S.creative?'':'<span>Prize</span><select id="sbPrize">'+sbOpt(SB_PRIZE,d.prize)+'</select><span>Bet</span><input id="sbBet" type="number" min="0" step="100" inputmode="numeric" value="'+(d.bet||0)+'">')+'</div>'
  +'<div style="color:#8fa0b1;font-size:12px;margin-top:6px">"Car" means: the car you both use (same), your car (own), or the car your friend has to use (swap). The bet only counts when the prize is set to Bet. You have '+money(S.cash)+'.</div>'
  +'<button class="st-btn go" style="margin-top:8px" data-act="sbinv">SEND SPEED BUILD</button></div>';}
 handlers.sbinv=()=>{if(NET.state!=='on'||!ON.peer){toastST('Join a room with a friend first.');return go('online');}if(!netCrOk()){toastST('🌐 '+netCrMsg());return go('online');}
@@ -10488,7 +10488,7 @@ handlers.sbinv=()=>{if(NET.state!=='on'||!ON.peer){toastST('Join a room with a f
  S.sbLast=Object.assign({},cfg);save();ON.sent={m:'sb',d:cfg.dist,cfg};NET.send('inv',{m:'sb',d:cfg.dist,cfg,p:netMe()});toastST('🌐 Speed build invite sent. Waiting for '+ON.peer.name+'…');go('online');};
 /* --- what the friend sees when the invite comes in --- */
 function sbAcceptHtml(c){const need=c.rule!=='same';return '<div style="text-align:left;background:#0c1116;border-radius:10px;padding:10px;margin:8px 0;font-size:14px;color:#cbd5df">'+sbCfgText(c)+'</div>'
- +(need?'<div style="text-align:left;font-size:14px;margin:6px 0">'+(c.rule==='own'?'Pick <b>your</b> car:':'Pick the car <b>'+escH(ON.peer?ON.peer.name:'your friend')+'</b> has to use:')+' <select id="sbGCar">'+sbCars(c.rule==='own'?(S.active&&S.cars[S.active]?S.cars[S.active].car:'coupe'):'kei')+'</select></div>':'')
+ +(need?'<div style="text-align:left;font-size:14px;margin:6px 0">'+(c.rule==='own'?'Pick <b>your</b> car:':'Pick the car <b>'+escH(ON.peer?ON.peer.name:'your friend')+'</b> has to use:')+'<select id="sbGCar" style="display:block;width:100%;min-width:0;box-sizing:border-box;margin-top:4px;padding:7px 8px;border-radius:8px;border:1px solid #33404d;background:#0b0f14;color:#fff;font-size:14px">'+sbCars(c.rule==='own'?(S.active&&S.cars[S.active]?S.cars[S.active].car:'coupe'):'kei')+'</select></div>':'')
  +(c.rule==='swap'?'<div style="color:#8fa0b1;font-size:12px">They picked the '+escH(CARS[c.car].name)+' for you.</div>':'');}
 function sbAccept(i){const c=i.cfg;if(!c)return false;if(c.bet>0&&!S.creative&&S.cash<c.bet){NET.send('no',{bet:1});toastST('You need '+money(c.bet)+' to take this bet. You have '+money(S.cash)+'.');return true;}
  const g=document.getElementById('sbGCar');const gcar=g?g.value:c.car;NET.send('acc',{m:'sb',d:c.dist,cfg:c,gcar,p:netMe()});if(NET.isHost)netStart('sb',c.dist,{cfg:c,gcar});else toastST('Starting the speed build…');return true;}
@@ -10760,12 +10760,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- hooks: first launch, settings buttons ---------- */
 function open(){if(WW_FIREBASE)FB.load().then(()=>welcome(),()=>welcome());else welcome();}
 window.wwAccount={open,codeScreen,pack,unpack,snapshot,hasCloud:()=>!!WW_FIREBASE,user:()=>FB.user};
-function boot(){if(WW_FIREBASE&&LS.get('wwCloudOn'))FB.load().catch(()=>{});if(!LS.get('wwAcctSeen'))setTimeout(open,900);
+// every time the game opens: if you are not signed in, show the sign in / make account screen (guests can tap Play as guest)
+function boot(){if(WW_FIREBASE){FB.load().then(()=>{if(!FB.user)setTimeout(welcome,600);},()=>setTimeout(welcome,600));}else if(!LS.get('wwAcctSeen'))setTimeout(open,900);
  new MutationObserver(()=>{const d=document.getElementById('wwSettingsClose');if(d&&!document.getElementById('wwAcctBtn')){const b=document.createElement('button');b.id='wwAcctBtn';b.type='button';b.textContent='☁ Account & save sync';b.style.cssText='margin-bottom:8px;background:#ff8a2b;color:#111;font-weight:800';b.onclick=open;d.parentNode.insertBefore(b,d);}}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
