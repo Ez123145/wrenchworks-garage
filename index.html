@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V58</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V60</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V58</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V60</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -8407,6 +8407,8 @@ const CSS=`
 .st-view canvas#stCar{max-height:52vh;object-fit:contain}}
 @media (max-width:640px){.st-gar{grid-template-columns:1fr!important;height:auto}.st-top{flex-wrap:wrap}.st-nav{width:100%;margin-left:0}.st-shop{max-height:none!important}}
 .st-shop{background:#121820;border:1px solid #2c3742;border-radius:14px;display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - 90px)}
+.st-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;border-bottom:1px solid #222c36}.st-tools input[type=search]{flex:1 1 160px;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid #33404d;background:#0b0f14;color:#fff;font-size:14px}.st-tools select{max-width:100%;min-width:0;padding:7px;border-radius:9px;border:1px solid #33404d;background:#0b0f14;color:#fff;font-size:13px}.st-tools label{font-size:12.5px;color:#cbd5df;white-space:nowrap;display:flex;gap:4px;align-items:center}
+.st-thumbs{justify-content:space-between!important}.st-thumbs #stLaunch,.st-thumbs #stNos,.st-thumbs #stDev{order:10}.st-thumbs #stLaunch{order:12}.st-thumbs::after{content:'';flex:1 1 0;order:9}.st-thumbs #stBurn,.st-thumbs #stGas,.st-thumbs #stDeep,.st-thumbs #stLift,.st-thumbs #stPurge{order:1}.st-thumbs #stCam,.st-thumbs [data-nav=race]{order:0}
 .st-cats{display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-bottom:1px solid #222c36}.st-cats button{background:#1b232c;border:1px solid #2c3742;color:#cfd8e2;border-radius:9px;padding:6px 9px;font-size:12px;font-weight:700}.st-cats button.on{background:#ff8a2b;color:#111;border-color:#ff8a2b}
 .st-list{overflow:auto;padding:8px;flex:1}.st-slot{margin:6px 0 4px;font-size:11px;letter-spacing:1.5px;color:#8fa0b1;font-weight:800;text-transform:uppercase}
 .st-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#18202a;border:1px solid #27323e;color:#fff;border-radius:10px;padding:8px 10px;margin:4px 0}
@@ -8521,8 +8523,8 @@ handlers.v3d=()=>{S.view3d=!v3dOn();save();const bt=document.getElementById('stV
 handlers.hoodup=()=>{hoodUp=!hoodUp;hoodAuto=false;hoodLabel();sfx(hoodUp?'hoodopen':'hoodclose');};
 SCREENS.garage=()=>{
  preview=null;
- body.innerHTML='<div class="st-gar"><div><div class="st-view"><canvas id="stCar" data-ar=".5"></canvas><div class="st-tools"><button data-act="rev">🔊 Rev it</button><button data-act="honk">📯 Horn</button><button data-act="air" id="stAirBtn">💨 Air ride</button><button data-act="photo">📸 Photo</button><button data-act="plate">🔤 Plate</button><button data-act="builds">💾 Builds</button><button data-act="hoodup" id="stHoodBtn">🔧 Open hood</button><button data-act="v3d" id="stV3d">'+(v3dOn()?'🖼 2D view':'🧊 3D view')+'</button><button data-act="reset">↺ Stock</button></div><div class="st-stats" id="stStats"></div><div class="st-meters" id="stMeters"></div><div class="st-combos" id="stCombos"></div></div></div>'
- +'<div class="st-shop"><div class="st-cats" id="stCats"></div><div class="st-list" id="stList"></div><div class="st-buy" id="stBuy"></div></div></div>';
+ body.innerHTML='<div class="st-gar"><div><div class="st-view"><canvas id="stCar" data-ar=".5"></canvas><div class="st-tools"><button data-act="rev">🔊 Rev it</button><button data-act="honk">📯 Horn</button><button data-act="air" id="stAirBtn">💨 Air ride</button><button data-act="photo">📸 Photo</button><button data-act="plate">🔤 Plate</button><button data-act="hoodup" id="stHoodBtn">🔧 Open hood</button><button data-act="builds">💾 Builds</button><button data-act="v3d" id="stV3d">'+(v3dOn()?'🖼 2D view':'🧊 3D view')+'</button><button data-act="reset">↺ Stock</button></div><div class="st-stats" id="stStats"></div><div class="st-meters" id="stMeters"></div><div class="st-combos" id="stCombos"></div></div></div>'
+ +'<div class="st-shop"><div class="st-cats" id="stCats"></div><div id="stTools" class="st-tools"></div><div class="st-list" id="stList"></div><div class="st-buy" id="stBuy"></div></div></div>';
  renderShop();if((gCat==='engine'||gCat==='power')&&!hoodUp){hoodUp=true;hoodAuto=true;}hoodLabel();
  let shake=0;
  drawFn=t=>{const c=body.querySelector('#stCar');if(!c)return;const x=fitCanvas(c);const b=previewBuild();
@@ -8550,13 +8552,16 @@ function renderShop(){
  const b=cur();
  body.querySelector('#stCats').innerHTML=CATS.map(c=>'<button data-act="cat" data-c="'+c.id+'" class="'+(gCat===c.id?'on':'')+'">'+c.icon+' '+c.name+'</button>').join('');
  const list=body.querySelector('#stList');
- if(gCat==='paint'){list.innerHTML=paintPanel(b);}
- else if(gCat==='tuning'){list.innerHTML=tuningPanel(b);}
- else{const hp0=computeStats(b).hp;const gain=(s,o)=>{if(!['engine','power'].includes(s.cat))return wgain(s,o);const nb={car:b.car,parts:Object.assign({},b.parts,{[s.id]:o.id})};const d=Math.round(computeStats(nb).hp-hp0);return d?' <b style="color:'+(d>0?'#7dff9b':'#ff8a8a')+';font-size:12px">'+(d>0?'+':'')+d+' hp</b>':'';};
- const slots=SLOTS.filter(s=>s.cat===gCat&&slotFits(b,s)&&s.opts.some(o=>o.id!=='stock'&&!(o.truck&&!isTruck(b))));
+ const q=(GQ.q||'').trim().toLowerCase();qolTools(q);
+ if(!q&&gCat==='paint'){list.innerHTML=paintPanel(b);}
+ else if(!q&&gCat==='tuning'){list.innerHTML=tuningPanel(b);}
+ else{const hp0=computeStats(b).hp;const gain=(s,o)=>{const e=etDelta(b,s.id,o.id);const et=e&&Math.abs(e)>=.005?' <b style="color:'+(e<0?'#7dff9b':'#ff8a8a')+';font-size:12px">'+(e>0?'+':'')+e.toFixed(2)+'s ¼</b>':'';if(!['engine','power'].includes(s.cat))return wgain(s,o)+et;const nb={car:b.car,parts:Object.assign({},b.parts,{[s.id]:o.id})};const d=Math.round(computeStats(nb).hp-hp0);return (d?' <b style="color:'+(d>0?'#7dff9b':'#ff8a8a')+';font-size:12px">'+(d>0?'+':'')+d+' hp</b>':'')+et;};
+ const mt=o=>!q||o.name.toLowerCase().includes(q);const hideP=o=>GQ.afford&&!S.creative&&o.id!=='stock'&&(o.price||0)>S.cash;
+ const slots=SLOTS.filter(s=>(q?true:s.cat===gCat)&&slotFits(b,s)&&s.opts.some(o=>o.id!=='stock'&&!(o.truck&&!isTruck(b))&&(mt(o)||q&&s.name.toLowerCase().includes(q))));
+ if(q&&!slots.length){list.innerHTML='<div class="st-stack">No parts match "'+escH(GQ.q)+'". Try another word, like turbo, tires or wing.</div>';renderStats();renderBuy();return;}
  list.innerHTML=(slots.length>1?'<div class="st-stack">🧩 Every box is its own part, so they stack. Install one from each box, just like on a real car.</div>':'')+slots.map(s=>{
   const curId=(b.parts[s.id]||'stock');const curO=s.opts.find(o=>o.id===curId)||s.opts[0];
-  return '<div class="st-grp"><h4><span>'+escH(s.name)+'</span>'+(curId!=='stock'?'<i>✔ '+escH(curO.name)+'</i>':'')+'</h4><div class="st-ptg">'+s.opts.map(o=>{const why=partOk(b,s.id,o);const lock=o.lvl&&o.lvl>level()&&!S.creative&&!S.sbOn;const own=owns(b,s.id,o.id);const inst=curId===o.id;const sel=preview&&preview.slot===s.id&&preview.id===o.id;
+  const sm=q&&s.name.toLowerCase().includes(q);return '<div class="st-grp"><h4><span>'+(q?(CATS.find(c=>c.id===s.cat)||{icon:''}).icon+' ':'')+escH(s.name)+'</span>'+(curId!=='stock'?'<i>✔ '+escH(curO.name)+'</i>':'')+'</h4><div class="st-ptg">'+sortOpts(b,s).filter(o=>o.id===curId||((sm||mt(o))&&!(hideP(o)&&!owns(b,s.id,o.id)))).map(o=>{const why=partOk(b,s.id,o);const lock=o.lvl&&o.lvl>level()&&!S.creative&&!S.sbOn;const own=owns(b,s.id,o.id);const inst=curId===o.id;const sel=preview&&preview.slot===s.id&&preview.id===o.id;
    if(o.truck&&!isTruck(b))return '';
    const pr=inst?'<span class="pr own">✔ INSTALLED</span>':lock?'<span class="pr lock">🔒 Level '+o.lvl+'</span>':own?'<span class="pr own">OWNED</span>':'<span class="pr">'+(o.price?money(o.price):'FREE')+'</span>';
    return '<button class="st-pt '+(inst?'inst ':'')+(sel?'sel ':'')+(why&&!inst?'no':'')+'" data-act="opt" data-s="'+s.id+'" data-o="'+o.id+'" title="'+escH(o.info||'')+'"><span><span class="nm">'+escH(o.name)+'</span>'+gain(s,o).replace('<b style="','<div class="gn" style="').replace('</b>','</div>')+(why&&!inst?'<div class="why">'+escH(why)+'</div>':'')+'</span>'+pr+'</button>';}).join('')+'</div></div>';}).join('');}
@@ -8583,14 +8588,15 @@ function renderBuy(){
  if(preview.slot==='paint'){const c=paintCost(b,preview.paint);el.innerHTML='<div class="info">'+(c?'Paint job: <b>'+money(c)+'</b>':'This paint change is free.')+'</div><button class="st-btn alt" data-act="cancel">CANCEL</button><button class="st-btn go" data-act="paintbuy">'+(c?'BUY '+money(c):'APPLY')+'</button>';return;}
  const s=SLOT[preview.slot],o=s.opts.find(x=>x.id===preview.id);const why=partOk(b,s.id,o);const lock=o.lvl&&o.lvl>level()&&!S.creative&&!S.sbOn;const own=owns(b,s.id,o.id);const inst=(b.parts[s.id]||'stock')===o.id;
  el.innerHTML='<div class="info"><b>'+escH(o.name)+'</b>'+(o.info?'<div style="color:#aab6c3;font-size:12.5px;margin:2px 0">'+escH(o.info)+'</div>':'<br>')+(why?'<span style="color:#ef4444">'+escH(why)+'</span>':lock?'<span style="color:#ef4444">Reach Street Rep level '+o.lvl+' to unlock.</span>':inst?'Installed on your car.':own?'You own this. Install it for free.':'Price: '+money(o.price||0))+'</div><button class="st-btn alt" data-act="cancel">CANCEL</button>'
-  +(inst?'':'<button class="st-btn go" data-act="buy" '+(why||lock?'disabled':'')+'>'+(own?'INSTALL':'BUY '+money(o.price||0))+'</button>');
+  +(inst?'':'<button class="st-btn go" data-act="buy" '+(why||lock?'disabled':'')+'>'+(own?'INSTALL':'BUY '+money(o.price||0))+'</button>')
+  +(o.id!=='stock'&&own&&!S.creative?'<button class="st-btn alt" data-act="sellpart" title="Sell this part back">SELL +'+money(sellBack(b,s.id,o.id))+'</button>':'');
 }
 handlers.cat=d=>{const eng=c=>c==='engine'||c==='power';if(eng(d.c)&&!hoodUp){hoodUp=true;hoodAuto=true;sfx('hoodopen');}else if(!eng(d.c)&&hoodAuto){hoodUp=false;hoodAuto=false;sfx('hoodclose');}gCat=d.c;preview=null;renderShop();hoodLabel();const l=body.querySelector('#stList');if(l)l.scrollTop=0;};
 handlers.tunereset=()=>{const b=cur();delete b.fdK;delete b.tp;delete b.boostK;delete b.gearK;save();renderShop();toastST('Tuning reset.');};
 let tuneT=0;function onTune(e){const el=e.target.closest('[data-tune]');if(!el)return;if(performance.now()-tuneT>90){tuneT=performance.now();sfx('tune');}const b=cur();const k=el.dataset.tune,v=+el.value;if(/^g\d$/.test(k)){const i=+k.slice(1);b.gearK=b.gearK||[];b.gearK[i]=v;if(b.gearK.every(x=>!x||Math.abs(x-1)<.005))delete b.gearK;const lab=document.getElementById('stTv_'+k);if(lab)lab.textContent=computeStats(b).gears[i].toFixed(2);renderStats();save();return;}
  if(k==='fdK'||k==='boostK'){if(Math.abs(v-1)<.005)delete b[k];else b[k]=v;}else{if(v===32)delete b.tp;else b.tp=v;}
  const lab=document.getElementById('stTv_'+k);if(lab)lab.textContent=k==='fdK'?(CARS[b.car].fd*v).toFixed(2):k==='tp'?v+' psi':Math.round(v*100)+'%';renderStats();save();}
-handlers.opt=d=>{preview={slot:d.s,id:d.o};const b=cur();if((b.parts[d.s]||'stock')===d.o)preview=null;renderShop();sfx('select');};
+handlers.opt=d=>{const b=cur();const same=preview&&preview.slot===d.s&&preview.id===d.o;preview=same?null:{slot:d.s,id:d.o};renderShop();sfx('select');};
 handlers.cancel=()=>{preview=null;renderShop();};
 handlers.buy=()=>{const b=cur();const s=SLOT[preview.slot],o=s.opts.find(x=>x.id===preview.id);
  if(!owns(b,s.id,o.id)){if(!spend(o.price||0))return;(b.owned[s.id]=b.owned[s.id]||[]).push(o.id);(b.paid=b.paid||{})[s.id+':'+o.id]=S.creative?0:(o.price||0);}
@@ -8685,6 +8691,7 @@ SCREENS.settings=()=>{
  +(isDev()?'<div class="st-card" style="border:2px solid #ff2bd6"><b>🛠 Developer</b><p style="color:#aab6c3;font-size:14px">Only shows on your account. In any race, after you launch, tap 🚀 (or press B) to fly past the other car, as long as they have not finished yet. Works online too, and prizes and bets still count.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🛠 DEV tag by my name: '+(S.devTag!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">Friends see 🛠DEV next to your name online.</div></div><button class="st-btn" data-act="devtag">TURN '+(S.devTag!==false?'OFF':'ON')+'</button></div>'
  +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🚀 Boost alert: '+(S.devAlert!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">ON: when you boost, a "DEV BOOST" pop-up shows on your screen and your friend\'s, with rocket flames on your car. OFF: no pop-ups or flames for anyone, you just pass them.</div></div><button class="st-btn" data-act="devalert">TURN '+(S.devAlert!==false?'OFF':'ON')+'</button></div></div>':'')
  +'<div class="st-card"><b>☁ Account & save sync</b><p style="color:#aab6c3;font-size:14px">Sign in to keep your progress online, or use a save code to move it to another phone or computer.</p><button class="st-btn" data-act="acct">OPEN</button></div>'
+ +'<div class="st-card"><b>⚡ Quick start: '+(S.quickStart?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Skips the burnout and staging. Your tires are already hot and the car rolls into the beams by itself, so you just wait for green, launch and shift. (Not used in online races.)</p><button class="st-btn" data-act="quickstart">TURN '+(S.quickStart?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🎓 Race coach: '+(coachOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">A box at the top of the race screen that tells you what to press next: burnout, roll up, rev, launch and shift. Turn it off once you know how to race and the screen gets cleaner.</p><button class="st-btn" data-act="coach">TURN '+(coachOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>⚙ Auto-drive: '+(S.auto?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The car does the burnout, stages, launches and shifts for you, but with slow reactions and only good shifts, and race winnings are cut in half. Good for learning.</p><button class="st-btn" data-act="auto">TURN '+(S.auto?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🔊 Sound: '+(AUD.on?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Engine sounds, turbos, horns and the crowd.</p><button class="st-btn" data-act="sound">TURN '+(AUD.on?'OFF':'ON')+'</button></div>'
@@ -8780,7 +8787,7 @@ SCREENS.race=()=>{
    return '<div style="background:#18202a;border-radius:10px;padding:8px;border:1px solid '+(st==='next'?C.col:'#27323e')+'"><b>'+(st==='done'?'✅ ':st==='lock'?'🔒 ':'')+escH(n)+'</b>'+extra+(st==='next'?'<button class="st-btn" style="margin-top:6px;padding:7px 12px;font-size:13px" data-act="crewrace" data-c="'+ci+'" data-r="'+ri+'">RACE</button>':st==='done'?'<button class="st-btn alt" style="margin-top:6px;padding:6px 10px;font-size:12px" data-act="crewrace" data-c="'+ci+'" data-r="'+ri+'">REMATCH · '+money(crewOpp(ci,ri).cash*rematchMult('c'+ci+'-'+ri))+'</button>':'')+'</div>';}).join('')+'</div></div>';});
  if(S.slips.length){h+='<div class="st-card" style="margin:10px 16px"><b>🧾 Your last timeslips</b><table style="width:100%;font-size:13px;margin-top:6px;border-collapse:collapse"><tr style="color:#8fa0b1;text-align:left"><th>Car</th><th>Distance</th><th>R/T</th><th>60 ft</th><th>E.T.</th><th>MPH</th><th></th></tr>'
   +S.slips.slice(-6).reverse().map(s=>'<tr><td>'+escH(CARS[s.car]?CARS[s.car].name:s.car)+'</td><td>'+DISTS[s.d].name+'</td><td>'+(s.red?'<b style="color:#ef4444">RED</b>':fmt3(s.rt))+'</td><td>'+(s.t60!=null?s.t60.toFixed(3):'—')+'</td><td><b>'+s.et.toFixed(3)+'</b></td><td>'+s.mph+'</td><td>'+(s.res||'')+'</td></tr>').join('')+'</table></div>';}
- body.innerHTML=h;if(S.creative)body.querySelectorAll('[data-act=tour],[data-act=daily]').forEach(e=>e.remove());
+ h+='<div style="margin:10px 16px">'+bestTimesCard()+'</div>';body.innerHTML=h;if(S.creative)body.querySelectorAll('[data-act=tour],[data-act=daily]').forEach(e=>e.remove());
 };
 handlers.rset=d=>{S[d.k]=d.v;save();go('race');};
 handlers.ctl=()=>{};
@@ -8837,7 +8844,7 @@ SCREENS.racego=arg=>{
  const dist=arg.dist||(arg.tour?S.dist:arg.opp&&arg.opp.dist)||S.dist,tree=arg.tree||(arg.tour?S.tree:S.tree);let track=arg.track||(arg.tour&&arg.tour.track)||pickTrack();const WXo=arg.wx?WXBY(arg.wx):pickWx();track=Object.assign({},track,{mu:+(track.mu*WXo.mu).toFixed(3),wx:WXo});
  const amb=arg.amb!=null?arg.amb:Math.round(track.temp[0]+Math.random()*(track.temp[1]-track.temp[0])+WXo.t);
  if(root)root.classList.add('st-inrace');body.innerHTML='<div style="padding:8px;display:flex;flex-direction:column;gap:8px;height:100%"><div class="st-view" style="flex:1;display:flex;align-items:center;justify-content:center;touch-action:none"><canvas id="stRace" data-ar=".5" style="max-height:100%"></canvas><div id="stCoach" class="st-coach"'+(coachOn()?'':' style="display:none"')+'></div></div>'
- +'<div id="stCtl" class="st-ctl" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+ +'<div id="stCtl" class="st-ctl'+(TOUCH?' st-thumbs':'')+'" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
  +'<button class="st-btn alt" id="stBurn" style="min-width:130px">🔥 BURNOUT<br><small style="font-size:11px">'+(TOUCH?'hold':'hold · B')+'</small></button>'
  +'<button class="st-btn go" id="stGas" style="min-width:170px;font-size:19px;padding:14px">GAS<br><small style="font-size:11px">SPACE</small></button>'
  +'<button class="st-btn alt" id="stDeep">DEEP<br><small style="font-size:11px">D</small></button>'
@@ -8896,7 +8903,7 @@ SCREENS.racego=arg=>{
  const btn={gas:$('#stGas'),burn:$('#stBurn'),deep:$('#stDeep'),launch:$('#stLaunch'),nos:$('#stNos'),purge:$('#stPurge'),lift:$('#stLift')};
  const hold=(el,dn,up)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();dn();});if(up)['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,up));};
  hold(btn.gas,gasDown,gasUp);hold(btn.burn,burnDown,burnUp);hold(btn.deep,deep);hold(btn.launch,launchPress);hold(btn.nos,nos);if($('#stDev'))hold($('#stDev'),devBoost);hold(btn.purge,purge);hold(btn.lift,()=>{R.lift=true;},()=>{R.lift=false;});
- keyH.down=e=>{const k=e.key;if((k==='b'||k==='B')&&isDev()){devBoost();return true;}
+ keyH.down=e=>{const k=e.key;if((k==='b'||k==='B')&&isDev()&&me.launched){devBoost();return true;}
   if(k===' '||k==='w'||k==='W'){if(!e.repeat)gasDown();return true;}
   if(k==='Enter'||k==='ArrowUp'||k==='l'||k==='L'||k==='ArrowRight'){if(!e.repeat)launchPress();return true;}
   if(k==='b'||k==='B'){if(!e.repeat)burnDown();return true;}if(k==='d'||k==='D'){if(!e.repeat)deep();return true;}
@@ -8970,6 +8977,8 @@ function tick(R,dt){
   // creep toward staging position
   if(me.x<me.target){me.x=Math.min(me.target,me.x+dt*(me.target-me.x>1?3.2:.35));}
   if(me.stg===.5&&me.x>=me.target-.001){if(R.easy){me.stg=2;R.say('STAGED! Hold GAS. You launch on green.','#5aa9ff');}else{me.stg=1;R.say('PRE-STAGED. Tap again to stage.','#5aa9ff');}burst('click');}
+  if(S.quickStart&&!S.auto&&!R.online&&R.phase==='box'&&me.stg===0&&!R.qs){R.qs=1;me.tt=Math.max(me.tt,st.tOpt+20);R.burned=true;R.burnHeld=false;me.stg=.5;me.target=-ROLL.shallow-.18;R.phase='stage';R.say('⚡ Quick start: tires are hot, rolling into the beams…','#5aa9ff');}
+  if(S.quickStart&&!S.auto&&!R.online&&me.stg===1){me.stg=2;me.target=-ROLL.shallow;}
   // auto mode drives everything before the launch
   if(S.auto){if(R.phase==='box'&&!R.autoB){R.autoB=1;R.burnHeld=true;R.burned=true;}
    if(R.burnHeld&&me.tt>=st.tOpt+25){R.burnHeld=false;me.stg=.5;me.target=-ROLL.shallow-.18;R.phase='stage';}
@@ -9025,6 +9034,7 @@ function tick(R,dt){
  if(op&&op.launched&&R.oeng)R.oeng.set(op.rpm,op.rec.fin?.1:op.shiftT>0?.2:1,op.spool);
  stepParts(R,dt);
  if(me.rec.fin&&!R.finT){R.finT=R.t;R.phase='finish';if(R.online)NET.send('fin',{rec:{rt:me.rec.rt,sp:me.rec.sp,mph:me.rec.mph,et:me.rec.et,trap:me.rec.trap},red:me.red?1:0});}
+ repRecord(R);
  if(R.finT){
   if(R.online&&op&&!op.rec.fin&&R.t-R.finT>25)netOppGone(R,'Your friend did not finish.');
   if(op&&!op.rec.fin&&R.t-R.finT>2.5&&!R.online){// fast-forward a slow opponent
@@ -9054,7 +9064,7 @@ function finishRace(R){
   else{if(myRed&&!opRed){win=false;why='Red light';}else if(opRed&&!myRed){win=true;why='They red-lit';}else if(myRed&&opRed){win=rt>ro.rt;why='Both red-lit';}
    else{win=rm.fin<ro.fin;const gap=Math.abs(rm.fin-ro.fin);why=(win?'Won':'Lost')+' by '+gap.toFixed(3)+'s ('+(gap*rm.trap*.447).toFixed(1)+' m)';}}}
  const res=R.res={et,trap,t60,rt,win,why,red:me.red||rt<0,reward:0,rep:0};
- S.races++;if(!res.red&&R.dist==='quarter'&&(!S.best||et<S.best.et))S.best={et:+et.toFixed(2),trap,car:R.b.car};
+ S.races++;if(!res.red&&R.dist==='quarter'&&(!S.best||et<S.best.et))S.best={et:+et.toFixed(2),trap,car:R.b.car};res.carBest=(()=>{const had=S.bt&&S.bt[R.b.car]&&S.bt[R.b.car][R.dist];return recordBest(R,res)&&!!had;})();R.repDone=true;
  if(!res.red){if(rt>=0&&rt<.01)trophy('rt000');if(rt>=0&&rt<.05)trophy('rt050');if(S.bestRt==null||(rt>=0&&rt<S.bestRt))S.bestRt=rt;}
  if(R.dist==='quarter'&&!res.red){if(et<12)trophy('sub12');if(et<10)trophy('sub10');if(et<8)trophy('sub8');}
  if(op){if(win){S.wins++;trophy('win1');if(R.b.car==='kei')trophy('keiwin');if(S.wins>=10)trophy('win10');res.reward=R.opp.cash;res.rep=R.opp.rep;if(R.online)netAfterGame(true);if(me.stg===3)trophy('deep');if(R.dist==='half')trophy('halfmile');
@@ -9099,10 +9109,10 @@ function showSlip(R,res){
  +'<div style="flex:1;min-width:220px"><table style="margin:0 auto;font-size:15px;text-align:left"><tr><td style="color:#8fa0b1;padding-right:10px">Launch</td><td><b>'+({perfect:'Perfect',good:'Good',bog:'Bogged',spin:'Wheelspin'}[R.launch]||'-')+'</b></td></tr><tr><td style="color:#8fa0b1">Shifts</td><td><b>'+R.shifts.perfect+' perfect · '+R.shifts.good+' good · '+(R.shifts.early+R.shifts.late)+' missed</b></td></tr><tr><td style="color:#8fa0b1">Staging</td><td><b>'+(R.me.stg===3?'Deep':'Shallow')+'</b></td></tr></table>'
  +(res.reward?'<div style="font-size:22px;font-weight:900;color:#7dff9b;margin:10px 0">+'+money(res.reward)+' · +'+res.rep+' rep'+(res.rematch?' (rematch pays '+res.rematch+'%, less every time)':'')+(res.autoHalf?' (half pay with auto-drive)':'')+(res.proBonus?' (+25% Pro controls)':'')+'</div>':res.daily?'<div style="font-size:22px;font-weight:900;color:#7dff9b;margin:10px 0">+$600 · +100 rep</div>':'<div style="margin:10px 0;color:#aab6c3">+'+res.rep+' rep'+(R.arg.daily&&!res.daily?' · Daily target: under '+S.daily.target+'s. Try again!':'')+'</div>')
  +(res.champ?'<div style="font-size:20px;font-weight:900;color:#ffd02b;margin-bottom:8px">+'+money(R.arg.tour.prize)+' champion prize · +250 rep</div>':'')
- +(res.newGhost?'<div style="margin-bottom:8px">👻 Personal best saved. Race your ghost in your next test run.</div>':'')
+ +(res.newGhost?'<div style="margin-bottom:8px">👻 Personal best saved. Race your ghost in your next test run.</div>':'')+(res.carBest?'<div style="margin-bottom:8px;color:#ffd02b;font-weight:800">🏆 New best '+DISTS[R.dist].name+' time for your '+escH(CARS[R.b.car].name)+'!</div>':'')
  +(res.boss&&R.arg.crew?'<div style="font-size:16px;margin-bottom:8px">'+(R.arg.crew[0]<CREWS.length-1?'You unlocked the <b>'+CREWS[R.arg.crew[0]+1].name+'</b>!':'You are the King of the Streets!')+'</div>':'')
  +(tips.length?'<div style="color:#cbd5df;font-size:14px;margin-bottom:10px;text-align:left">'+tips.slice(0,3).map(t=>'💡 '+t).join('<br>')+'</div>':'')
- +'</div></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+(res.nextRound?'<button class="st-btn go" data-act="tournext">NEXT ROUND ▶</button>':'<button class="st-btn go" data-act="again">'+(R.arg.tour?'NEW TOURNAMENT':'RACE AGAIN')+'</button>')+(res.up?'<button class="st-btn" style="background:#ffd02b;box-shadow:0 4px 0 #b08d14" data-act="gobuy" data-s="'+res.up.slot+'" data-o="'+res.up.id+'">🔧 UPGRADE: '+escH(res.up.name)+'</button>':'')+'<button class="st-btn" data-nav="race">RACE MENU</button><button class="st-btn alt" data-nav="garage">GARAGE</button></div></div>';
+ +'</div></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+(res.nextRound?'<button class="st-btn go" data-act="tournext">NEXT ROUND ▶</button>':'<button class="st-btn go" data-act="again">'+(R.arg.tour?'NEW TOURNAMENT':R.arg.opp&&R.arg.opp.quick?'NEW OPPONENT':'RACE AGAIN')+'</button>'+nextRaceBtn(R)+(R.op&&!R.arg.tour&&!R.arg.bracket&&!R.arg.sb?'<button class="st-btn go" data-act="rematch">🔁 REMATCH</button>':''))+(R.rep&&R.rep.length>5?'<button class="st-btn" data-act="replay">▶ REPLAY</button>':'')+(res.up?'<button class="st-btn" style="background:#ffd02b;box-shadow:0 4px 0 #b08d14" data-act="gobuy" data-s="'+res.up.slot+'" data-o="'+res.up.id+'">🔧 UPGRADE: '+escH(res.up.name)+'</button>':'')+'<button class="st-btn" data-nav="race">RACE MENU</button><button class="st-btn alt" data-nav="garage">GARAGE</button></div></div>';
  body.appendChild(m);
 }
 handlers.again=()=>{const a=RACE&&RACE.arg;if(!a)return go('race');if(a.online){document.querySelectorAll('.st-modal').forEach(m=>m.remove());return handlers.netinv({m:'race',d:a.dist});}if(a.tour)return handlers.tour();if(a.bracket)return go('bracketset');if(a.opp&&a.opp.quick)go('racego',{opp:quickOpp()});else go('racego',Object.assign({},a,{track:null}));};
@@ -9357,7 +9367,7 @@ function finishShow(show,entries,ranked,place,sig,panel){
  +JUDGES.map((j,i)=>'<tr><td>'+j.e+' '+j.lbl+'</td><td style="text-align:right;font-weight:800">'+me.judges[i]+' / 20</td></tr>').join('')
  +'<tr style="border-top:1px dashed #888"><td><b>TOTAL</b></td><td style="text-align:right;font-weight:900">'+me.sheet+' / 100</td></tr><tr><td>📣 Crowd votes</td><td style="text-align:right">'+me.crowd+'</td></tr><tr><td>🧽 Cleanliness</td><td style="text-align:right">'+Math.round(me.s.clean*100)+'%</td></tr></table></div>'
  +'<div style="flex:1;min-width:200px;font-size:14px;line-height:1.6">Lowest score: <b>'+weak[0].e+' '+weak[0].lbl+'</b><br>💡 '+advice[weak[0].k]+'</div></div>'
- +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+(NETS?'<button class="st-btn go" data-act="netinv" data-m="show">REMATCH</button><button class="st-btn" data-nav="online">ONLINE ROOM</button>':'<button class="st-btn go" data-nav="show">ANOTHER SHOW</button>')+'<button class="st-btn alt" data-nav="garage">GARAGE</button><button class="st-btn alt" data-nav="hub">HUB</button></div>';
+ +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+(NETS?'<button class="st-btn go" data-act="netinv" data-m="show">REMATCH</button><button class="st-btn" data-nav="online">ONLINE ROOM</button>':nextShowBtn(show)+'<button class="st-btn'+(nextShowBtn(show)?' alt':' go')+'" data-nav="show">ANOTHER SHOW</button>')+'<button class="st-btn alt" data-nav="garage">GARAGE</button><button class="st-btn alt" data-nav="hub">HUB</button></div>';
 }
 /* ===== Street Tuner · hooks into WrenchWorks ===== */
 AUD.on=S.sound!==false;
@@ -10566,6 +10576,97 @@ NET.on('close',()=>{if(SB.on&&!(RACE&&RACE.arg&&RACE.arg.sb&&!RACE.res))sbAbort(
 {const _fr=finishRace;finishRace=function(R){const r=_fr(R);if(R&&R.arg&&R.arg.sb&&SB.on)setTimeout(()=>sbFinish(R),2200);return r;};}
 // if the game closed in the middle of a speed build, put the real garage back
 if(S.sbOn&&S._sbReal){sbRestore();}
+/* ===== V59 · Quality of life =====
+   Part search, sort and "can't afford" filter · ¼ mile change on every part · sell parts back (75%) ·
+   saved builds · instant rematch · best times per car · race replay · quick start · thumb-friendly phone controls */
+const GQ={q:'',sort:'def',afford:false};
+const SELL_K=.75;
+// --- garage toolbar ---
+function qolTools(q){const el=body.querySelector('#stTools');if(!el)return;if(el.dataset.ready){const n=el.querySelector('#stQCount');if(n)n.textContent=q?'Searching every category':'';return;}el.dataset.ready='1';
+ el.innerHTML='<input id="stQ" type="search" placeholder="🔍 Search parts (turbo, tires, wing…)" value="'+escH(GQ.q)+'" autocomplete="off">'
+ +'<select id="stQSort" title="Sort parts">'+[['def','Sort: normal'],['cheap','Price: low to high'],['pricey','Price: high to low'],['power','Most power'],['et','Fastest ¼ mile'],['value','Best speed per $']].map(([v,l])=>'<option value="'+v+'"'+(GQ.sort===v?' selected':'')+'>'+l+'</option>').join('')+'</select>'
+ +'<label title="Hide parts you cannot buy yet"><input id="stQAff" type="checkbox"'+(GQ.afford?' checked':'')+'> Only what I can afford</label><span id="stQCount" style="color:#8fa0b1;font-size:12px"></span>';
+ let t=0;el.querySelector('#stQ').addEventListener('input',e=>{GQ.q=e.target.value;clearTimeout(t);t=setTimeout(()=>{preview=null;renderShop();},120);});
+ el.querySelector('#stQSort').addEventListener('change',e=>{GQ.sort=e.target.value;renderShop();});
+ el.querySelector('#stQAff').addEventListener('change',e=>{GQ.afford=e.target.checked;renderShop();});}
+// how much faster (−) or slower (+) the ¼ mile gets with this part, cached so lists stay quick
+const ET_CACHE=new Map();
+function etOf(build){const k=JSON.stringify([build.car,build.parts,build.fdK,build.tp,build.boostK,build.gearK,build.air,build.damage&&build.damage.k]);let v=ET_CACHE.get(k);if(v==null){try{v=perfSummary(build).et;}catch(e){v=0;}ET_CACHE.set(k,v);if(ET_CACHE.size>3000)ET_CACHE.clear();}return v;}
+function etDelta(b,slot,id){if((b.parts[slot]||'stock')===id)return 0;const nb=Object.assign({},b,{parts:Object.assign({},b.parts,{[slot]:id})});if(id==='stock')delete nb.parts[slot];return etOf(nb)-etOf(b);}
+function sortOpts(b,s){const o=s.opts.slice();if(GQ.sort==='def')return o;const pr=x=>x.id==='stock'?0:(owns(b,s.id,x.id)?0:(x.price||0));
+ const hp=x=>{try{return computeStats(Object.assign({},b,{parts:Object.assign({},b.parts,{[s.id]:x.id})})).hp;}catch(e){return 0;}};
+ const key={cheap:x=>pr(x),pricey:x=>-pr(x),power:x=>-hp(x),et:x=>etDelta(b,s.id,x.id),value:x=>{const d=-etDelta(b,s.id,x.id);const p=Math.max(1,pr(x));return d<=0?1e9:-(d/p);}}[GQ.sort];
+ return o.sort((a,c)=>key(a)-key(c));}
+// --- selling parts back ---
+function sellBack(b,slot,id){const paid=(b.paid&&b.paid[slot+':'+id]);const base=paid!=null?paid:((SLOT[slot].opts.find(o=>o.id===id)||{}).price||0);return Math.round(base*(S.sbOn?1:SELL_K));}
+handlers.sellpart=()=>{if(!preview)return;const b=cur();const s=SLOT[preview.slot],o=s.opts.find(x=>x.id===preview.id);if(!o||o.id==='stock'||!owns(b,s.id,o.id)||S.creative)return;
+ const v=sellBack(b,s.id,o.id);const m=document.createElement('div');m.className='st-modal';m.innerHTML='<div class="st-card" style="max-width:420px;text-align:center"><h2 style="margin:0 0 6px">Sell '+escH(o.name)+'?</h2><p style="color:#cbd5df">You get <b style="color:#7dff9b">'+money(v)+'</b> back'+(S.sbOn?' (full price during a speed build)':' (75% of what you paid)')+'.'+((b.parts[s.id]||'stock')===o.id?' It comes off your car and the stock part goes back on.':'')+'</p><button class="st-btn alt" data-x="n">KEEP IT</button> <button class="st-btn go" data-x="y">SELL</button></div>';
+ m.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x)return;m.remove();if(x.dataset.x!=='y')return;
+  b.owned[s.id]=(b.owned[s.id]||[]).filter(i=>i!==o.id);if(b.paid)delete b.paid[s.id+':'+o.id];if((b.parts[s.id]||'stock')===o.id)delete b.parts[s.id];
+  for(const sl of SLOTS){const ox=optOf(b,sl.id);if(partOk(b,sl.id,ox))delete b.parts[sl.id];}
+  if(Array.isArray(b.saves))b.saves.forEach(sv=>{if(sv.parts[s.id]===o.id)sv.missing=true;});
+  S.cash+=v;sfx('cash');toastST('💵 Sold '+o.name+' for '+money(v)+'.');preview=null;save();top();renderShop();});
+ root.appendChild(m);};
+// --- saved builds (per car, up to 6) ---
+handlers.builds=()=>{const b=cur();b.saves=b.saves||[];if(Array.isArray(b.presets)){b.presets.forEach(p=>{if(p&&b.saves.length<6)b.saves.push({name:p.name,parts:Object.assign({},p.parts),air:p.air});});delete b.presets;save();}const m=document.createElement('div');m.className='st-modal';
+ const row=(sv,i)=>{const miss=Object.entries(sv.parts).filter(([k,v])=>v!=='stock'&&!owns(b,k,v));return '<div style="display:flex;align-items:center;gap:8px;background:#0f151c;border-radius:10px;padding:8px;margin:6px 0"><div style="flex:1;text-align:left"><b>'+escH(sv.name)+'</b><div style="color:#8fa0b1;font-size:12px">'+Object.values(sv.parts).filter(v=>v!=='stock').length+' parts · '+(sv.et?sv.et.toFixed(2)+'s ¼ mile':'')+(miss.length?' · <span style="color:#ffb27d">'+miss.length+' part'+(miss.length>1?'s':'')+' sold</span>':'')+'</div></div><button class="st-btn go" data-bl="'+i+'">LOAD</button><button class="st-btn alt" data-bd="'+i+'">🗑</button></div>';};
+ const draw=()=>{m.innerHTML='<div class="st-card" style="max-width:480px;max-height:90vh;overflow:auto"><h2 style="margin:0 0 4px">💾 Saved builds · '+escH(CARS[b.car].name)+'</h2><p style="color:#aab6c3;font-size:13px">Save your setup (parts and tuning) and switch with one tap. Loading only uses parts you own.</p>'
+  +(b.saves.length?b.saves.map(row).join(''):'<div style="color:#8fa0b1;margin:10px 0">No saved builds yet.</div>')
+  +(b.saves.length<6?'<div style="display:flex;gap:6px;margin-top:8px"><input id="stBName" maxlength="20" placeholder="Name, like Drag build" style="flex:1;min-width:0;padding:9px;border-radius:8px;border:1px solid #33404d;background:#0b0f14;color:#fff"><button class="st-btn go" data-bs="1">SAVE CURRENT</button></div>':'<div style="color:#8fa0b1;font-size:13px">6 saved is the max. Delete one to save another.</div>')
+  +'<button class="st-btn alt" style="margin-top:10px" data-bc="1">CLOSE</button></div>';};
+ draw();m.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.bc){m.remove();return;}
+  if(t.dataset.bs){const n=(m.querySelector('#stBName').value||'').trim()||'Build '+(b.saves.length+1);b.saves.push({name:n.slice(0,20),parts:Object.assign({},b.parts),fdK:b.fdK,tp:b.tp,boostK:b.boostK,gearK:b.gearK?b.gearK.slice():undefined,air:b.air,et:etOf(b)});save();sfx('select');draw();return;}
+  if(t.dataset.bd!=null){b.saves.splice(+t.dataset.bd,1);save();draw();return;}
+  if(t.dataset.bl!=null){const sv=b.saves[+t.dataset.bl];let skipped=0;const np={};for(const [k,v] of Object.entries(sv.parts)){if(v==='stock')continue;if(owns(b,k,v))np[k]=v;else skipped++;}b.parts=np;
+   for(const k of ['fdK','tp','boostK','gearK','air']){if(sv[k]!==undefined)b[k]=Array.isArray(sv[k])?sv[k].slice():sv[k];else delete b[k];}
+   for(const sl of SLOTS){const ox=optOf(b,sl.id);if(partOk(b,sl.id,ox))delete b.parts[sl.id];}
+   save();m.remove();preview=null;renderShop();top();sfx('ratchet');toastST('💾 Loaded "'+sv.name+'"'+(skipped?' ('+skipped+' part'+(skipped>1?'s':'')+' you sold were left off)':'')+'.');}});
+ root.appendChild(m);};
+// --- best times for every car ---
+function recordBest(R,res){if(res.red||!R.me.rec.et||(R.arg&&R.arg.sb))return false;const c=R.b.car,d=R.dist;S.bt=S.bt||{};const cur0=(S.bt[c]||{})[d];
+ if(!cur0||res.et<cur0.et){(S.bt[c]=S.bt[c]||{})[d]={et:+(+res.et).toFixed(3),trap:res.trap,at:Date.now()};return !!cur0||true;}return false;}
+function bestTimesCard(){const bt=S.bt||{};const ks=Object.keys(bt).filter(k=>CARS[k]);
+ return '<div class="st-card"><b>🏆 Best times</b>'+(ks.length?'<table style="width:100%;font-size:14px;margin-top:6px;border-collapse:collapse"><tr style="color:#8fa0b1"><td>Car</td><td>¼ mile</td><td>⅛ mile</td></tr>'+ks.map(k=>'<tr style="border-top:1px solid #222c36"><td style="padding:3px 0">'+escH(CARS[k].name)+'</td><td>'+(bt[k].quarter?bt[k].quarter.et.toFixed(3)+'s':'-')+'</td><td>'+(bt[k].eighth?bt[k].eighth.et.toFixed(3)+'s':'-')+'</td></tr>').join('')+'</table>':'<div style="color:#8fa0b1;font-size:14px;margin-top:4px">Finish a race to set your first time.</div>')+'</div>';}
+// --- instant rematch: same opponent, same race ---
+handlers.rematch=()=>{const a=RACE&&RACE.arg;if(!a)return go('race');document.querySelectorAll('.st-modal').forEach(m=>m.remove());if(a.online)return handlers.netinv({m:'race',d:a.dist});go('racego',Object.assign({},a,{track:null}));};
+// --- replay: record the race 30 times a second, then play it back ---
+const REP_F=['x','v','rpm','gear','wheelie','launched','stg','nosOn','slip','tt','red','spool'];
+function repRecord(R){if(!R||R.repDone)return;const fr=R.rep||(R.rep=[]);if(fr.length&&R.t-fr[fr.length-1].t<1/30)return;if(fr.length>60*30)return;const snap=c=>c?REP_F.map(k=>c[k]):null;fr.push({t:R.t,m:snap(R.me),o:snap(R.op),ph:R.phase,mg:R.meGreen,og:R.opGreen});}
+handlers.replay=()=>{const R=RACE;if(!R||!R.rep||R.rep.length<5)return toastST('No replay for this race.');
+ const fr=R.rep;const P=Object.assign({},R,{me:Object.assign({},R.me,{rec:Object.assign({},R.me.rec)}),op:R.op?Object.assign({},R.op,{rec:Object.assign({},R.op.rec)}):null,parts:[],msgs:[],_3dw:null,bk:null});
+ if(R._3dw)P._3dw=null;let spd=1,t0=null,pt=fr[0].t,stop=false;
+ const ov=document.createElement('div');ov.id='stReplay';ov.style.cssText='position:fixed;inset:0;z-index:9600;background:#05070a;display:flex;flex-direction:column;align-items:stretch';
+ ov.innerHTML='<div style="display:flex;gap:8px;align-items:center;justify-content:center;padding:8px;flex-wrap:wrap"><b style="color:#ffd02b">▶ REPLAY</b><button class="st-btn alt" data-rp="slow">🐢 0.5×</button><button class="st-btn alt" data-rp="norm">1×</button><button class="st-btn alt" data-rp="again">⟲ From start</button><button class="st-btn go" data-rp="close">✖ CLOSE</button></div><div style="flex:1;position:relative;display:flex;align-items:center;justify-content:center"><canvas id="stRepC" style="width:100%;height:100%;display:block"></canvas></div>';
+ document.body.appendChild(ov);const c=ov.querySelector('#stRepC');const ctx=c.getContext('2d');
+ ov.addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;const a=b.dataset.rp;if(a==='close'){stop=true;ov.remove();hideGL&&hideGL();return;}if(a==='slow')spd=.5;if(a==='norm')spd=1;if(a==='again'){pt=fr[0].t;t0=null;}});
+ const apply=(snap,c2)=>{if(!snap||!c2)return;REP_F.forEach((k,i)=>c2[k]=snap[i]);};
+ const loop=now=>{if(stop||!document.body.contains(ov))return;if(t0==null)t0=now;const dtw=Math.min(.05,(now-t0)/1000);t0=now;pt+=dtw*spd;const last=fr[fr.length-1].t;if(pt>last+1.5)pt=fr[0].t;
+  let i=0;while(i<fr.length-1&&fr[i+1].t<=pt)i++;const f=fr[i];apply(f.m,P.me);apply(f.o,P.op);P.t=Math.min(pt,last);P.phase=f.ph;P.res=(i>=fr.length-1)?R.res:null;P.meGreen=f.mg;P.opGreen=f.og;
+  const w=c.clientWidth,h=c.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);}
+  try{if(S.cam&&S.cam!=='2d'){if(!race3dDraw(c,ctx,P,P.t))draw3D(ctx,c.width,c.height,P,P.t);}else{drawRace(ctx,c.width,c.height,P,P.t);}}catch(e){stop=true;console.warn('replay',e);}
+  requestAnimationFrame(loop);};requestAnimationFrame(loop);};
+// --- quick start setting ---
+handlers.quickstart=()=>{S.quickStart=!S.quickStart;save();go('settings');};
+// --- main menu: Street Tuner button at the top, plus a ?street link that opens it straight away ---
+(function(){const add=()=>{const st=document.getElementById('start');if(!st||st.querySelector('[data-wwst]'))return;const h=st.querySelector('h1');if(!h)return;const bt=document.createElement('button');bt.className='card-select';bt.dataset.wwst='1';bt.style.cssText='border:2px solid #ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.15)';bt.innerHTML='<b>🏁 Street Tuner</b><span>Build and race your own car, race friends online, speed builds.</span><i>Jump straight in</i>';bt.addEventListener('click',e=>{e.stopPropagation();try{window.wwStreet.open();}catch(x){}});const mu=h.nextElementSibling;(mu||h).after(bt);};
+ if(typeof showStart==='function'){const o=showStart;showStart=function(){const r=o.apply(this,arguments);try{add();}catch(e){}return r;};try{window.showStart=showStart;}catch(e){}}
+ const tick=()=>{try{add();}catch(e){}};setTimeout(tick,50);setTimeout(tick,800);
+ try{if(/[?&]street\b/.test(location.search)||location.hash==='#street')setTimeout(()=>{try{window.wwStreet.open();}catch(e){}},700);}catch(e){}})();
+// --- "NEXT RACE ▶" after a race and "NEXT SHOW ▶" after a car show ---
+function nextCrewSpot(){if(S.creative)return null;const ci=S.crews.findIndex((n,i)=>n<CREWS[i].racers.length&&(i===0||S.crews[i-1]>=CREWS[i-1].racers.length));return ci<0?null:[ci,S.crews[ci]];}
+function nextRaceBtn(R){const a=R.arg||{};if(a.online||a.sb||a.tour||a.bracket||S.creative)return '';
+ if(a.ladder&&S.ladder>1){const p=Math.min(10,S.ladder-1);return '<button class="st-btn go" data-act="callout" data-p="'+p+'">NEXT ON THE LIST ▶ #'+p+'</button>';}
+ const n=nextCrewSpot();if(!n)return '';const o=crewOpp(n[0],n[1]);return '<button class="st-btn go" data-act="crewrace" data-c="'+n[0]+'" data-r="'+n[1]+'">NEXT RACE ▶ '+escH(o.name)+'</button>';}
+function nextShowBtn(show){if(!show||show._net)return '';const l=showsToday();const i=l.findIndex(s=>s.id===show.id);const nx=l[(i+1)%l.length];if(!nx||nx.id===show.id)return '';return '<button class="st-btn go" data-act="enter" data-s="'+nx.id+'">NEXT SHOW ▶ '+escH(nx.name)+'</button>';}
+// --- every car has its own race progress, so a new car can win the crews and the list again ---
+const PROG_K=['crews','ladder','rm'];
+function progSync(){if(S.creative||S.sbOn||S._sbReal||!S.cars)return;const a=S.active;if(!a||!S.cars[a])return;
+ if(S._progCar===undefined){S._progCar=a;return;}// first run: the progress you have now belongs to the car you drive
+ if(S._progCar===a)return;const old=S.cars[S._progCar];if(old)old.prog={crews:S.crews.slice(),ladder:S.ladder,rm:Object.assign({},S.rm||{})};
+ const nw=S.cars[a].prog;S.crews=nw?nw.crews.slice():CREWS.map(()=>0);S.ladder=nw?nw.ladder:11;S.rm=nw?Object.assign({},nw.rm):{};S._progCar=a;
+ if(!nw&&old)setTimeout(()=>toastST('🏁 New ride! The street crews and the list start over for your '+CARS[a].name+', so you can win money to build it.'),300);}
+{const _go=go;go=function(s,arg){try{progSync();}catch(e){}return _go.apply(this,arguments);};}
 })();
 
 </script>
@@ -10798,6 +10899,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
+
+
+
+
 
 
 
