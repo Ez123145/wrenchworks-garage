@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V61</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V62</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V61</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V62</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -8691,6 +8691,7 @@ SCREENS.settings=()=>{
  +(isDev()?'<div class="st-card" style="border:2px solid #ff2bd6"><b>🛠 Developer</b><p style="color:#aab6c3;font-size:14px">Only shows on your account. In any race, after you launch, tap 🚀 (or press B) to fly past the other car, as long as they have not finished yet. Works online too, and prizes and bets still count.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🛠 DEV tag by my name: '+(S.devTag!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">Friends see 🛠DEV next to your name online.</div></div><button class="st-btn" data-act="devtag">TURN '+(S.devTag!==false?'OFF':'ON')+'</button></div>'
  +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🚀 Boost alert: '+(S.devAlert!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">ON: when you boost, a "DEV BOOST" pop-up shows on your screen and your friend\'s, with rocket flames on your car. OFF: no pop-ups or flames for anyone, you just pass them.</div></div><button class="st-btn" data-act="devalert">TURN '+(S.devAlert!==false?'OFF':'ON')+'</button></div></div>':'')
  +'<div class="st-card"><b>☁ Account & save sync</b><p style="color:#aab6c3;font-size:14px">Sign in to keep your progress online, or use a save code to move it to another phone or computer.</p><button class="st-btn" data-act="acct">OPEN</button></div>'
+ +(TOUCH?'':keybindCard())
  +'<div class="st-card"><b>⚡ Quick start: '+(S.quickStart?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Skips the burnout and staging. Your tires are already hot and the car rolls into the beams by itself, so you just wait for green, launch and shift. (Not used in online races.)</p><button class="st-btn" data-act="quickstart">TURN '+(S.quickStart?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🎓 Race coach: '+(coachOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">A box at the top of the race screen that tells you what to press next: burnout, roll up, rev, launch and shift. Turn it off once you know how to race and the screen gets cleaner.</p><button class="st-btn" data-act="coach">TURN '+(coachOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>⚙ Auto-drive: '+(S.auto?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The car does the burnout, stages, launches and shifts for you, but with slow reactions and only good shifts, and race winnings are cut in half. Good for learning.</p><button class="st-btn" data-act="auto">TURN '+(S.auto?'OFF':'ON')+'</button></div>'
@@ -8824,7 +8825,7 @@ handlers.howto=()=>{const m=document.createElement('div');m.className='st-modal'
  +'<li><b>Stage:</b> tap <b>SPACE</b> (or GAS) to roll up. First tap lights the <b style="color:#5aa9ff">pre-stage</b> bulbs, second tap lights the <b style="color:#5aa9ff">stage</b> bulbs. Press <b>D</b> to <b>deep stage</b>: quicker reaction time but a slower E.T. Press D again and you roll through the beams and red light.</li>'
  +'<li><b>Rev it:</b> once staged, hold <b>SPACE</b> (or GAS) and keep the needle in the <b style="color:#22c55e">green zone</b>. A launch control part holds the revs for you.</li>'
  +'<li><b>Launch:</b> press <b>ENTER</b> or <b>↑</b> (or LAUNCH) when the light turns green. Go before green and you <b style="color:#ef4444">red light</b> and lose. Pros leave as the last amber lights, because the car needs a moment to roll out of the beams.</li>'
- +'<li><b>Shift:</b> tap <b>SPACE</b>, <b>ENTER</b> or <b>↑</b> when the shift lights flash. <b>Nitrous:</b> N. <b>Purge</b> the nitrous before staging with P for a stronger hit. <b>Lift:</b> hold ↓ to come off the gas (useful in bracket races).</li>'
+ +'<li><b>Shift:</b> tap <b>SPACE</b>, <b>ENTER</b> or <b>↑</b> when the shift lights flash. <b>Nitrous:</b> SHIFT. <b>Purge</b> the nitrous before staging with P for a stronger hit. <b>Lift:</b> hold ↓ to come off the gas (useful in bracket races).</li>'
  +'<li>Your <b>reaction time (R/T)</b> + <b>elapsed time (E.T.)</b> decides who wins. Your timeslip shows every split.</li></ol><button class="st-btn" onclick="this.closest(\'.st-modal\').remove()">GOT IT</button></div>';body.appendChild(m);};
 
 /* ---------- the race itself ---------- */
@@ -8845,15 +8846,15 @@ SCREENS.racego=arg=>{
  const amb=arg.amb!=null?arg.amb:Math.round(track.temp[0]+Math.random()*(track.temp[1]-track.temp[0])+WXo.t);
  if(root)root.classList.add('st-inrace');body.innerHTML='<div style="padding:8px;display:flex;flex-direction:column;gap:8px;height:100%"><div class="st-view" style="flex:1;display:flex;align-items:center;justify-content:center;touch-action:none"><canvas id="stRace" data-ar=".5" style="max-height:100%"></canvas><div id="stCoach" class="st-coach"'+(coachOn()?'':' style="display:none"')+'></div></div>'
  +'<div id="stCtl" class="st-ctl'+(TOUCH?' st-thumbs':'')+'" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
- +'<button class="st-btn alt" id="stBurn" style="min-width:130px">🔥 BURNOUT<br><small style="font-size:11px">'+(TOUCH?'hold':'hold · B')+'</small></button>'
- +'<button class="st-btn go" id="stGas" style="min-width:170px;font-size:19px;padding:14px">GAS<br><small style="font-size:11px">SPACE</small></button>'
- +'<button class="st-btn alt" id="stDeep">DEEP<br><small style="font-size:11px">D</small></button>'
- +'<button class="st-btn" id="stLaunch" style="min-width:170px;font-size:19px;padding:14px;background:#22c55e;box-shadow:0 4px 0 #15803d;color:#04170a">LAUNCH<br><small style="font-size:11px">ENTER · ↑</small></button>'
-+(isDev()?'<button class="st-btn" id="stDev" style="display:none;min-width:90px;background:#ff2bd6;box-shadow:0 4px 0 #9b1580;color:#fff;font-size:17px">🚀<br><small style="font-size:11px">B</small></button>':'')
- +'<button class="st-btn" id="stNos" style="min-width:100px;background:#7b4dff;box-shadow:0 4px 0 #4c2bb0;color:#fff;font-size:17px">N2O<br><small style="font-size:11px">N</small></button>'
- +'<button class="st-btn alt" id="stPurge">💨 PURGE<br><small style="font-size:11px">P</small></button>'
- +'<button class="st-btn alt" id="stLift">LIFT<br><small style="font-size:11px">hold ↓</small></button>'
- +'<button class="st-btn alt" id="stCam" data-act="camcycle" title="Change camera view">🎥 '+(CAMLBL[S.cam]||'2D')+'<br><small style="font-size:11px">V</small></button>'
+ +'<button class="st-btn alt" id="stBurn" style="min-width:130px">🔥 BURNOUT<br><small style="font-size:11px">'+(TOUCH?'hold':'hold · '+kn('burn'))+'</small></button>'
+ +'<button class="st-btn go" id="stGas" style="min-width:170px;font-size:19px;padding:14px">GAS<br><small style="font-size:11px">'+kn('gas')+'</small></button>'
+ +'<button class="st-btn alt" id="stDeep">DEEP<br><small style="font-size:11px">'+kn('deep')+'</small></button>'
+ +'<button class="st-btn" id="stLaunch" style="min-width:170px;font-size:19px;padding:14px;background:#22c55e;box-shadow:0 4px 0 #15803d;color:#04170a">LAUNCH<br><small style="font-size:11px">'+kn('launch')+'</small></button>'
++(isDev()?'<button class="st-btn" id="stDev" style="display:none;min-width:90px;background:#ff2bd6;box-shadow:0 4px 0 #9b1580;color:#fff;font-size:17px">🚀<br><small style="font-size:11px">'+kn('boost')+'</small></button>':'')
+ +'<button class="st-btn" id="stNos" style="min-width:100px;background:#7b4dff;box-shadow:0 4px 0 #4c2bb0;color:#fff;font-size:17px">N2O<br><small style="font-size:11px">'+kn('nos')+'</small></button>'
+ +'<button class="st-btn alt" id="stPurge">💨 PURGE<br><small style="font-size:11px">'+kn('purge')+'</small></button>'
+ +'<button class="st-btn alt" id="stLift">LIFT<br><small style="font-size:11px">hold '+kn('lift')+'</small></button>'
+ +'<button class="st-btn alt" id="stCam" data-act="camcycle" title="Change camera view">🎥 '+(CAMLBL[S.cam]||'2D')+'<br><small style="font-size:11px">'+kn('cam')+'</small></button>'
  +'<button class="st-btn alt" data-nav="race">✖ QUIT</button></div></div>';
  const R=RACE={phase:'box',t:0,arg,b,st,opp,dist,D:DISTS[dist].m,tree,track,amb,me:newLane(st,amb),op:opp?newLane(calibrate(Object.assign({},opp.st||computeStats(opp.build),{_k:0})),amb):null,
   msgs:[],parts:[],shifts:{perfect:0,good:0,early:0,late:0},launch:'',burnHeld:false,nosUsed:false,res:null,bracket:arg.bracket||null,lift:false};
@@ -8903,21 +8904,21 @@ SCREENS.racego=arg=>{
  const btn={gas:$('#stGas'),burn:$('#stBurn'),deep:$('#stDeep'),launch:$('#stLaunch'),nos:$('#stNos'),purge:$('#stPurge'),lift:$('#stLift')};
  const hold=(el,dn,up)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();dn();});if(up)['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,up));};
  hold(btn.gas,gasDown,gasUp);hold(btn.burn,burnDown,burnUp);hold(btn.deep,deep);hold(btn.launch,launchPress);hold(btn.nos,nos);if($('#stDev'))hold($('#stDev'),devBoost);hold(btn.purge,purge);hold(btn.lift,()=>{R.lift=true;},()=>{R.lift=false;});
- keyH.down=e=>{const k=e.key;if((k==='b'||k==='B')&&isDev()&&me.launched){devBoost();return true;}
-  if(k===' '||k==='w'||k==='W'){if(!e.repeat)gasDown();return true;}
-  if(k==='Enter'||k==='ArrowUp'||k==='l'||k==='L'||k==='ArrowRight'){if(!e.repeat)launchPress();return true;}
-  if(k==='b'||k==='B'){if(!e.repeat)burnDown();return true;}if(k==='d'||k==='D'){if(!e.repeat)deep();return true;}
-  if(k==='n'||k==='N'||k==='Shift'){nos();return true;}if(k==='p'||k==='P'){purge();return true;}
-  if(k==='ArrowDown'||k==='s'||k==='S'){R.lift=true;return true;}if(k==='Escape'){go('race');return true;}return false;};
- keyH.up=e=>{const k=e.key;if(k===' '||k==='w'||k==='W'){gasUp();return true;}if(k==='b'||k==='B'){burnUp();return true;}if(k==='ArrowDown'||k==='s'||k==='S'){R.lift=false;return true;}return false;};
+ keyH.down=e=>{if(kb('boost',e)&&isDev()&&me.launched){devBoost();return true;}
+  if(kb('gas',e)){if(!e.repeat)gasDown();return true;}
+  if(kb('launch',e)){if(!e.repeat)launchPress();return true;}
+  if(kb('burn',e)){if(!e.repeat)burnDown();return true;}if(kb('deep',e)){if(!e.repeat)deep();return true;}
+  if(kb('nos',e)){nos();return true;}if(kb('purge',e)){purge();return true;}
+  if(kb('lift',e)){R.lift=true;return true;}if(e.key==='Escape'){go('race');return true;}return false;};
+ keyH.up=e=>{if(kb('gas',e)){gasUp();return true;}if(kb('burn',e)){burnUp();return true;}if(kb('lift',e)){R.lift=false;return true;}return false;};
  const sc=$('#stRace');sc.addEventListener('pointerdown',e=>{e.preventDefault();if(me.launched)doShift();else gasDown();});sc.addEventListener('pointerup',gasUp);
  let last=performance.now();window.__stRace=R;let lastPh='';
  const show=(el,on)=>{el.style.display=on?'':'none';};
  drawFn=t=>{const now=performance.now();let dt=Math.min(.05,(now-last)/1000);last=now;tick(R,dt);
   const ph=(me.launched?'race':me.stg>=2?'staged':me.stg>0?'stage':'box')+(me.rec.fin?'f':'');
   if(ph!==lastPh){lastPh=ph;const pre=!me.launched;show(btn.burn,ph==='box');show(btn.gas,pre);show(btn.deep,!R.easy&&(ph==='staged'&&me.stg<3||ph==='stage'));show(btn.launch,!(R.easy&&pre));show(btn.purge,pre&&!!st.nos&&ph==='box');show(btn.nos,!!st.nos&&!pre);if($('#stDev'))show($('#stDev'),!pre&&!me.rec.fin);show(btn.lift,!pre&&!me.rec.fin);
-   btn.gas.innerHTML=(ph==='box'?(R.easy?'ROLL UP ▶':'STAGE ▶'):ph==='stage'?'STAGE':R.easy?'GET READY…':'HOLD GAS')+'<br><small style="font-size:11px">'+(ph==='staged'?(R.easy?'launches on green':TOUCH?'hold':'hold · SPACE'):TOUCH?'tap':'tap · SPACE')+'</small>';
-   btn.launch.innerHTML=(pre?'LAUNCH':'SHIFT')+'<br><small style="font-size:11px">'+(TOUCH?'tap':pre?'ENTER · ↑':'SPACE · ENTER · ↑')+'</small>';btn.launch.style.opacity=pre&&me.stg<2?.45:1;}
+   btn.gas.innerHTML=(ph==='box'?(R.easy?'ROLL UP ▶':'STAGE ▶'):ph==='stage'?'STAGE':R.easy?'GET READY…':'HOLD GAS')+'<br><small style="font-size:11px">'+(ph==='staged'?(R.easy?'launches on green':TOUCH?'hold':'hold · '+kn('gas')):TOUCH?'tap':'tap · '+kn('gas'))+'</small>';
+   btn.launch.innerHTML=(pre?'LAUNCH':'SHIFT')+'<br><small style="font-size:11px">'+(TOUCH?'tap':pre?kn('launch'):kn('gas')+' · '+kn('launch'))+'</small>';btn.launch.style.opacity=pre&&me.stg<2?.45:1;}
   const c=$('#stRace');if(!c)return;const ctx=fitCanvas(c);
   if(S.cam&&S.cam!=='2d'){if(!race3dDraw(c,ctx,R,t))draw3D(ctx,c.width,c.height,R,t);}
   else if(S.pixel!==false){hideGL();const k=3.2;const w=Math.round(c.width/k),h=Math.round(c.height/k);const o=R._off||(R._off=document.createElement('canvas'));if(o.width!==w||o.height!==h){o.width=w;o.height=h;}const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;drawRace(ox,w,h,R,t,true);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(o,0,0,c.width,c.height);hud(ctx,c.width,c.height,R,t);}
@@ -9896,9 +9897,9 @@ function damageCard(){const b=cur();if(!b||!b.damage)return '';return '<div clas
    Views: classic 2D, 3D chase cam, and first-person cockpit with working gauges and shifter. */
 const CAMS=[['2d','Classic 2D'],['chase','3D chase cam'],['cockpit','First person (in the car)'],['tv','TV trackside cam']];const CAMLBL={'2d':'2D',chase:'CHASE',cockpit:'COCKPIT',tv:'TV CAM'};
 const LANE_ME=-1.8,LANE_OP=1.8;
-function camCycle(){const i=CAMS.findIndex(c=>c[0]===(S.cam||'2d'));S.cam=CAMS[(i+1)%CAMS.length][0];save();toastST('🎥 '+CAMS.find(c=>c[0]===S.cam)[1]);const b=document.getElementById('stCam');if(b)b.innerHTML='🎥 '+(CAMLBL[S.cam]||'2D')+'<br><small style="font-size:11px">V</small>';}
+function camCycle(){const i=CAMS.findIndex(c=>c[0]===(S.cam||'2d'));S.cam=CAMS[(i+1)%CAMS.length][0];save();toastST('🎥 '+CAMS.find(c=>c[0]===S.cam)[1]);const b=document.getElementById('stCam');if(b)b.innerHTML='🎥 '+(CAMLBL[S.cam]||'2D')+'<br><small style="font-size:11px">'+kn('cam')+'</small>';}
 handlers.camcycle=()=>camCycle();
-window.addEventListener('keydown',e=>{if(!RACE||e.repeat)return;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='v'||e.key==='V'){camCycle();e.preventDefault();}},true);
+window.addEventListener('keydown',e=>{if(!RACE||e.repeat)return;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(kb('cam',e)){camCycle();e.preventDefault();}},true);
 /* ---- tiny 3D math ---- */
 function mkCam3d(x,y,z,pitch,fov,W,H,hy){return {x,y,z,cp:Math.cos(pitch),sp:Math.sin(pitch),F:W/2/Math.tan(fov/2),W,H,hy:H*hy};}
 function P3(C,X,Y,Z){const dx=X-C.x,dy=Y-C.y,dz=Z-C.z;const fx=dx*C.cp+dy*C.sp,fy=dy*C.cp-dx*C.sp;if(fx<.15)return null;return {x:C.W/2+dz/fx*C.F,y:C.hy-fy/fx*C.F,d:fx};}
@@ -10669,6 +10670,21 @@ function progSync(){if(S.creative||S.sbOn||S._sbReal||!S.cars)return;const a=S.a
  const nw=S.cars[a].prog;S.crews=nw?nw.crews.slice():CREWS.map(()=>0);S.ladder=nw?nw.ladder:11;S.rm=nw?Object.assign({},nw.rm):{};S._progCar=a;
  if(!nw&&old)setTimeout(()=>toastST('🏁 New ride! The street crews and the list start over for your '+CARS[a].name+', so you can win money to build it.'),300);}
 {const _go=go;go=function(s,arg){try{progSync();}catch(e){}return _go.apply(this,arguments);};}
+// --- custom keybinds (Settings → Controls) ---
+const KB_ACT=[['gas','Gas · stage · shift',[' ','w']],['launch','Launch · shift',['Enter','ArrowUp','l','ArrowRight']],['burn','Burnout',['b']],['deep','Deep stage',['d']],['nos','Nitrous (N2O)',['Shift','n']],['purge','Purge nitrous',['p']],['lift','Lift off the gas',['ArrowDown','s']],['cam','Change camera',['v']],['boost','🚀 Dev boost (after launch)',['b']]];
+const kbNorm=k=>k&&k.length===1?k.toLowerCase():k;
+function keysFor(a){const c=S.keys&&S.keys[a];if(c)return [c];const d=KB_ACT.find(x=>x[0]===a);return d?d[2]:[];}
+function kb(a,e){return keysFor(a).includes(kbNorm(e.key));}
+function keyName(k){return {' ':'SPACE','ArrowUp':'↑','ArrowDown':'↓','ArrowLeft':'←','ArrowRight':'→','Enter':'ENTER','Shift':'SHIFT','Control':'CTRL','Alt':'ALT','Tab':'TAB','Backspace':'BACKSPACE','CapsLock':'CAPS'}[k]||String(k).toUpperCase();}
+function kn(a){const k=keysFor(a);return k.length?keyName(k[0])+(k.length>1&&!(S.keys&&S.keys[a])?' · '+keyName(k[1]):''):'';}
+function keybindCard(){const rows=KB_ACT.filter(a=>a[0]!=='boost'||isDev()).map(([id,lbl])=>{const clash=KB_ACT.filter(o=>o[0]!==id&&!(['boost','burn'].includes(o[0])&&['boost','burn'].includes(id))&&keysFor(o[0]).some(k=>keysFor(id).includes(k)));
+  return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="flex:1">'+lbl+(clash.length?' <small style="color:#ff8a8a">(same key as '+clash.map(c=>c[1]).join(', ')+')</small>':'')+'</span><button class="st-btn alt" style="min-width:110px;padding:6px 10px" data-act="kbset" data-k="'+id+'">'+escH(keysFor(id).map(keyName).join(' · '))+'</button></div>';}).join('');
+ return '<div class="st-card"><b>⌨️ Controls (keyboard)</b><p style="color:#aab6c3;font-size:14px;margin:4px 0 8px">Tap a key box, then press the key you want. ESC cancels.</p>'+rows+'<button class="st-btn alt" style="margin-top:6px" data-act="kbreset">RESET TO DEFAULT</button></div>';}
+handlers.kbset=d=>{const a=KB_ACT.find(x=>x[0]===d.k);if(!a)return;const m=document.createElement('div');m.className='st-modal';m.innerHTML='<div class="st-card" style="max-width:380px;text-align:center"><h2 style="margin:0 0 6px">'+a[1]+'</h2><p style="color:#cbd5df">Press the key you want to use…</p><div style="font-size:30px;font-weight:900;color:#ffd02b">⌨️</div><p style="color:#8fa0b1;font-size:13px">ESC to cancel</p></div>';root.appendChild(m);
+ const fin=()=>{window.removeEventListener('keydown',on,true);m.remove();};
+ const on=e=>{e.preventDefault();e.stopPropagation();if(e.key==='Escape'){fin();return;}if(['Meta','OS','Dead','Unidentified'].includes(e.key))return;S.keys=S.keys||{};S.keys[a[0]]=kbNorm(e.key);save();fin();sfx('select');toastST('⌨️ '+a[1]+' is now '+keyName(kbNorm(e.key))+'.');go('settings');};
+ window.addEventListener('keydown',on,true);m.addEventListener('click',e=>{if(e.target===m)fin();});};
+handlers.kbreset=()=>{S.keys={};save();toastST('⌨️ Keys are back to normal.');go('settings');};
 })();
 
 </script>
@@ -10901,6 +10917,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
