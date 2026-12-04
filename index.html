@@ -1941,7 +1941,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V66</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V67</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3009,7 +3009,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V66</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V67</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -8691,7 +8691,7 @@ SCREENS.settings=()=>{
  +(isDev()?'<div class="st-card" style="border:2px solid #ff2bd6"><b>🛠 Developer</b><p style="color:#aab6c3;font-size:14px">Only shows on your account. In any race, after you launch, tap 🚀 (or press B) to fly past the other car, as long as they have not finished yet. Works online too, and prizes and bets still count.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🛠 DEV tag by my name: '+(S.devTag!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">Friends see 🛠DEV next to your name online.</div></div><button class="st-btn" data-act="devtag">TURN '+(S.devTag!==false?'OFF':'ON')+'</button></div>'
  +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🚀 Boost alert: '+(S.devAlert!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">ON: when you boost, a "DEV BOOST" pop-up shows on your screen and your friend\'s, with rocket flames on your car. OFF: no pop-ups or flames for anyone, you just pass them.</div></div><button class="st-btn" data-act="devalert">TURN '+(S.devAlert!==false?'OFF':'ON')+'</button></div></div>':'')
  +'<div class="st-card"><b>☁ Account & save sync</b><p style="color:#aab6c3;font-size:14px">Sign in to keep your progress online, or use a save code to move it to another phone or computer.</p><button class="st-btn" data-act="acct">OPEN</button></div>'
- +(TOUCH?'':keybindCard())
+ +padCard()+(TOUCH?'':keybindCard())
  +'<div class="st-card"><b>⚡ Quick start: '+(S.quickStart?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Skips the burnout and staging. Your tires are already hot and the car rolls into the beams by itself, so you just wait for green, launch and shift. (Not used in online races.)</p><button class="st-btn" data-act="quickstart">TURN '+(S.quickStart?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🎓 Race coach: '+(coachOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">A box at the top of the race screen that tells you what to press next: burnout, roll up, rev, launch and shift. Turn it off once you know how to race and the screen gets cleaner.</p><button class="st-btn" data-act="coach">TURN '+(coachOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>⚙ Auto-drive: '+(S.auto?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The car does the burnout, stages, launches and shifts for you, but with slow reactions and only good shifts, and race winnings are cut in half. Good for learning.</p><button class="st-btn" data-act="auto">TURN '+(S.auto?'OFF':'ON')+'</button></div>'
@@ -10689,7 +10689,7 @@ handlers.kbreset=()=>{S.keys={};save();toastST('⌨️ Keys are back to normal.'
 // --- polish: phone portrait layout fixes ---
 (function(){try{if(document.getElementById('stQolCss'))return;const c=document.createElement('style');c.id='stQolCss';c.textContent=
 '@media (max-width:640px) and (orientation:portrait){#st28 .st-gar{grid-template-columns:minmax(0,1fr)!important;height:auto!important}#st28 .st-gar>*{min-width:0}#st28 .st-shop{max-height:none!important}#st28 .st-dynog{grid-template-columns:1fr!important}'
-+'}#st28 .st-toast{}@media all{body:has(#stFirstRace) .st-toast,body:has(#stFirstRace) .st-guide{display:none!important}}@media (max-height:480px){#stFirstRace .st-frIcon{display:none}#stFirstRace h2{margin-top:0!important}}@media (max-width:640px) and (orientation:portrait){'+'#st28.st-inrace #stBody::before{content:"📱 Turn your phone sideways for a bigger view";position:fixed;top:16%;left:0;right:0;text-align:center;color:#ffd02b;font:800 15px Arial,sans-serif;z-index:5;pointer-events:none}}';
++'}#st28 .st-toast{}@media all{body:has(#stFirstRace) .st-toast,body:has(#stFirstRace) .st-guide{display:none!important}}@media (max-height:480px){#stFirstRace .st-frIcon{display:none}#stFirstRace h2{margin-top:0!important}}@media (max-width:640px) and (orientation:portrait){'+'}.padfocus{outline:4px solid #ffd02b!important;outline-offset:3px!important;box-shadow:0 0 0 8px rgba(255,208,43,.25)!important;position:relative;z-index:2}@media (max-width:640px) and (orientation:portrait){'+'#st28.st-inrace #stBody::before{content:"📱 Turn your phone sideways for a bigger view";position:fixed;top:16%;left:0;right:0;text-align:center;color:#ffd02b;font:800 15px Arial,sans-serif;z-index:5;pointer-events:none}}';
 document.head.appendChild(c);}catch(e){}})();
 // --- first time: after picking your first car, offer to jump straight into a first race ---
 {const _pick=handlers.pick;handlers.pick=d=>{const first=!S.active&&!S.creative&&!window.__noFirstRace;_pick(d);if(!first||!S.active)return;
@@ -10700,6 +10700,68 @@ document.head.appendChild(c);}catch(e){}})();
   +'<button class="st-btn go" data-fr="race" style="font-size:18px;padding:12px 22px">🏁 RACE NOW</button> <button class="st-btn alt" data-fr="later">LOOK AROUND FIRST</button></div>';
   m.addEventListener('click',e=>{const b=e.target.closest('[data-fr]');if(!b)return;m.remove();if(b.dataset.fr==='race'){document.querySelectorAll('.st-modal').forEach(x=>x.remove());handlers.crewrace({c:n[0],r:n[1]});}});
   root.appendChild(m);},350);};}
+// ===== V67 · Controller support (Xbox / PlayStation pads and steering wheels like the Logitech G29) =====
+// Race controls are sent as the same key presses the keyboard uses, so custom keybinds keep working.
+const PAD={on:false,prev:{},held:{},rep:{},last:null,learn:null,rest:{}};
+const padKey=(a,down)=>{const k=keysFor(a)[0];if(!k)return;const ev=new KeyboardEvent(down?'keydown':'keyup',{key:k,bubbles:true,cancelable:true});document.body.dispatchEvent(ev);};
+function padRacing(){const R=RACE;return !!(R&&!R.res&&root&&root.style.display!=='none'&&root.classList.contains('st-inrace')&&!document.querySelector('.st-modal,#stReplay,#wwAcct'));}
+function padRead(gp){// → {btn:{name:bool}, val:{gas,burn}} in one shape for every kind of controller
+ const B=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),V=i=>gp.buttons[i]?gp.buttons[i].value:0,A=i=>gp.axes[i]||0;const o={b:{},gas:0,burn:0};
+ if(gp.mapping==='standard'){Object.assign(o.b,{a:B(0),b:B(1),x:B(2),y:B(3),lb:B(4),rb:B(5),back:B(8),start:B(9),up:B(12)||A(1)<-.6,down:B(13)||A(1)>.6,left:B(14)||A(0)<-.6,right:B(15)||A(0)>.6});o.gas=V(7);o.burn=V(6);}
+ else{// wheels and other controllers: PlayStation-style button order, pedals on axes
+  Object.assign(o.b,{a:B(0),x:B(1),b:B(2),y:B(3),rb:B(4),lb:B(5),back:B(8),start:B(9)});
+  const h=gp.axes.length>9?A(9):9;// hat switch (D-pad on wheels)
+  if(Math.abs(h)<=1.05){o.b.up=h<-.8||h>.95;o.b.right=h>-.6&&h<-.25;o.b.down=h>-.05&&h<.35;o.b.left=h>.5&&h<.9;}else{o.b.up=B(12);o.b.down=B(13);o.b.left=B(14);o.b.right=B(15);}
+  const ped=(m,dflt)=>{const ax=m?m.axis:dflt;if(ax==null||ax>=gp.axes.length)return 0;const r=m?m.rest:(PAD.rest[gp.index+':'+ax]??1);return Math.max(0,Math.min(1,Math.abs(A(ax)-r)/2));};
+  const pm=S.padMap||{};o.gas=ped(pm.gas,PAD.auto&&PAD.auto[0]);o.burn=ped(pm.burn,PAD.auto&&PAD.auto[1]);}
+ return o;}
+function padAutoPedals(gp){// a pedal rests at the very end of its range (+1 or -1); remember those axes
+ if(gp.mapping==='standard'||PAD.auto)return;const ax=[];for(let i=1;i<gp.axes.length&&i<9;i++){const v=gp.axes[i];PAD.rest[gp.index+':'+i]=v;if(Math.abs(v)>.9)ax.push(i);}PAD.auto=ax;}
+function padFocusables(){const top=[...document.querySelectorAll('#wwAcct,.st-modal,#stReplay,#stFirstRace')].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed').pop()||(root&&root.style.display!=='none'?root:document.body);
+ return [...top.querySelectorAll('button,[data-act],[data-nav],a[href],input,select,textarea,.st-pt')].filter(e=>{if(e.disabled)return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&r.bottom>0&&r.top<innerHeight&&getComputedStyle(e).visibility!=='hidden';});}
+function padMove(dir){const els=padFocusables();if(!els.length)return;let cur=document.querySelector('.padfocus');if(!cur||!els.includes(cur)){padFocus(els[0]);return;}
+ const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+ for(const e of els){if(e===cur||e.contains(cur)||cur.contains(e))continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-ax,dy=y-ay;
+  const along={up:-dy,down:dy,left:-dx,right:dx}[dir],side={up:Math.abs(dx),down:Math.abs(dx),left:Math.abs(dy),right:Math.abs(dy)}[dir];if(along<=4)continue;const sc=along+side*2.2;if(sc<bs){bs=sc;best=e;}}
+ if(best)padFocus(best);}
+function padFocus(e){document.querySelectorAll('.padfocus').forEach(x=>x.classList.remove('padfocus'));e.classList.add('padfocus');try{e.focus({preventScroll:true});}catch(_){}e.scrollIntoView({block:'nearest',inline:'nearest'});}
+function padBack(){const top=[...document.querySelectorAll('#wwAcct,.st-modal,#stReplay')].pop();if(top){const c=top.querySelector('[data-a=close],[data-x=n],[data-bc],[data-rp=close],[data-fr=later],.x');if(c){c.click();return;}const btns=[...top.querySelectorAll('button')];const cl=btns.find(b=>/CLOSE|CANCEL|BACK|KEEP|LATER|NO\b/i.test(b.textContent));if(cl){cl.click();return;}return;}
+ if(root&&root.style.display!=='none'&&typeof go==='function'&&SCREEN_NOW()!=='hub')go('hub');}
+function SCREEN_NOW(){const b=root&&root.querySelector('[data-nav].on,[data-nav].active');return b?b.dataset.nav:'';}
+function padTabs(d){if(!root||root.style.display==='none')return;const t=[...root.querySelectorAll('.st-cats [data-act=cat]')];if(t.length){const i=t.findIndex(x=>x.classList.contains('on'));const n=t[(i+d+t.length)%t.length];if(n){n.click();return;}}}
+function padLoop(){const gps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);if(!gps.length){PAD.on=false;return;}requestAnimationFrame(padLoop);
+ const gp=gps.find(g=>g.index===PAD.last)||gps[0];padAutoPedals(gp);const s=padRead(gp);
+ if(PAD.learn){// Settings → Controller: press a pedal to set it
+  const L=PAD.learn;if(!L.base){L.base=gp.axes.slice();return;}let bi=-1,bd=.45;gp.axes.forEach((v,i)=>{const d=Math.abs(v-L.base[i]);if(i!==0&&d>bd){bd=d;bi=i;}});
+  if(bi>=0){S.padMap=S.padMap||{};S.padMap[L.what]={axis:bi,rest:L.base[bi]};save();PAD.learn=null;toastST('🎮 '+(L.what==='gas'?'Gas':'Burnout')+' pedal set.');go('settings');}else if(performance.now()-L.t>8000){PAD.learn=null;toastST('No pedal moved. Try again.');}return;}
+ const edge=(n,v)=>{const was=!!PAD.prev[n];PAD.prev[n]=v;return v&&!was?1:(!v&&was?-1:0);};
+ const racing=padRacing();
+ if(racing){document.querySelectorAll('.padfocus').forEach(x=>x.classList.remove('padfocus'));
+  const hold=(n,v,act)=>{const e=edge(n,v);if(e===1)padKey(act,true);else if(e===-1)padKey(act,false);};
+  hold('gas',s.gas>(PAD.prev.gas?.3:.5),'gas');hold('burn',s.burn>(PAD.prev.burn?.3:.5),'burn');
+  hold('A',s.b.a,'launch');hold('RB',s.b.rb,'launch');hold('LB',s.b.lb,'deep');hold('X',s.b.x,'nos');hold('B',s.b.b,'lift');hold('BK',s.b.back,'purge');
+  if(edge('Y',s.b.y)===1)padKey('cam',true);if(edge('Y2',s.b.y)===-1)padKey('cam',false);
+  if(isDev()&&edge('ST',s.b.start)===1)padKey('boost',true);
+  ['up','down','left','right','a2','b2'].forEach(k=>PAD.prev[k]=false);return;}
+ // menus: D-pad / stick moves, A presses, B goes back, LB/RB switch part tabs
+ ['gas','burn','A','RB','LB','X','B','BK'].forEach(k=>{if(PAD.prev[k]){const act={gas:'gas',burn:'burn',A:'launch',RB:'launch',LB:'deep',X:'nos',B:'lift',BK:'purge'}[k];padKey(act,false);PAD.prev[k]=false;}});
+ const now=performance.now();
+ for(const d of ['up','down','left','right']){const v=s.b[d];if(v&&!PAD.held[d]){PAD.held[d]=now;padMove(d);}else if(v&&now-PAD.held[d]>380&&now-(PAD.rep[d]||0)>130){PAD.rep[d]=now;padMove(d);}else if(!v)PAD.held[d]=0;}
+ if(edge('a2',s.b.a)===1){const f=document.querySelector('.padfocus');if(f&&document.contains(f)){if(f.tagName==='SELECT'){f.selectedIndex=(f.selectedIndex+1)%f.options.length;f.dispatchEvent(new Event('change',{bubbles:true}));}else if(/INPUT|TEXTAREA/.test(f.tagName)&&!/checkbox|radio|button/.test(f.type))f.focus();else f.click();}else padMove('down');}
+ if(edge('b2',s.b.b)===1)padBack();
+ if(edge('lb2',s.b.lb)===1)padTabs(-1);if(edge('rb2',s.b.rb)===1)padTabs(1);
+ if(edge('y2',s.b.y)===1&&root&&root.style.display!=='none'&&typeof go==='function')go('race');}
+window.addEventListener('gamepadconnected',e=>{PAD.last=e.gamepad.index;PAD.auto=null;try{toastST('🎮 Controller connected: '+(e.gamepad.id||'').replace(/\(.*?\)/g,'').trim().slice(0,40));}catch(_){}if(!PAD.on){PAD.on=true;requestAnimationFrame(padLoop);}});
+window.addEventListener('gamepaddisconnected',()=>{try{toastST('🎮 Controller disconnected.');}catch(_){}});
+// mouse or touch use hides the controller highlight
+window.addEventListener('pointerdown',()=>document.querySelectorAll('.padfocus').forEach(x=>x.classList.remove('padfocus')),true);
+handlers.padlearn=d=>{PAD.learn={what:d.w,t:performance.now(),base:null};toastST('🎮 Press the '+(d.w==='gas'?'gas':'burnout (brake)')+' pedal all the way down now…');};
+handlers.padreset=()=>{delete S.padMap;PAD.auto=null;save();toastST('🎮 Controller set back to normal.');go('settings');};
+function padCard(){const gps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);const gp=gps[0];const wheel=gp&&gp.mapping!=='standard';
+ const row=(a,b)=>'<tr><td style="padding:3px 8px 3px 0;color:#cbd5df">'+a+'</td><td style="padding:3px 0"><b>'+b+'</b></td></tr>';
+ return '<div class="st-card"><b>🎮 Controller</b><p style="color:#aab6c3;font-size:14px;margin:4px 0 8px">'+(gp?'Connected: <b style="color:#7dff9b">'+escH(gp.id.replace(/\(.*?\)/g,'').trim().slice(0,48))+'</b>':'Plug in or pair an Xbox or PlayStation controller, or a wheel like the Logitech G29, then press any button.')+'</p>'
+ +'<table style="font-size:14px;border-collapse:collapse">'+row('Gas / stage','RT / R2 · gas pedal')+row('Launch / shift up','A / ✕ · RB / R1 · right paddle')+row('Burnout','LT / L2 · brake pedal')+row('Deep stage','LB / L1 · left paddle')+row('Nitrous','X / □')+row('Lift off the gas','B / ○ (hold)')+row('Camera','Y / △')+row('Menus','D-pad or stick to move, A to press, B to go back, LB/RB switch part tabs')+'</table>'
+ +(wheel?'<p style="color:#aab6c3;font-size:13px;margin:8px 0 4px">Wheel pedals not working right? Set them:</p><button class="st-btn alt" data-act="padlearn" data-w="gas">SET GAS PEDAL</button> <button class="st-btn alt" data-act="padlearn" data-w="burn">SET BURNOUT PEDAL</button> <button class="st-btn alt" data-act="padreset">RESET</button>':'')+'</div>';}
 })();
 
 </script>
@@ -10961,6 +11023,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
