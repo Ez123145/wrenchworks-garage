@@ -351,7 +351,7 @@ window.addEventListener('error', e => {
   box.textContent = 'WrenchWorks could not finish starting.\n' + detail + where + stack;
 });
 function wwNo3D(why){try{const old=document.getElementById('ww-runtime-error');if(old)old.remove();setInterval(()=>{const o=document.getElementById('ww-runtime-error');if(o)o.remove();},1000);if(document.getElementById('wwNo3D'))return;const d=document.createElement('div');d.id='wwNo3D';d.style.cssText='position:fixed;inset:0;z-index:99980;background:#0b0f14;color:#fff;font:16px/1.5 Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:16px';
-d.innerHTML='<div style="max-width:560px;background:#14181e;border:2px solid #ff8a2b;border-radius:16px;padding:22px;text-align:center"><div style="font-size:46px">🏁</div><h2 style="margin:6px 0">Street Tuner still works here!</h2><p style="color:#cbd5df;margin:0 0 14px">The 3D repair shop needs 3D graphics (WebGL), and this browser could not start them. Street Tuner does not need them, so you can still build and race.</p><button id="wwNo3DGo" style="font:800 18px Arial;padding:14px 22px;border-radius:12px;border:0;background:#ff8a2b;color:#111;cursor:pointer">🏁 PLAY STREET TUNER</button><p style="color:#8fa0b1;font-size:12px;margin:14px 0 0">'+String(why||'').replace(/[<>&]/g,'')+'</p></div>';
+d.innerHTML='<div style="max-width:560px;background:#14181e;border:2px solid #ff8a2b;border-radius:16px;padding:22px;text-align:center"><div style="font-size:46px">🏁</div><h2 style="margin:6px 0">Street Tuners still works here!</h2><p style="color:#cbd5df;margin:0 0 14px">The 3D repair shop needs 3D graphics (WebGL), and this browser could not start them. Street Tuners does not need them, so you can still build and race.</p><button id="wwNo3DGo" style="font:800 18px Arial;padding:14px 22px;border-radius:12px;border:0;background:#ff8a2b;color:#111;cursor:pointer">🏁 PLAY STREET TUNERS</button><p style="color:#8fa0b1;font-size:12px;margin:14px 0 0">'+String(why||'').replace(/[<>&]/g,'')+'</p></div>';
 document.body.appendChild(d);document.getElementById('wwNo3DGo').onclick=()=>{if(window.wwStreet){d.remove();window.wwStreet.open();}};setTimeout(()=>{const b=document.getElementById('wwNo3DGo');if(b)b.focus();},300);}catch(e){}}
 window.wwNo3D=wwNo3D;
 
@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V69</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V73</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,9 +3018,9 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V69</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V73</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
- if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuner drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNER</i></button>'
+ if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
  } else {const d=DIFFS[Math.min(WW_MERGE.cls,4)];body='<h2 style="margin:0 0 12px">2. Choose a repair job</h2><div class="mu" style="margin-bottom:10px">This rank lists '+d.pool.length+' contracts, including core jobs and four new rank-specific jobs. Completed contracts stay completed and cannot be replayed. Complete every new contract in this rank to unlock the next rank. Each completed repair step earns 3 XP. Parts to buy are shown before you accept a job.</div>'+wwSortJobIndices(d.pool,d).map(i=>{const locked=xp<wwReq(i),done=doneJobs.has(i),active=J>=0&&!paid&&i!==J,disabled=locked||done||active;return '<button class="card-select" data-job="'+i+'" '+(disabled?'disabled':'')+' style="opacity:'+(disabled?'.5':'1')+';border-color:'+(wwJobChosenThisVisit&&WW_MERGE.job===i?'var(--ac)':'var(--bd)')+'"><b>'+JOBS[i].t+'</b><span>'+JOBS[i].c+wwPartsNeededText(JOBS[i],d)+'</span><i>'+(done?'COMPLETED · NOT REPLAYABLE':active?'FINISH ACTIVE CONTRACT FIRST':i===1?'STARTER JOB · 0 XP REQUIRED':locked?(wwStarterLocked(i)?'LOCKED · FINISH DEAD BATTERY, NO START FIRST':'LOCKED · NEED '+(JREQ[i]||0)+' XP · HAVE '+xp+' XP'):'AVAILABLE')+' · $'+wwEstimateJobInvoice(JOBS[i],d)+' · '+S(JOBS[i],d).length+' repair steps</i></button>';}).join('');}
  st.innerHTML=head+'<div style="width:min(720px,96vw)">'+body+'</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0"><button data-prev '+(step===1?'disabled':'')+'>BACK</button><button data-next class="on">'+(step===2?(WW_MERGE.cls===5?'BEGIN SANDBOX':'BEGIN GAME'):'CONTINUE')+'</button><button data-continue>CONTINUE SAVED GAME</button><button data-settings>⚙ SETTINGS</button></div><div class="mu">Saved progress: $'+(Number.isFinite(cash)?cash:bank.cash)+' · '+xp+' XP · Reputation '+WW_MERGE.reputation+'/100</div><div id="wwResetArea" style="display:flex;justify-content:center;margin:16px 0 6px"><button type="button" data-reset-complete style="width:min(420px,100%);padding:13px 18px;border:2px solid #ff554f;color:#fff;background:linear-gradient(135deg,#a51e24,#d52d32);font-size:13px;font-weight:900;letter-spacing:.7px;box-shadow:0 0 0 2px #a51e2444,0 5px 16px #0005">⚠ START A BRAND-NEW GAME / RESET ALL SAVES</button></div>';
@@ -6609,7 +6609,7 @@ wwMenu();
    +row('Headlights',Object.entries(LIGHTS).map(([k,v])=>opt('data-v21-set','lights:'+k,v[0],e.lights===k)).join(''))
    +row('Plate','<input id="v21Plate" maxlength="7" value="'+esc(e.plate)+'" style="width:110px;text-transform:uppercase"> <button type="button" data-v21-plate>SET PLATE</button>')
    +'<h3 style="margin:14px 0 4px">💾 Build slots</h3><div class="v17-sw"><input id="v21SlotName" maxlength="24" placeholder="Name for the next save" style="width:200px"></div><div class="v17-sw">'+[0,1,2,3].map(n=>{const s=S21.slots[n];return '<span style="display:inline-flex;gap:4px;align-items:center;border:1px solid var(--bd,#445);border-radius:8px;padding:4px 6px"><b style="font-size:12px">'+(s?esc(s.name):'Slot '+(n+1)+' · empty')+'</b><button type="button" data-v21-saveslot="'+n+'">SAVE</button>'+(s?'<button type="button" data-v21-loadslot="'+n+'">LOAD</button>':'')+'</span>';}).join('')+'</div>'
-   +'<h3 style="margin:14px 0 4px">🏁 Race it and show it off</h3><div class="v17-sw"><button type="button" data-v33-street style="background:#ff8a2b;color:#111;font-weight:900">🏁 TAKE THIS CAR TO STREET TUNER</button></div><div class="mu" style="font-size:12px">Drive this exact build in Street Tuner: drag race it, put it on the dyno, enter car shows and buy more upgrades. Everything you add there shows up on this car when you come back.</div></div>';
+   +'<h3 style="margin:14px 0 4px">🏁 Race it and show it off</h3><div class="v17-sw"><button type="button" data-v33-street style="background:#ff8a2b;color:#111;font-weight:900">🏁 TAKE THIS CAR TO STREET TUNERS</button></div><div class="mu" style="font-size:12px">Drive this exact build in Street Tuners: drag race it, put it on the dyno, enter car shows and buy more upgrades. Everything you add there shows up on this car when you come back.</div></div>';
  }
  const mb=$id('mb');
  new MutationObserver(()=>{const dy=mb.querySelector('[data-v17-dyno]');if(dy&&!mb.querySelector('#v21Ext')){const r=dy.closest('.v17-row');if(r)r.insertAdjacentHTML('afterend',rowsHtml());}}).observe(mb,{childList:true,subtree:true});
@@ -7496,7 +7496,7 @@ wwMenu();
 /* WrenchWorks V28 · Batch 17 — STREET TUNER: build, tune, drag race and show cars */
 (function(){'use strict';
 const TOUCH=(()=>{try{return matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0);}catch(e){return false;}})();
-/* ===== Street Tuner · data ===== */
+/* ===== Street Tuners · data ===== */
 const ST_VERSION=1;
 // Base cars. hp/tq at the crank, weight in lb, drive: RWD/FWD/AWD/4WD.
 const CARS={
@@ -7854,7 +7854,7 @@ function migrateParts(p,owned){
  mv('lights','halo','halo','halo');mv('lights','smoked','lens','smoked');
 }
 function migrateCar(c){if(!c||c._v36)return;migrateParts(c.parts,c.owned=c.owned||{});(c.presets||[]).forEach(pr=>pr&&migrateParts(pr.parts,{}));c._v36=1;}
-/* ===== Street Tuner · physics ===== */
+/* ===== Street Tuners · physics ===== */
 const SLOT=Object.fromEntries(SLOTS.map(s=>[s.id,s]));
 const optOf=(build,slot)=>{const s=SLOT[slot];const id=(build.parts&&build.parts[slot])||'stock';return s.opts.find(o=>o.id===id)||s.opts[0];};
 const isTruck=b=>['pickup','suv','van'].includes(CARS[b.car].body);
@@ -8003,7 +8003,7 @@ function perfSummary(build){const st=computeStats(build);const s=simulate(st);re
 function realTq(st){return dynoCurve(Object.assign({},st,{_k:0})).pkTq;}
 function perfIndex(st,s){return Math.max(100,Math.round(1000-(s.et-8)*70));}
 const classOf=pi=>pi>=900?'S':pi>=780?'A':pi>=660?'B':pi>=540?'C':'D';
-/* ===== Street Tuner · car artwork (side view, facing right) ===== */
+/* ===== Street Tuners · car artwork (side view, facing right) ===== */
 const BODIES={
  hatch:{len:4.2,wx:[17,82],sill:8,pts:[[0,13],[0.5,22],[3,30],[8,35],[30,38.5],[50,37.5],[57,34],[70,25.5],[86,22],[96,19],[100,15],[100,10],[96,8],[4,8]],win:[[10,33],[30,36.6],[48,35.8],[55,32.6],[63,26],[10,26]],pillar:[[33,36.4],[33,26]],door:[[33,8.5],[33,26],[64,26],[66,9]],hood:[70,86],tail:[0,22],head:[95,17.5],trunk:[3,30]},
  coupe:{len:4.4,wx:[18,80],sill:7.5,pts:[[0,12],[0.5,20],[4,26],[16,29],[34,34],[50,34.5],[58,32],[72,23],[90,20],[99,16],[100,10],[96,7.5],[3,7.5]],win:[[20,28.6],[34,32.8],[49,33.2],[55,31],[64,24],[24,24]],pillar:[[44,33.2],[44,24]],door:[[38,8],[38,24],[64,24],[67,8.5]],hood:[72,90],tail:[0,20],head:[95,16.5],trunk:[4,26]},
@@ -8110,6 +8110,7 @@ function drawBody(ctx,B,build,st,col,p,t,archR,bodyUp,wheelY){
  // metallic sparkle
  if(p.finish==='metal'||p.finish==='pearl'||p.finish==='candy'){const R=rng(7);ctx.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<90;i++){ctx.fillRect(R()*100,sill+R()*(top-sill),.25,.25);}}
  drawWrap(ctx,B,p,top,sill,t);
+ try{drawDecals(ctx,B,p,top,sill);}catch(e){}
  // carbon parts
  const hood=optOf(build,'hoodmat').id;
  if(hood==='carbon'){ctx.fillStyle=carbon(ctx);ctx.fillRect(B.hood[0],sill+ (top-sill)*.3,B.hood[1]-B.hood[0]+8,top);}
@@ -8171,7 +8172,7 @@ function drawWrap(ctx,B,p,top,sill,t){
  else if(w==='flames'){const R=rng(11);for(let i=0;i<7;i++){const y=sill+3+i*((mid-sill)/5);const len=30+R()*30;ctx.beginPath();ctx.moveTo(101,y);ctx.quadraticCurveTo(101-len*.5,y+3+R()*3,101-len,y+1);ctx.quadraticCurveTo(101-len*.6,y-1,101,y-2.5);ctx.fill();}ctx.fillStyle='rgba(255,220,60,.8)';for(let i=0;i<5;i++){const y=sill+4+i*((mid-sill)/5);ctx.beginPath();ctx.moveTo(101,y);ctx.quadraticCurveTo(85,y+2,78-i*2,y);ctx.quadraticCurveTo(86,y-1,101,y-1.5);ctx.fill();}}
  else if(w==='tribal'){ctx.lineWidth=1.4;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(20+i*16,sill+2);ctx.bezierCurveTo(30+i*16,mid+6,44+i*16,mid-4,52+i*16,mid+4);ctx.stroke();}}
  else if(w==='checker'){const s=2.5;for(let x=0;x<36;x+=s)for(let y=sill;y<top;y+=s)if(((x/s|0)+(y/s|0))%2===0)ctx.fillRect(x,y,s,s);}
- else if(w==='livery'){ctx.fillRect(0,sill+2,100,2);ctx.fillStyle=shade(wc,-.3);ctx.fillRect(0,sill+4.4,100,1);ctx.fillStyle='#fff';const cx=B.door[0][0]+(B.door[2][0]-B.door[0][0])*.45;ctx.beginPath();ctx.arc(cx,mid+1,4.6,0,7);ctx.fill();ctx.save();ctx.scale(1,-1);ctx.fillStyle='#111';ctx.font='bold 6px Arial';ctx.textAlign='center';ctx.fillText(p.num||'27',cx,-mid+1.2);ctx.restore();ctx.fillStyle=wc;ctx.fillRect(B.hood[0]+4,mid-1,9,2.4);}
+ else if(w==='livery'){ctx.fillRect(0,sill+2,100,2);ctx.fillStyle=shade(wc,-.3);ctx.fillRect(0,sill+4.4,100,1);ctx.fillStyle='#fff';const cx=B.door[0][0]+(B.door[2][0]-B.door[0][0])*.45;ctx.beginPath();ctx.arc(cx,mid+1,4.6,0,7);ctx.fill();ctx.fillStyle='#111';dTxt(ctx,p.num||'27',cx,mid-.7,6,'bold');ctx.fillStyle=wc;ctx.fillRect(B.hood[0]+4,mid-1,9,2.4);}
  else if(w==='camo'){const R=rng(5);const cs=[wc,shade(wc,-.35),'rgba(0,0,0,.35)'];for(let i=0;i<40;i++){ctx.fillStyle=cs[i%3];ctx.beginPath();ctx.ellipse(R()*100,sill+R()*(top-sill),3+R()*5,1.5+R()*2.5,R()*3,0,7);ctx.fill();}}
  else if(w==='lightning'){ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(8,mid);[[22,mid+4],[28,mid-1],[44,mid+3],[50,mid-2],[70,mid+2],[76,mid-3],[95,mid]].forEach(q=>ctx.lineTo(...q));ctx.stroke();}
  else if(w==='drift'){const R=rng(3);const cs=['#fff','#ffd02b','#2bd9ff','#ff2bd6','#9be15d'];for(let i=0;i<9;i++){ctx.fillStyle=cs[i%5];ctx.fillRect(10+R()*70,sill+2+R()*(mid-sill),5+R()*6,1.6+R()*1.4);}}
@@ -8271,7 +8272,7 @@ function randomBuild(seed,theme,carPick,power){
  if(b.parts.susp&&SLOT.susp.opts.find(o=>o.id===b.parts.susp).truck&&!isTruck(b))delete b.parts.susp;
  return b;
 }
-/* ===== Street Tuner · sound (all synthesized, no files) ===== */
+/* ===== Street Tuners · sound (all synthesized, no files) ===== */
 const AUD={ctx:null,on:true,master:null};
 function ac(){
  if(!AUD.on)return null;
@@ -8287,11 +8288,18 @@ function makeEngine(st,build,vol=1){
  if(st.ev){const out=c.createGain();out.gain.value=0;out.connect(AUD.master);const a=c.createOscillator();a.type='sine';const b=c.createOscillator();b.type='triangle';const gb=c.createGain();gb.gain.value=.3;a.connect(out);b.connect(gb).connect(out);a.start();b.start();let alive=true;
   return {set(rpm,load){if(!alive)return;const t=c.currentTime;a.frequency.setTargetAtTime(120+rpm*.11,t,.03);b.frequency.setTargetAtTime(240+rpm*.22,t,.03);out.gain.setTargetAtTime(vol*(.015+.05*load*Math.min(1,rpm/3000)),t,.05);},stop(){if(!alive)return;alive=false;out.gain.setTargetAtTime(0,c.currentTime,.05);setTimeout(()=>{try{a.stop();b.stop();}catch(e){}},300);}};}
  const out=c.createGain();out.gain.value=0;out.connect(AUD.master);
- const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600+st.sound*1400;lp.Q.value=3+st.sound*6;lp.connect(out);
+ const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=600+st.sound*1400;lp.Q.value=3+st.sound*6;
+ // V73: each exhaust has its own voice. A muffler filter after the engine: stock is muffled, a straight pipe is wide open.
+ const EXH=st.ev?'stock':optOf(build,'exhaust').id;const XV={stock:{mf:850,sub:.2,dual:0,rasp:0},catback:{mf:2000,sub:.34,dual:0,rasp:.15},dual:{mf:2500,sub:.38,dual:.32,rasp:.2},straight:{mf:9000,sub:.3,dual:.12,rasp:1}}[EXH]||{mf:850,sub:.2,dual:0,rasp:0};
+ const mf=c.createBiquadFilter();mf.type='lowpass';mf.frequency.value=XV.mf;mf.Q.value=.9;lp.connect(mf).connect(out);
+ const POPS=!st.ev&&(EXH==='straight'||optOf(build,'pops').id==='pops');
  const ws=c.createWaveShaper();const curve=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;curve[i]=Math.tanh(x*(1.5+st.sound*4));}ws.curve=curve;ws.connect(lp);
  const o1=c.createOscillator();o1.type='sawtooth';const o2=c.createOscillator();o2.type='square';const o3=c.createOscillator();o3.type='triangle';
- const g1=c.createGain(),g2=c.createGain(),g3=c.createGain();g1.gain.value=.45;g2.gain.value=.22;g3.gain.value=.35;
+ const g1=c.createGain(),g2=c.createGain(),g3=c.createGain();g1.gain.value=.45;g2.gain.value=XV.sub;g3.gain.value=.35;
  o1.connect(g1).connect(ws);o2.connect(g2).connect(ws);o3.connect(g3).connect(ws);
+ let o4=null;if(XV.dual){o4=c.createOscillator();o4.type='sawtooth';const g4=c.createGain();g4.gain.value=XV.dual;o4.connect(g4).connect(ws);o4.start();}
+ let rs=null,rf=null,rg=null;if(XV.rasp){rs=c.createBufferSource();rs.buffer=noiseBuf(c);rs.loop=true;rf=c.createBiquadFilter();rf.type='bandpass';rf.Q.value=1.4;rg=c.createGain();rg.gain.value=0;rs.connect(rf).connect(rg).connect(out);rs.start();}
+ let lastLoad=0,popT=0;
  // lumpy cam: amplitude wobble
  const lfo=c.createOscillator();lfo.type='sine';const lg=c.createGain();lg.gain.value=optOf(build,'cam').id==='race'?.25:optOf(build,'cam').id==='street'?.12:0;lfo.frequency.value=5;lfo.connect(lg).connect(g1.gain);lfo.start();
  const pw=optOf(build,'power').id,sc=optOf(build,'super').id!=='stock'||optOf(build,'swap').id==='hemi';let wh=null,whg=null,bw=null,bwg=null;
@@ -8299,16 +8307,21 @@ function makeEngine(st,build,vol=1){
  if(sc){bw=c.createOscillator();bw.type='sawtooth';bwg=c.createGain();bwg.gain.value=0;const bf=c.createBiquadFilter();bf.type='bandpass';bf.frequency.value=1400;bw.connect(bf).connect(bwg).connect(AUD.master);bw.start();}
  [o1,o2,o3].forEach(o=>o.start());
  let alive=true;
- return {
+ const E={
   set(rpm,load,boost){if(!alive)return;const t=c.currentTime;const f=Math.max(18,rpm/60*st.cyl/2);
    o1.frequency.setTargetAtTime(f,t,.015);o2.frequency.setTargetAtTime(f*.501,t,.015);o3.frequency.setTargetAtTime(f*2.003,t,.015);
+   if(o4)o4.frequency.setTargetAtTime(f*1.007,t,.015);
+   if(rg){rf.frequency.setTargetAtTime(700+rpm*.35,t,.03);rg.gain.setTargetAtTime(XV.rasp*(.35+.9*load)*Math.min(1,rpm/st.red+.15),t,.03);}
+   if(POPS&&!E._rpm&&lastLoad>.6&&load<.3&&rpm>2200&&t>popT){popT=t+.5;E._pop=true;setTimeout(()=>{E._pop=false;},450);for(let i=0;i<5;i++)nz(c,t+i*.07+Math.random()*.04,.04,'bandpass',900+Math.random()*1800,vol*.22,1.5);}
+   lastLoad=load;
    lfo.frequency.setTargetAtTime(Math.max(2,rpm/600),t,.1);
    lp.frequency.setTargetAtTime(500+st.sound*1500+load*900+rpm*.12,t,.03);
    out.gain.setTargetAtTime(vol*(.05+.11*load+.04*rpm/st.red)*(.55+st.sound*.9),t,.03);
    if(wh){wh.frequency.setTargetAtTime(1800+rpm*.9*boost,t,.05);whg.gain.setTargetAtTime(vol*.03*boost*boost,t,.05);}
    if(bw){bw.frequency.setTargetAtTime(500+rpm*.5,t,.05);bwg.gain.setTargetAtTime(vol*.02*rpm/st.red,t,.05);}},
-  stop(){if(!alive)return;alive=false;const t=c.currentTime;out.gain.setTargetAtTime(0,t,.05);whg&&whg.gain.setTargetAtTime(0,t,.05);bwg&&bwg.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{try{[o1,o2,o3,lfo].forEach(o=>o.stop());wh&&wh.stop();bw&&bw.stop();}catch(e){}},400);}
+  stop(){if(!alive)return;alive=false;const t=c.currentTime;out.gain.setTargetAtTime(0,t,.05);whg&&whg.gain.setTargetAtTime(0,t,.05);bwg&&bwg.gain.setTargetAtTime(0,t,.05);setTimeout(()=>{try{[o1,o2,o3,lfo].forEach(o=>o.stop());wh&&wh.stop();bw&&bw.stop();o4&&o4.stop();rs&&rs.stop();}catch(e){}},400);}
  };
+ return E;
 }
 function burst(kind,vol=1){
  const c=ac();if(!c)return;const t=c.currentTime;const src=c.createBufferSource();src.buffer=noiseBuf(c);const f=c.createBiquadFilter();const g=c.createGain();src.connect(f).connect(g).connect(AUD.master);
@@ -8351,7 +8364,7 @@ function sfx(kind){const c=ac();if(!c)return;const t=c.currentTime;
 }
 // Which sound a part makes when you install it.
 const SLOT_SFX={engine:'ratchet',power:'ratchet',drive:'ratchet',weight:'clunk',susp:'whoosh',wheels:'impact',body:'clunk',lights:'click',interior:'click'};
-/* ===== Street Tuner · state + garage UI ===== */
+/* ===== Street Tuners · state + garage UI ===== */
 const KEY='wwg-v28-street';
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8441,7 +8454,7 @@ function open(){
  if(root){root.style.display='flex';go(S.active?'hub':'pick');if(!raf)loop();return;}
  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
  root=document.createElement('div');root.id='st28';
- root.innerHTML='<div class="st-top"><div class="st-logo">STREET <b>TUNER</b></div><span class="st-chip cash" id="stCash"></span><span class="st-rep"><span class="st-chip" id="stLvl"></span><span class="st-bar"><i id="stRepBar"></i></span></span><div class="st-nav" id="stNav"></div></div><div class="st-body" id="stBody"></div><div class="st-toast" id="stToast"></div>';
+ root.innerHTML='<div class="st-top"><div class="st-logo">STREET <b>TUNERS</b></div><span class="st-chip cash" id="stCash"></span><span class="st-rep"><span class="st-chip" id="stLvl"></span><span class="st-bar"><i id="stRepBar"></i></span></span><div class="st-nav" id="stNav"></div></div><div class="st-body" id="stBody"></div><div class="st-toast" id="stToast"></div>';
  document.body.appendChild(root);body=root.querySelector('#stBody');
  root.addEventListener('click',onClick);root.addEventListener('input',onTune);
  window.addEventListener('keydown',onKey,true);window.addEventListener('keyup',onKeyUp,true);
@@ -8489,7 +8502,7 @@ function fitCanvas(c){const r=c.getBoundingClientRect();const dpr=Math.min(2,win
 /* ---------- screens ---------- */
 const SCREENS={};
 SCREENS.pick=()=>{
- body.innerHTML='<div class="st-h">Welcome to Street Tuner 🏁</div><div class="st-sub">Build it, tune it, race it and show it off. Pick your first car. It is free.</div><div class="st-grid">'+STARTERS.map(k=>{const s=perfSummary({car:k,parts:{}});return '<div class="st-card"><canvas data-car="'+k+'" data-ar=".42" style="width:100%"></canvas><h3 style="margin:8px 0 4px">'+CARS[k].name+' '+clsBadge(s.pi)+'</h3><div class="mu" style="color:#aab6c3;font-size:14px;min-height:38px">'+CARS[k].desc+'</div><div style="margin:8px 0;font-size:13px;color:#cbd5df">'+s.hp+' hp · '+CARS[k].drive+' · 0-60 '+s.t60+'s · ¼ mile '+(+s.et).toFixed(2)+'s</div><button class="st-btn" data-act="pick" data-car="'+k+'">PICK THIS CAR</button></div>';}).join('')+'</div>';
+ body.innerHTML='<div class="st-h">Welcome to Street Tuners 🏁</div><div class="st-sub">Build it, tune it, race it and show it off. Pick your first car. It is free.</div><div class="st-grid">'+STARTERS.map(k=>{const s=perfSummary({car:k,parts:{}});return '<div class="st-card"><canvas data-car="'+k+'" data-ar=".42" style="width:100%"></canvas><h3 style="margin:8px 0 4px">'+CARS[k].name+' '+clsBadge(s.pi)+'</h3><div class="mu" style="color:#aab6c3;font-size:14px;min-height:38px">'+CARS[k].desc+'</div><div style="margin:8px 0;font-size:13px;color:#cbd5df">'+s.hp+' hp · '+CARS[k].drive+' · 0-60 '+s.t60+'s · ¼ mile '+(+s.et).toFixed(2)+'s</div><button class="st-btn" data-act="pick" data-car="'+k+'">PICK THIS CAR</button></div>';}).join('')+'</div>';
  drawFn=t=>body.querySelectorAll('canvas[data-car]').forEach(c=>{const x=fitCanvas(c);showroom(x,c.width,c.height,t,{word:''});carOnFloor(x,{car:c.dataset.car,parts:{},paint:{}},c.width,c.height,t);});
 };
 handlers.pick=d=>{if(S.active&&!S.creative)return go('hub');S.cars[d.car]=newCar(d.car);S.cars[d.car].free=true;S.active=d.car;trophy('first');save();loginBonus();toastST('🔑 The '+CARS[d.car].name+' is yours! Next: tap 🏁 Race and win your first race.');go('hub');};
@@ -8615,7 +8628,7 @@ handlers.buy=()=>{const b=cur();const s=SLOT[preview.slot],o=s.opts.find(x=>x.id
  if(o.id!=='stock')trophy('firstmod');toastST((o.id==='stock'?'↺ ':'🔧 ')+o.name+(o.id==='stock'?' put back on.':' installed!'));sfx(o.id==='stock'?'undo':(SLOT_SFX[s.cat]||'ratchet'));
  preview=null;checkBuildTrophies();save();top();renderShop();};
 handlers.reset=()=>{const b=cur();if(!Object.keys(b.parts||{}).length){toastST('Your car is already stock.');sfx('deny');return;}b.parts={};b.air=false;preview=null;if(hoodAuto||hoodUp){}save();renderShop();sfx('undo');toastST('↺ Back to stock. You still own every part you bought, so you can put them back on for free.');};
-handlers.rev=()=>{const b=cur();const st=calibrate(computeStats(b));stopEngine();engine=makeEngine(st,b,1);if(!engine){toastST('Sound is off or not supported here.');return;}
+handlers.rev=(d,bb)=>{const b=bb&&bb.parts&&bb.car?bb:cur();const st=calibrate(computeStats(b));stopEngine();engine=makeEngine(st,b,1);if(!engine){toastST('Sound is off or not supported here.');return;}
  const e=engine;let r=900,t0=performance.now();const pts=[0,.5,.9,.55,.95,.35,0];
  const iv=setInterval(()=>{if(engine!==e){clearInterval(iv);return;}const k=(performance.now()-t0)/1000;const seg=Math.min(pts.length-2,Math.floor(k/.45));const f=(k/.45)-seg;const v=pts[seg]+(pts[seg+1]-pts[seg])*f;r=900+(st.red-900)*v;e._rpm=r;e._pop=(st.sound>.3||st.pops)&&f>.8&&pts[seg+1]<pts[seg];e.set(r,v>pts[seg]?1:.2,Math.min(1,v*1.5));
   if(e._pop&&Math.random()<.3)burst('pop',st.sound);if(optOf(b,'power').id!=='stock'&&seg>0&&f<.05&&pts[seg+1]<pts[seg])burst('bov',optOf(b,'bov').id==='bov'?1.3:.5);
@@ -8693,20 +8706,19 @@ SCREENS.trophies=()=>{const got=TROPHIES.filter(t=>S.trophies[t[0]]).length;
  +TROPHIES.map(t=>'<div class="st-card" style="opacity:'+(S.trophies[t[0]]?1:.45)+'"><b style="font-size:17px">'+(S.trophies[t[0]]?'🏆 ':'🔒 ')+t[1]+'</b><div style="color:#aab6c3;font-size:13px;margin-top:4px">'+t[2]+'</div></div>').join('')+'</div>';};
 SCREENS.settings=()=>{
  const gm=typeof window.__stGarageFunds==='function'?window.__stGarageFunds():null;
- body.innerHTML='<div class="st-h">Settings ⚙</div><div class="st-grid">'
+ body.innerHTML='<div class="st-h">Settings ⚙</div><div class="st-grid">'+padCard()+keybindCard()
  +'<div class="st-card"><b>🎵 Music: '+(musicOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Turn the background music on or off. Engine sounds and effects keep playing. You can also tap 🎵 in the top bar.</p><button class="st-btn" data-act="music">TURN '+(musicOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>📋 Starter guide: '+(S.guide&&S.guide.skip?'SKIPPED':'ON')+'</b><p style="color:#aab6c3;font-size:14px">The step-by-step checklist for new players. Skip it if you already know how to play.</p><button class="st-btn" data-act="'+(S.guide&&S.guide.skip?'guideon':'guideskip')+'">'+(S.guide&&S.guide.skip?'TURN GUIDE BACK ON':'SKIP GUIDE')+'</button></div>'
  +'<div class="st-card"><b>🎨 Creative mode: '+(S.creative?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">On: every part and car is free and unlocked, so you can build anything. Racing becomes free play: no story crews, no The List, no tournaments or daily challenge, and you do not earn rep, levels or trophies. Online you can only play with friends who also have creative mode on.<br>Off: the normal story. Earn Street cash, rep and trophies from races and shows.</p><button class="st-btn" data-act="creative">TURN '+(S.creative?'OFF':'ON')+'</button></div>'
  +(isDev()?'<div class="st-card" style="border:2px solid #ff2bd6"><b>🛠 Developer</b><p style="color:#aab6c3;font-size:14px">Only shows on your account. In any race, after you launch, tap 🚀 (or press B) to fly past the other car, as long as they have not finished yet. Works online too, and prizes and bets still count.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🛠 DEV tag by my name: '+(S.devTag!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">Friends see 🛠DEV next to your name online.</div></div><button class="st-btn" data-act="devtag">TURN '+(S.devTag!==false?'OFF':'ON')+'</button></div>'
  +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0"><div><b>🚀 Boost alert: '+(S.devAlert!==false?'ON':'OFF')+'</b><div style="color:#aab6c3;font-size:13px">ON: when you boost, a "DEV BOOST" pop-up shows on your screen and your friend\'s, with rocket flames on your car. OFF: no pop-ups or flames for anyone, you just pass them.</div></div><button class="st-btn" data-act="devalert">TURN '+(S.devAlert!==false?'OFF':'ON')+'</button></div></div>':'')
  +'<div class="st-card"><b>☁ Account & save sync</b><p style="color:#aab6c3;font-size:14px">Sign in to keep your progress online, or use a save code to move it to another phone or computer.</p><button class="st-btn" data-act="acct">OPEN</button></div>'
- +padCard()+(TOUCH?'':keybindCard())
  +'<div class="st-card"><b>⚡ Quick start: '+(S.quickStart?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Skips the burnout and staging. Your tires are already hot and the car rolls into the beams by itself, so you just wait for green, launch and shift. (Not used in online races.)</p><button class="st-btn" data-act="quickstart">TURN '+(S.quickStart?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🎓 Race coach: '+(coachOn()?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">A box at the top of the race screen that tells you what to press next: burnout, roll up, rev, launch and shift. Turn it off once you know how to race and the screen gets cleaner.</p><button class="st-btn" data-act="coach">TURN '+(coachOn()?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>⚙ Auto-drive: '+(S.auto?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The car does the burnout, stages, launches and shifts for you, but with slow reactions and only good shifts, and race winnings are cut in half. Good for learning.</p><button class="st-btn" data-act="auto">TURN '+(S.auto?'OFF':'ON')+'</button></div>'
  +'<div class="st-card"><b>🔊 Sound: '+(AUD.on?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">Engine sounds, turbos, horns and the crowd.</p><button class="st-btn" data-act="sound">TURN '+(AUD.on?'OFF':'ON')+'</button></div>'
- +'<div class="st-card"><b>💵 Bring money from your repair shop</b><p style="color:#aab6c3;font-size:14px">Move garage money you earned doing career repairs into Street cash. '+(gm==null?'Open Street Tuner from the sandbox garage to use this.':'Garage money available: <b>'+money(gm)+'</b>')+'</p><button class="st-btn" data-act="transfer" '+(gm?'':'disabled')+'>MOVE $1,000</button> <button class="st-btn alt" data-act="transfer" data-all="1" '+(gm?'':'disabled')+'>MOVE ALL</button></div>'
- +'<div class="st-card"><b>🗑 Start Street Tuner over</b><p style="color:#aab6c3;font-size:14px">Deletes your Street Tuner cars, money and trophies. Your repair shop career is not touched.</p><button class="st-btn alt" data-act="wipe">RESET STREET TUNER</button></div></div>';};
+ +'<div class="st-card"><b>💵 Bring money from your repair shop</b><p style="color:#aab6c3;font-size:14px">Move garage money you earned doing career repairs into Street cash. '+(gm==null?'Open Street Tuners from the sandbox garage to use this.':'Garage money available: <b>'+money(gm)+'</b>')+'</p><button class="st-btn" data-act="transfer" '+(gm?'':'disabled')+'>MOVE $1,000</button> <button class="st-btn alt" data-act="transfer" data-all="1" '+(gm?'':'disabled')+'>MOVE ALL</button></div>'
+ +'<div class="st-card"><b>🗑 Start Street Tuners over</b><p style="color:#aab6c3;font-size:14px">Deletes your Street Tuners cars, money and trophies. Your repair shop career is not touched.</p><button class="st-btn alt" data-act="wipe">RESET STREET TUNERS</button></div></div>';};
 // Creative mode has its own garage. Whatever you build in creative stays in creative, so free parts and cars never leak into the story save.
 const deep=o=>JSON.parse(JSON.stringify(o));
 handlers.creative=()=>{if(window.WWNet&&WWNet.state==='on'){toastST('Leave your online room first, then switch creative mode.');return;}
@@ -8716,10 +8728,10 @@ handlers.creative=()=>{if(window.WWNet&&WWNet.state==='on'){toastST('Leave your 
 handlers.auto=()=>{S.auto=!S.auto;save();go('settings');};
 handlers.sound=()=>{AUD.on=!AUD.on;S.sound=AUD.on;if(!AUD.on&&AUD.ctx){AUD.ctx.close();AUD.ctx=null;_noise=null;}save();go('settings');};
 handlers.transfer=d=>{if(S.creative){toastST('Turn creative mode off to move real money.');return;}const n=window.__stTakeGarageFunds?window.__stTakeGarageFunds(d.all?Infinity:1000):0;if(n>0){earn(n,'moved from your repair shop');save();}else toastST('No garage money to move.');go('settings');};
-handlers.wipe=()=>{if(!confirm('Delete all Street Tuner progress?'))return;S=freshState();save();go('pick');};
+handlers.wipe=()=>{if(!confirm('Delete all Street Tuners progress?'))return;S=freshState();save();go('pick');};
 
 handlers.music=()=>toggleMusic();
-/* ===== Street Tuner · drag racing (V31 overhaul) =====
+/* ===== Street Tuners · drag racing (V31 overhaul) =====
    Real drag strip flow: burnout box -> pre-stage -> stage (or deep stage) -> Christmas tree -> launch ->
    timeslip with reaction time, 60 ft, 330 ft, 1/8, 1000 ft, 1/4 and trap speeds.
    Modes: crews, The List (top 10 ladder), heads-up quick race, bracket racing with dial-ins, tournaments, test & tune. */
@@ -8933,6 +8945,7 @@ SCREENS.racego=arg=>{
   else if(S.pixel!==false){hideGL();const k=3.2;const w=Math.round(c.width/k),h=Math.round(c.height/k);const o=R._off||(R._off=document.createElement('canvas'));if(o.width!==w||o.height!==h){o.width=w;o.height=h;}const ox=o.getContext('2d');ox.imageSmoothingEnabled=false;drawRace(ox,w,h,R,t,true);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(o,0,0,c.width,c.height);hud(ctx,c.width,c.height,R,t);}
   else{hideGL();drawRace(ctx,c.width,c.height,R,t);}
   try{nightFx(ctx,c.width,c.height,R);}catch(e){}
+  try{rainFx(ctx,c.width,c.height,R);}catch(e){}
   if(R.online)netRaceSend(R);
   if(R.coach)coachTick(R,btn);};
 };
@@ -9082,7 +9095,8 @@ function finishRace(R){
    if(R.arg.ladder){const p=R.arg.ladder;if(p<S.ladder){S.ladder=p;res.climb=p;if(p<=5)trophy('list5');if(p===1)trophy('list1');}else{const m=rematchMult('L'+p,true);res.reward=Math.round(res.reward*m);res.rep=Math.round(res.rep*m);res.rematch=Math.round(m*100);}}
    if(R.bracket&&Math.abs(et-R.bracket.dial)<=.02)trophy('bracket');
    if(S.auto){res.reward=Math.round(res.reward/2);res.rep=Math.round(res.rep/2);res.autoHalf=true;}
-   earn(res.reward,'race win');addRep(res.rep);cha();burst('crowd');}
+   const wxb=R.track&&R.track.wx&&R.track.wx.bonus;if(wxb&&res.reward&&!S.creative){res.reward=Math.round(res.reward*wxb);res.rainBonus=1;}
+   earn(res.reward,res.rainBonus?'rain win (+25%)':'race win');addRep(res.rep);cha();burst('crowd');}
   else{S.losses++;res.rep=8;addRep(8);if(R.online){res.reward=R.arg.sb?0:NET_LOSS;if(!R.arg.sb)earn(NET_LOSS,'online race');netAfterGame(false);}}}
  else{res.rep=10;addRep(10);if(R.arg.daily&&!res.red&&et<S.daily.target&&!S.daily.done){S.daily.done=true;res.daily=true;earn(600,'daily challenge');addRep(100);cha();}
   if(!res.red&&(!S.ghost||(S.ghost.dist||'quarter')!==R.dist||et<S.ghost.et)){if(S.ghost&&(S.ghost.dist||'quarter')===R.dist)trophy('ghost');res.newGhost=true;S.ghost={et:+et.toFixed(3),dist:R.dist,car:R.b.car,build:{car:R.b.car,parts:Object.assign({},R.b.parts),paint:Object.assign({},R.b.paint),air:false},xs:R.trace.slice(0,900)};}}
@@ -9256,7 +9270,7 @@ function hud(ctx,W,H,R,t){
  if(R.res&&R.op){ctx.font='900 '+(H*.06|0)+'px Arial';ctx.fillStyle=R.res.win?'#22c55e':'#ef4444';ctx.fillText(R.res.win?'◆ WIN LIGHT ◆':'◆ THEIR WIN LIGHT ◆',W/2,H*.3);}
 }
 window.__stSim={tick:(dt)=>{if(RACE)tick(RACE,dt);}};
-/* ===== Street Tuner · car shows ===== */
+/* ===== Street Tuners · car shows ===== */
 const SHOWS=[
  {id:'clean',name:'Clean Builds Classic',theme:null,desc:'Judges love great paint, nice wheels and a tidy build.',bias:{paint:1.4,wheels:1.2}},
  {id:'stance',name:'Low & Slow Stance Meet',theme:'stance',desc:'The lower the better. Air ride, big wheels and widebody kits win here.',bias:{stance:2}},
@@ -9380,7 +9394,7 @@ function finishShow(show,entries,ranked,place,sig,panel){
  +'<div style="flex:1;min-width:200px;font-size:14px;line-height:1.6">Lowest score: <b>'+weak[0].e+' '+weak[0].lbl+'</b><br>💡 '+advice[weak[0].k]+'</div></div>'
  +'<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'+(NETS?'<button class="st-btn go" data-act="netinv" data-m="show">REMATCH</button><button class="st-btn" data-nav="online">ONLINE ROOM</button>':nextShowBtn(show)+'<button class="st-btn'+(nextShowBtn(show)?' alt':' go')+'" data-nav="show">ANOTHER SHOW</button>')+'<button class="st-btn alt" data-nav="garage">GARAGE</button><button class="st-btn alt" data-nav="hub">HUB</button></div>';
 }
-/* ===== Street Tuner · hooks into WrenchWorks ===== */
+/* ===== Street Tuners · hooks into WrenchWorks ===== */
 AUD.on=S.sound!==false;
 try{window.__wwRealKeys=window.__wwRealKeys||new Set();window.__wwRealKeys.add(KEY);}catch(e){}
 const gameStarted=()=>{const st=document.getElementById('start');return !!st&&getComputedStyle(st).display==='none';};
@@ -9389,20 +9403,20 @@ window.__stTakeGarageFunds=n=>{const f=window.__stGarageFunds();if(!f)return 0;c
 window.wwStreet={open,close,state:()=>S,save,perfSummary,computeStats,simulate,go:s=>go(s),_:{CARS,SLOTS,CREWS,crewOpp,scoreBuild,randomBuild,drawCar,dynoCurve,migrateCar,partOk,combos,computeStats,perfSummary}};
 // Sandbox menu card.
 const mkCard=()=>{const b=document.createElement('button');b.className='card-select';b.dataset.v28Street='1';b.style.cssText='grid-column:1/-1;border-color:#ff8a2b;background:linear-gradient(120deg,rgba(255,138,43,.18),rgba(123,77,255,.14))';
- b.innerHTML='<b>🏁 STREET TUNER <small style="display:inline-block;background:#ff8a2b;color:#111;border-radius:6px;padding:1px 7px;font-size:12px;vertical-align:middle;width:auto">NEW</small></b><span>Build your dream car with turbos, nitrous, lift kits, wings, wraps and underglow. Drag race rival crews, run the dyno and win car shows.</span><i>'+CAR_ORDER.length+' CARS · '+SLOTS.reduce((a,s)=>a+s.opts.length-1,0)+' PARTS · RACES · CAR SHOWS</i>';
+ b.innerHTML='<b>🏁 STREET TUNERS <small style="display:inline-block;background:#ff8a2b;color:#111;border-radius:6px;padding:1px 7px;font-size:12px;vertical-align:middle;width:auto">NEW</small></b><span>Build your dream car with turbos, nitrous, lift kits, wings, wraps and underglow. Drag race rival crews, run the dyno and win car shows.</span><i>'+CAR_ORDER.length+' CARS · '+SLOTS.reduce((a,s)=>a+s.opts.length-1,0)+' PARTS · RACES · CAR SHOWS</i>';
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open();},true);return b;};
 const card=()=>{const modes=document.querySelector('#start .v18-modes');if(modes&&!modes.querySelector('[data-v28-street]'))modes.appendChild(mkCard());
 };
 new MutationObserver(card).observe(document.body,{childList:true,subtree:true});card();
 // Garage toolbar button (sandbox only, not during a sandbox job).
-const tb=document.createElement('button');tb.id='v28StreetBtn';tb.type='button';tb.textContent='🏁 STREET TUNER';tb.style.display='none';tb.onclick=()=>open();
+const tb=document.createElement('button');tb.id='v28StreetBtn';tb.type='button';tb.textContent='🏁 STREET TUNERS';tb.style.display='none';tb.onclick=()=>open();
 const bot=document.getElementById('bot');if(bot)bot.insertBefore(tb,bot.firstChild?bot.firstChild.nextSibling:null);
 setInterval(()=>{let on=false;try{on=typeof E!=='undefined'&&E&&!window.__wwPractice&&gameStarted();}catch(e){}tb.style.display=on?'':'none';},800);
 
 // Career repairs also pay a 15% bonus in Street cash, so real work funds your build.
 let lastCash=null;
 setInterval(()=>{try{if(!gameStarted()||(typeof E!=='undefined'&&E)||window.__wwPractice||typeof cash!=='number'){lastCash=null;return;}
- if(lastCash!=null&&cash>lastCash){const bonus=Math.round((cash-lastCash)*.15);if(bonus>0&&S.active){S.cash+=bonus;S.stats.earned+=bonus;save();try{toast('🏁 +'+money(bonus)+' Street Tuner cash from this repair.');}catch(e){}}}
+ if(lastCash!=null&&cash>lastCash){const bonus=Math.round((cash-lastCash)*.15);if(bonus>0&&S.active){S.cash+=bonus;S.stats.earned+=bonus;save();try{toast('🏁 +'+money(bonus)+' Street Tuners cash from this repair.');}catch(e){}}}
  lastCash=cash;}catch(e){}},1500);
 
 // Full screen for the whole game (works on the website too, if the page allows it).
@@ -9416,9 +9430,9 @@ async function fsFail(){try{const w=window.open('','_blank');if(w){w.document.wr
  fb.onclick=e=>{e.stopPropagation();wwFullscreen();};document.body.appendChild(fb);
  setInterval(()=>{const r=document.getElementById('st28');fb.style.display=r&&r.style.display!=='none'?'none':'';},500);
  const upd=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);fb.textContent=on?'⛶ EXIT FULL SCREEN':'⛶ FULL SCREEN';};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);}
-/* ===== Street Tuner · bridge to the 3D free garage build (WrenchWorks Builds) =====
-   Each rule links one thing on the 3D build to one Street Tuner slot. Importing only changes a slot when the
-   3D build no longer matches it, so Street Tuner upgrades with no 3D twin (stage 3 tune, wheels…) are kept. */
+/* ===== Street Tuners · bridge to the 3D free garage build (WrenchWorks Builds) =====
+   Each rule links one thing on the 3D build to one Street Tuners slot. Importing only changes a slot when the
+   3D build no longer matches it, so Street Tuners upgrades with no 3D twin (stage 3 tune, wheels…) are kept. */
 const hex2int=h=>parseInt(String(h||'#1f5fa8').replace('#',''),16);
 const int2hex=n=>'#'+(Number(n)>>>0).toString(16).padStart(6,'0').slice(-6);
 const nearRim=h=>{if(!h)return 'chrome';const n=hex2int(h),r=n>>16&255,g=n>>8&255,b=n&255;if(r+g+b<180)return 'black';if(r>170&&g>130&&b<90)return 'gold';if(r>120&&g>70&&b<70)return 'bronze';return 'chrome';};
@@ -9472,7 +9486,7 @@ function exportGarage(){const g=g3d();const b=S.cars.garage;if(!g||!b)return;g.p
 const prevOnClose=window.__stOnClose;window.__stOnClose=()=>{try{exportGarage();}catch(e){}if(prevOnClose)prevOnClose();};
 window.wwStreetGarage=()=>{open();const b=importGarage();if(b){S.active='garage';save();top();go('garage');toastST('🔧 Your garage build is here! Upgrades you make here show up on it in the 3D garage.');}};
 window.__stBridge={importGarage,exportGarage,RULES};
-/* ===== Street Tuner · step-by-step guide (V38) =====
+/* ===== Street Tuners · step-by-step guide (V38) =====
    A checklist that walks a new player from $0 to their first real build.
    Each step checks the save, so it ticks itself off as soon as you do the thing. */
 const anyCar=f=>Object.values(S.cars||{}).some(f);
@@ -9530,7 +9544,7 @@ const GUIDE_CSS=`.st-guide{position:absolute;left:12px;bottom:12px;z-index:9050;
 (()=>{const st=document.createElement('style');st.textContent=GUIDE_CSS;document.head.appendChild(st);})();
 {const _go=go;go=function(s,a){if(s==='race'&&S.active){S.seen=S.seen||{};S.seen.raceScreen=1;}_go(s,a);try{guideTick();}catch(e){}};}
 setInterval(()=>{try{if(root&&root.style.display!=='none')guideTick();}catch(e){}},1200);
-/* ===== Street Tuner · online multiplayer (V40) =====
+/* ===== Street Tuners · online multiplayer (V40) =====
    Room codes connect two players. Live drag races and car show battles.
    WWNet (shared with the 3D garage co-op) uses PeerJS for the real internet,
    or a BroadcastChannel between tabs when localStorage.wwNetLocal is '1' (used by tests). */
@@ -9550,7 +9564,7 @@ window.WWNet=window.WWNet||(()=>{
  /* permanent friend code for this device (also used to stop someone racing themselves in two tabs) */
  N.fid=LS.get('wwFriendId');if(!N.fid||!/^[A-Z0-9]{6}$/.test(N.fid)){N.fid=rand(6);LS.set('wwFriendId',N.fid);}
  N.fmt=f=>f?f.slice(0,3)+'-'+f.slice(3):'';
- /* friends list, shared by Street Tuner and the garage */
+ /* friends list, shared by Street Tuners and the garage */
  N.friends=()=>{try{const a=JSON.parse(LS.get('wwFriends')||'[]');return Array.isArray(a)?a.filter(f=>f&&/^[A-Z0-9]{6}$/.test(f.id)):[];}catch(e){return [];}};
  const saveF=a=>LS.set('wwFriends',JSON.stringify(a.slice(0,60)));
  N.isFriend=id=>N.friends().some(f=>f.id===id);
@@ -9595,20 +9609,20 @@ window.WWNet=window.WWNet||(()=>{
  function incoming(accept){if(N.state==='on'||N.state==='joining'||N.state==='loading')return false;if(N.state==='wait')N.leave('',true);N.isHost=true;N.viaFriend=true;N.callee=null;accept();return true;}
  N.listen=()=>{if(N.lst||!N.friends().length&&LS.get('wwFriendsOn')!=='1')return;N.lst=true;
   if(local()){const ch=new BroadcastChannel('wwnet-FF'+N.fid);N.lbc=ch;ch.onmessage=e=>{const d=e.data;if(!d||!d.m)return;
-    if(d.m.t==='_probe'){ch.postMessage({from:N.id,m:{t:'_pong',to:d.from}});return;}
+    if(d.m.t==='_probe'){ch.postMessage({from:N.id,m:{t:'_pong',to:d.from,bt:N.board&&N.board()}});return;}
     if(d.m.t==='_hello'&&d.code==='F'+N.fid){if(N.state==='on'&&d.from===N.peerId)return;
      if(N.state==='on'||N.state==='joining'||N.state==='loading'){new BroadcastChannel('wwnet-F'+N.fid).postMessage({from:N.id,code:'F'+N.fid,m:{t:'_busy',to:d.from}});return;}
      incoming(()=>{N.code='F'+N.fid;bcOpen();N.peerId=d.from;N.send('_welcome');opened();});}};
    N.lbcIn=new BroadcastChannel('wwnet-F'+N.fid);N.lbcIn.onmessage=N.lbc.onmessage;return;}
   loadPeer().then(()=>{const mk=()=>{const p=N.lp=new window.Peer('wwgarage-f-'+N.fid,{debug:0});
-    p.on('connection',c=>{if(c.metadata&&c.metadata.probe){c.on('open',()=>{try{c.send({t:'_pong'});}catch(x){}setTimeout(()=>{try{c.close();}catch(x){}},500);});return;}
+    p.on('connection',c=>{if(c.metadata&&c.metadata.probe){c.on('open',()=>{try{c.send({t:'_pong',bt:N.board&&N.board()});}catch(x){}setTimeout(()=>{try{c.close();}catch(x){}},500);});return;}
      if(!incoming(()=>attach(c))){c.on('open',()=>{try{c.send({t:'_busy'});}catch(x){}setTimeout(()=>{try{c.close();}catch(x){}},600);});}});
     p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect();}catch(x){}},2000);});
     p.on('error',e=>{if(e&&e.type==='unavailable-id'){N.lpTaken=true;try{p.destroy();}catch(x){}}});};mk();}).catch(()=>{N.lst=false;});};
  /* is a friend's game open right now? */
  N.probe=fid=>new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;N.online[fid]=v;res(v);emit('friends');};setTimeout(()=>fin(false),local()?1200:7000);
-  if(local()){const ch=new BroadcastChannel('wwnet-FF'+fid);ch.onmessage=e=>{if(e.data&&e.data.m&&e.data.m.t==='_pong'&&e.data.m.to===N.id){fin(true);ch.close();}};ch.postMessage({from:N.id,m:{t:'_probe'}});setTimeout(()=>{try{ch.close();}catch(x){}},1300);return;}
-  loadPeer().then(()=>{const p=N.pp||(N.pp=new window.Peer({debug:0}));const go=()=>{const c=p.connect('wwgarage-f-'+fid,{metadata:{probe:1}});c.on('data',m=>{if(m&&m.t==='_pong')fin(true);try{c.close();}catch(x){}});};
+  if(local()){const ch=new BroadcastChannel('wwnet-FF'+fid);ch.onmessage=e=>{if(e.data&&e.data.m&&e.data.m.t==='_pong'&&e.data.m.to===N.id){if(e.data.m.bt)N.updateFriend(fid,{bt:e.data.m.bt,btAt:Date.now()});fin(true);ch.close();}};ch.postMessage({from:N.id,m:{t:'_probe'}});setTimeout(()=>{try{ch.close();}catch(x){}},1300);return;}
+  loadPeer().then(()=>{const p=N.pp||(N.pp=new window.Peer({debug:0}));const go=()=>{const c=p.connect('wwgarage-f-'+fid,{metadata:{probe:1}});c.on('data',m=>{if(m&&m.t==='_pong'){if(m.bt)N.updateFriend(fid,{bt:m.bt,btAt:Date.now()});fin(true);}try{c.close();}catch(x){}});};
    p.on('error',e=>{if(e&&e.type==='peer-unavailable'&&String(e.message||'').includes(fid))fin(false);});if(p.open)go();else p.on('open',go);}).catch(()=>fin(false));});
  N.leave=(why,quiet)=>{const was=N.state;if(!quiet&&was==='on')N.send('_bye');clearInterval(N.hb);clearInterval(N.hello);clearTimeout(N.to);
   try{N.conn&&N.conn.close();}catch(e){}try{N.peer&&N.peer.destroy();}catch(e){}try{N.bc&&N.bc.close();}catch(e){}N.conn=N.peer=N.bc=null;N.peerId=null;
@@ -9620,9 +9634,9 @@ window.WWNet=window.WWNet||(()=>{
 const NET=window.WWNet;
 const ON={peer:null,inv:null,sent:null};
 function netName(){if(!S.netName)S.netName='Racer '+(100+Math.floor(Math.random()*900));return S.netName;}
-function netMe(){const b=JSON.parse(JSON.stringify(cur()));const s=perfSummary(b);return {v:NET_V,name:netName()+(isDev()&&S.devTag!==false?' 🛠DEV':''),dev:isDev()&&S.devTag!==false,build:b,lvl:level(),hp:s.hp,et:s.et,pi:s.pi,cr:!!S.creative,fid:NET.fid,title:S.title||'',ev:S.event&&S.event.best!=null?{w:S.event.w,et:S.event.best}:null};}
+function netMe(){const b=JSON.parse(JSON.stringify(cur()));const s=perfSummary(b);return {v:NET_V,name:netName()+(isDev()&&S.devTag!==false?' 🛠DEV':''),dev:isDev()&&S.devTag!==false,build:b,lvl:level(),hp:s.hp,et:s.et,pi:s.pi,cr:!!S.creative,fid:NET.fid,title:S.title||'',bt:myBoard(),ev:S.event&&S.event.best!=null?{w:S.event.w,et:S.event.best}:null};}
 function netHello(force){const p=netMe();const sig=JSON.stringify(p);if(!force&&sig===ON.lastSig)return;ON.lastSig=sig;NET.send('hello',{where:'st',p});}
-function netPeerTake(p){if(!p)return;ON.peer=p;if(p.ev&&p.ev.et&&p.fid&&p.fid!==NET.fid){S.evFriends=(S.evFriends||[]).filter(f=>f.fid!==p.fid&&f.w===weekNo());S.evFriends.push({fid:p.fid,name:p.name,w:p.ev.w,et:p.ev.et});}if(p.fid&&NET.isFriend(p.fid))NET.updateFriend(p.fid,{name:p.name,car:p.build&&p.build.car});}
+function netPeerTake(p){if(!p)return;ON.peer=p;if(p.ev&&p.ev.et&&p.fid&&p.fid!==NET.fid){S.evFriends=(S.evFriends||[]).filter(f=>f.fid!==p.fid&&f.w===weekNo());S.evFriends.push({fid:p.fid,name:p.name,w:p.ev.w,et:p.ev.et});}if(p.fid&&NET.isFriend(p.fid))NET.updateFriend(p.fid,Object.assign({name:p.name,car:p.build&&p.build.car},p.bt?{bt:p.bt,btAt:Date.now()}:{}));}
 const NET_WIN=300,NET_LOSS=120;
 function netPay(base){return base;}
 function netPaid(){}
@@ -9644,16 +9658,16 @@ NET.on('inv',m=>{netPeerTake(m.p);if(!netCrOk()){NET.send('no',{cr:1});if(root&&
  if(ON.sent&&ON.sent.m===m.m&&m.m!=='sb'){/* we both asked at the same time: just play */ON.sent=null;if(NET.isHost)netStart(m.m,m.d||'quarter');else NET.send('acc',{m:m.m,d:m.d,p:netMe()});return;}
  ON.inv={m:m.m,d:m.d,cfg:m.cfg};if(!root||root.style.display==='none'){netGlobalInv();return;}if(!root||root.style.display==='none')return;if(screen==='online')go('online');else if(!(RACE&&!RACE.res))netInvModal();else toastST('🌐 '+ON.peer.name+' wants a rematch.');});
 NET.on('acc',m=>{netPeerTake(m.p);ON.sent=null;if(NET.isHost&&netCrOk())netStart(m.m,m.d,m);});
-NET.on('no',m=>{ON.sent=null;toastST('🌐 '+(m&&m.cr?netCrMsg():m&&m.bet?(ON.peer?ON.peer.name:'Your friend')+' does not have enough money for that bet.':m&&m.nocar?(ON.peer?ON.peer.name:'Your friend')+' has not picked a Street Tuner car yet.':(ON.peer?ON.peer.name:'Your friend')+' said not now.'));if(screen==='online')go('online');});
+NET.on('no',m=>{ON.sent=null;toastST('🌐 '+(m&&m.cr?netCrMsg():m&&m.bet?(ON.peer?ON.peer.name:'Your friend')+' does not have enough money for that bet.':m&&m.nocar?(ON.peer?ON.peer.name:'Your friend')+' has not picked a Street Tuners car yet.':(ON.peer?ON.peer.name:'Your friend')+' said not now.'));if(screen==='online')go('online');});
 NET.on('start',m=>{netPeerTake(m.p);netRun(m);});
 NET.on('rs',m=>{if(RACE&&RACE.online){RACE.rem=m;RACE.rem.at=performance.now();}});
 NET.on('tree',m=>{if(RACE&&RACE.online&&!RACE.online.host&&!RACE.armAt){RACE.armAt=RACE.t+Math.max(.1,m.d);if(m.g)RACE.flashG=m.g;}});
 NET.on('fin',m=>{if(RACE&&RACE.online)netOppFin(RACE,m.rec,m.red);});
 NET.on('rq',()=>{if(RACE&&RACE.online&&!RACE.res)netOppGone(RACE,(ON.peer?ON.peer.name:'Your friend')+' quit the race.');});
-/* invite while Street Tuner is closed (in the repair shop or on the menu) */
+/* invite while Street Tuners is closed (in the repair shop or on the menu) */
 function netGlobalInv(){let g=document.getElementById('wwNetGlobalInv');if(g)g.remove();if(!ON.inv||!ON.peer)return;g=document.createElement('div');g.id='wwNetGlobalInv';
  g.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:99990;background:#111821;border:2px solid #ffd02b;border-radius:14px;padding:12px 16px;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.6);max-width:92vw;text-align:center';
- g.innerHTML='🌐 <b>'+escH(ON.peer.name)+'</b> wants '+MODE_NAME(ON.inv.m,ON.inv.d)+' in Street Tuner!<div style="margin-top:8px"><button data-a="y" style="background:#22c55e;border:0;border-radius:9px;padding:8px 14px;font-weight:900;margin:0 4px;cursor:pointer">ACCEPT</button><button data-a="n" style="background:#24303c;color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:800;margin:0 4px;cursor:pointer">NOT NOW</button></div>';
+ g.innerHTML='🌐 <b>'+escH(ON.peer.name)+'</b> wants '+MODE_NAME(ON.inv.m,ON.inv.d)+' in Street Tuners!<div style="margin-top:8px"><button data-a="y" style="background:#22c55e;border:0;border-radius:9px;padding:8px 14px;font-weight:900;margin:0 4px;cursor:pointer">ACCEPT</button><button data-a="n" style="background:#24303c;color:#fff;border:0;border-radius:9px;padding:8px 14px;font-weight:800;margin:0 4px;cursor:pointer">NOT NOW</button></div>';
  g.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;g.remove();if(b.dataset.a==='y'){try{wwStreet.open();}catch(x){}setTimeout(()=>handlers.netacc(),200);}else handlers.netno();});document.body.appendChild(g);
  setTimeout(()=>{if(g.isConnected){g.remove();if(ON.inv)handlers.netno();}},45000);}
 const MODE_NAME=(m,d)=>m==='sb'?'a speed build':m==='show'?'a car show battle':'a '+(DISTS[d]?DISTS[d].name:'¼ mile')+' drag race';
@@ -9718,7 +9732,7 @@ SCREENS.online=()=>{const st=NET.state,P=ON.peer;const me=netMe();
   +'<div class="st-card"><b style="font-size:18px">🔑 Join a room</b><p style="color:#cbd5df;font-size:14px">Type the code your friend got.</p><div style="display:flex;gap:8px"><input id="netCode" maxlength="7" placeholder="CODE" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #33404d;background:#0b0f14;color:#fff;font-size:22px;letter-spacing:4px;text-transform:uppercase;text-align:center"><button class="st-btn" data-act="netjoin">JOIN</button></div></div></div>'
   +'<div class="st-card" style="margin:10px 0;border:2px solid #ff8a2b"><b style="font-size:19px">🏎 Speed build <span style="background:#ff8a2b;color:#111;border-radius:99px;padding:1px 8px;font-size:12px">NEW</span></b><p style="color:#cbd5df;font-size:14px;margin:6px 0">You and a friend get the same money and a timer. Build the fastest car you can, then race it. Pick the budget, time limit, cars, prize and bet.</p><div style="color:#ffd02b;font-size:14px;font-weight:800">👉 First host or join a room with your friend (above). The Speed build button then shows up here, next to Drag race and Car show battle.</div></div>'
   +'<div class="st-sub" style="font-size:13px">ℹ Both players need the newest version of the game. Some school Wi-Fi blocks online play; home Wi-Fi or phone data works best. Creative mode has to match: both ON or both OFF.</div>';}
- else if(st==='loading'||st==='wait'){h+='<div class="st-card" style="margin:10px 16px;text-align:center"><div style="color:#aab6c3">'+(st==='loading'?'Opening a room…':'Your room code')+'</div><div id="netShowCode" style="font-size:64px;font-weight:900;letter-spacing:10px;color:#ffd02b;margin:6px 0">'+(st==='wait'?escH(NET.code):'····')+'</div><div style="color:#cbd5df">Tell your friend: open Street Tuner → <b>🌐 Online</b> → type this code → <b>JOIN</b>.</div><div style="margin-top:10px;color:#aab6c3">⏳ Waiting for your friend to join…</div><button class="st-btn alt" style="margin-top:12px" data-act="netleave">CANCEL</button></div>';}
+ else if(st==='loading'||st==='wait'){h+='<div class="st-card" style="margin:10px 16px;text-align:center"><div style="color:#aab6c3">'+(st==='loading'?'Opening a room…':'Your room code')+'</div><div id="netShowCode" style="font-size:64px;font-weight:900;letter-spacing:10px;color:#ffd02b;margin:6px 0">'+(st==='wait'?escH(NET.code):'····')+'</div><div style="color:#cbd5df">Tell your friend: open Street Tuners → <b>🌐 Online</b> → type this code → <b>JOIN</b>.</div><div style="margin-top:10px;color:#aab6c3">⏳ Waiting for your friend to join…</div><button class="st-btn alt" style="margin-top:12px" data-act="netleave">CANCEL</button></div>';}
  else if(st==='joining'){h+='<div class="st-card" style="margin:10px 16px;text-align:center"><div style="font-size:22px;font-weight:900">'+(NET.viaFriend?'📞 Calling '+escH(ON.calling||'your friend')+'…':'Connecting to room '+escH(NET.code)+'…')+'</div>'+(NET.viaFriend?'<div style="color:#aab6c3;margin-top:4px">They get a pop-up to accept.</div>':'')+'<button class="st-btn alt" style="margin-top:12px" data-act="netleave">CANCEL</button></div>';}
  else{h+='<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 16px">'+carLine(me,'YOU')+(P?carLine(P,'YOUR FRIEND'):'<div class="st-card" style="flex:1">Connected. Loading your friend\'s car…</div>')+'</div>';
   if(P&&!netCrOk()){h+='<div class="st-card" style="margin:10px 16px;border:2px solid #ef4444"><b style="color:#ef4444">🎨 '+escH(netCrMsg())+'</b></div><div style="margin:6px 16px"><button class="st-btn alt" style="padding:6px 12px;font-size:13px" data-act="netleave">LEAVE ROOM</button></div>';body.innerHTML=h;return;}
@@ -9739,7 +9753,7 @@ function isDev(){try{const u=window.wwAccount&&window.wwAccount.user&&window.wwA
 NET.on('devboost',()=>{try{if(RACE&&RACE.online&&typeof toastST==='function')toastST('🚀 '+(ON.peer?ON.peer.name:'Your friend')+' used DEV BOOST!');}catch(e){}});
 handlers.devtag=()=>{S.devTag=S.devTag===false;save();netHello&&netHello();go('settings');};
 handlers.devalert=()=>{S.devAlert=S.devAlert===false;save();go('settings');};
-/* ===== Street Tuner V43 · weekly events, seasons and rivals =====
+/* ===== Street Tuners V43 · weekly events, seasons and rivals =====
    Everything is worked out from the date, so every player gets the same event in the same week
    without a server. Weeks start Monday. A season is 5 weeks. */
 const WEEK0=Date.UTC(2026,10,16),WEEKMS=7*864e5,SEASON_LEN=5;
@@ -9838,7 +9852,7 @@ SCREENS.events=()=>{const s=seasonState(),ev=curEvent(),Rv=curRival();const ok=e
   +(st>2?'<div style="color:#22c55e;font-weight:800">👑 You are the Season '+s.n+' Champion!</div>':s.shownCall>=st?'<button class="st-btn go" data-act="rivalrace"'+(S.creative?' disabled':'')+'>RACE '+escH(Rv.name).toUpperCase()+' · '+['SHOWDOWN','REMATCH','FINALE'][st]+'</button>':'<div style="color:#cbd5df">'+escH(Rv.name)+' calls you out after '+([3,10,18][st])+' race wins this season. You have '+s.wins+'.'+(st===2?' The finale opens in week 4 or at 450 points.':'')+'</div>')+'</div>';
  if(S.titles.length)h+='<div class="st-card"><b style="font-size:19px">🏷️ Your titles</b><div style="color:#aab6c3;font-size:13px">Your title shows next to your name online.</div>'+['',...S.titles].map(t=>'<button class="st-btn '+((S.title||'')===t?'go':'alt')+'" style="padding:6px 10px;font-size:13px;margin:3px" data-act="settitle" data-t="'+escH(t)+'">'+(t?escH(t):'No title')+'</button>').join('')+'</div>';
  h+='</div>';body.innerHTML=h;};
-/* ===== Street Tuner V44 · deeper racing =====
+/* ===== Street Tuners V44 · deeper racing =====
    Weather and track temperature, no-prep and night street racing with a flashlight start,
    a time slip that explains why you lost, and engine breakage you have to fix. */
 const WX=[
@@ -9902,7 +9916,7 @@ function breakCheck(R,res){if(S.creative||R.online||!R.op||res.red)return;const 
 handlers.fixdamage=()=>{const b=cur();if(!b||!b.damage)return;if(!spend(b.damage.cost))return;const n=b.damage.name;delete b.damage;save();try{sfx('ratchet');}catch(e){}toastST('🔧 Rebuilt the '+n+'. Good as new!');go(screen);};
 function damageCard(){const b=cur();if(!b||!b.damage)return '';return '<div class="st-card" style="margin:10px 16px;border:2px solid #ef4444"><b style="color:#ef4444;font-size:18px">💥 Broken '+escH(b.damage.name)+'</b><div style="color:#cbd5df;font-size:14px;margin:4px 0">Your car is running at '+Math.round(b.damage.k*100)+'% power until you fix it.</div><button class="st-btn go" data-act="fixdamage">REBUILD IT · '+money(b.damage.cost)+'</button></div>';}
 {const _g=go;go=function(s,a){_g(s,a);try{if((s==='garage'||s==='hub'||s==='race')&&cur()&&cur().damage)body.insertAdjacentHTML('afterbegin',damageCard());}catch(e){}};}
-/* ===== Street Tuner V45 · 3D race cameras =====
+/* ===== Street Tuners V45 · 3D race cameras =====
    A small perspective renderer on the race canvas (no extra libraries, so it runs on Chromebooks).
    Views: classic 2D, 3D chase cam, and first-person cockpit with working gauges and shifter. */
 const CAMS=[['2d','Classic 2D'],['chase','3D chase cam'],['cockpit','First person (in the car)'],['tv','TV trackside cam']];const CAMLBL={'2d':'2D',chase:'CHASE',cockpit:'COCKPIT',tv:'TV CAM'};
@@ -10055,7 +10069,7 @@ function draw3D(ctx,W,H,R,t){ctx.save();ctx.textBaseline='alphabetic';
  else{const me=R.me;const lead=R.op?Math.max(me.x,R.op.x):me.x;const tx=me.launched?me.x:Math.max(me.x,-7);
   const C=mkCam3d(tx-9.5,2.7,LANE_ME*.55,-.13,1.05,W,H,.38);drawWorld3d(ctx,C,R,W,H,false);hudChase3d(ctx,W,H,R);hudMsgs3d(ctx,W,H,R);}
  ctx.restore();}
-/* ===== Street Tuner V46 · real 3D with Three.js =====
+/* ===== Street Tuners V46 · real 3D with Three.js =====
    Cars are built from the same body outlines, paint, wraps and parts as the 2D art, so the 3D car is the car you built.
    Used by: race chase / TV / cockpit cameras, and the 3D view in the garage. Falls back to the old 2D-canvas 3D when WebGL is missing. */
 const T3={ok:null,r:null,env:{},cars:new Map(),tex:{}};
@@ -10107,8 +10121,8 @@ function carLayout(build){const car=CARS[build.car],B=BODIES[car.body],st=comput
  L.taper=(x,y)=>{let k=1;if(y>belt){const t=Math.min(1,(y-belt)/Math.max(1,top-belt));k-=(L.truck?.13:.24)*Math.pow(t,1.25);}const e=Math.min(1,Math.min(x,100-x)/9);k*=.86+.14*Math.sqrt(Math.max(0,e));if(y<B.sill+2.5)k*=.975;return k;};
  L.hw=(x,y)=>L.wu/2*L.taper(x,y)*s;// half width in meters at (x,y) units
  L.X=u=>u*s;L.Y=u=>(u+bodyUp)*s;return L;}
-function sideTexture(build,L){const B=L.B,x0=-8,x1=108,y0=-2,y1=L.top+6;const k=1024/(x1-x0),h=Math.ceil((y1-y0)*k);
- const t=ctex(1024,Math.min(1024,h),(ctx)=>{const p=build.paint||{};const col=p.c||L.car.color;ctx.translate(-x0*k,y1*k);ctx.scale(k,-k);HOOD_OPEN=false;drawBody(ctx,B,build,L.st,col,p,0,L.archR,L.bodyUp,L.r);
+function sideTexture(build,L,mir){const B=L.B,x0=-8,x1=108,y0=-2,y1=L.top+6;const k=1024/(x1-x0),h=Math.ceil((y1-y0)*k);
+ const t=ctex(1024,Math.min(1024,h),(ctx)=>{const p=build.paint||{};const col=p.c||L.car.color;ctx.translate(-x0*k,y1*k);ctx.scale(k,-k);HOOD_OPEN=false;window.__stMir=!!mir;window.__st3side=1;try{drawBody(ctx,B,build,L.st,col,p,0,L.archR,L.bodyUp,L.r);}finally{window.__stMir=false;window.__st3side=0;}
   if(build.dirt>.05){ctx.save();polyPath(ctx,B.pts);ctx.clip();ctx.fillStyle='rgba(96,74,46,'+Math.min(.6,build.dirt*.7)+')';ctx.fillRect(-5,B.sill-2,110,10);ctx.restore();}});
  t.repeat.set(1/(x1-x0),1/(y1-y0));t.offset.set(-x0/(x1-x0),-y0/(y1-y0));return t;}
 function paintMat(p,col,map){const f=p.finish||'gloss';const m=new THREE.MeshPhysicalMaterial({color:LIN(map?'#ffffff':col),map:map||null,metalness:f==='chrome'?1:f==='metal'||f==='pearl'?.5:f==='candy'?.35:f==='matte'?0:.12,roughness:f==='chrome'?.08:f==='matte'?.78:.34,clearcoat:f==='matte'?0:1,clearcoatRoughness:.07,envMapIntensity:1.15});if(f==='chrome'&&!map)m.color.set('#e8edf2');return m;}
@@ -10121,17 +10135,17 @@ function bodyMesh(build,L){const B=L.B,s=L.s,out=L.out.map(p=>p.slice());const w
  g.computeVertexNormals();
  // sort triangles: 0 side panels (texture), 1 paint, 2 glass, 3 dark (wheel wells, underside)
  const winX0=B.win.length?Math.min(...B.win.map(q=>q[0])):30,winX1=B.win.length?Math.max(...B.win.map(q=>q[0])):70;
- const Pa=g.attributes.position.array,Na=g.attributes.normal.array,Ua=g.attributes.uv.array;const bk=[[],[],[],[]];
+ const Pa=g.attributes.position.array,Na=g.attributes.normal.array,Ua=g.attributes.uv.array;const bk=[[],[],[],[],[]];
  for(const G of g.groups){for(let t=G.start/3;t<(G.start+G.count)/3;t++){let b=0;if(G.materialIndex===1){const i=t*9;const cx=(Pa[i]+Pa[i+3]+Pa[i+6])/3,cy=(Pa[i+1]+Pa[i+4]+Pa[i+7])/3;const nx=Na[i],ny=Na[i+1],nz=Na[i+2];b=1;
    if(ny<-.6||B.wx.some(wx=>Math.hypot(cx-wx,cy-wcy)<L.archR+.7&&cy<wcy+L.archR+.3))b=3;
-   else if(cy>L.belt+.35&&cy<L.top-.45&&Math.abs(nx)>.28&&Math.abs(nz)<.7&&cx>winX0-14&&cx<winX1+12)b=2;}bk[b].push(t);}}
+   else if(cy>L.belt+.35&&cy<L.top-.45&&Math.abs(nx)>.28&&Math.abs(nz)<.7&&cx>winX0-14&&cx<winX1+12)b=2;}else if(Na[t*9+2]<0)b=4;bk[b].push(t);}}
  const np=new Float32Array(Pa.length),nn=new Float32Array(Na.length),nu=new Float32Array(Ua.length);let o=0;g.clearGroups();
  bk.forEach((T,mi)=>{const s0=o;for(const t of T)for(let v=0;v<3;v++){const src=t*3+v;np.set(Pa.subarray(src*3,src*3+3),o*3);nn.set(Na.subarray(src*3,src*3+3),o*3);nu.set(Ua.subarray(src*2,src*2+2),o*2);o++;}if(o>s0)g.addGroup(s0,o-s0,mi);});
  g.setAttribute('position',new THREE.BufferAttribute(np,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('uv',new THREE.BufferAttribute(nu,2));
  smoothN(g,.62);
  const p=build.paint||{},col=p.c||L.car.color;const tint=optOf(build,'tint');
  const glass=new THREE.MeshPhysicalMaterial({color:LIN(tint.mirror?'#b9c3cc':'#0e161e'),metalness:tint.mirror?1:.1,roughness:.04,transparent:true,opacity:Math.min(.97,.45+(tint.t||0)*.5),envMapIntensity:1.6,clearcoat:1});
- const mats=[paintMat(p,col,sideTexture(build,L)),paintMat(p,col),glass,MS({color:'#0b0c0e',roughness:.95})];
+ const mats=[paintMat(p,col,sideTexture(build,L)),paintMat(p,col),glass,MS({color:'#0b0c0e',roughness:.95}),paintMat(p,col,sideTexture(build,L,true))];
  const m=new THREE.Mesh(g,mats);m.scale.set(s,s,s);m.position.y=L.bodyUp*s;m.castShadow=true;m.receiveShadow=false;return m;}
 function smoothN(g,ang){const p=g.attributes.position.array,n=p.length/3,fn=g.attributes.normal.array.slice(),out=g.attributes.normal.array,cos=Math.cos(ang),map=new Map();
  for(let i=0;i<n;i++){const k=Math.round(p[i*3]*40)+','+Math.round(p[i*3+1]*40)+','+Math.round(p[i*3+2]*40);let a=map.get(k);if(!a)map.set(k,a=[]);a.push(i);}
@@ -10155,7 +10169,7 @@ function addLights3(car,L,build){const B=L.B,s=L.s,o=L.out;const SM=optOf(build,
  for(const sd of [-1,1]){const hz=sd*L.hw(fx-1.5,hy)*.62;const h=box3(.05,.09,.26,hm,L.X(fx)-.035,L.Y(hy),hz);car.body.add(h);car.lamps.head.push(h);if(HL){const ring=new THREE.Mesh(new THREE.TorusGeometry(.05,.008,6,20),MB({color:'#9fdcff'}));ring.position.set(L.X(fx)+.005,L.Y(hy),hz+sd*.06);ring.rotation.y=Math.PI/2;car.body.add(ring);}
   const tz=sd*L.hw(rx+1.5,ty)*.62;const tl=box3(.05,.09,.28,tm,L.X(rx)+.025,L.Y(ty),tz);car.body.add(tl);car.lamps.tail.push(tl);}
  // license plate
- const plate=ctex(256,128,(x)=>{x.fillStyle='#f3f3ee';x.fillRect(0,0,256,128);x.strokeStyle='#223';x.lineWidth=6;x.strokeRect(4,4,248,120);x.fillStyle='#1c2b5a';x.font='900 58px Arial';x.textAlign='center';x.fillText(((build.paint&&build.paint.plate)||'WRENCH').slice(0,7),128,84);x.font='700 18px Arial';x.fillText('STREET TUNER',128,112);});
+ const plate=ctex(256,128,(x)=>{x.fillStyle='#f3f3ee';x.fillRect(0,0,256,128);x.strokeStyle='#223';x.lineWidth=6;x.strokeRect(4,4,248,120);x.fillStyle='#1c2b5a';x.font='900 58px Arial';x.textAlign='center';x.fillText(((build.paint&&build.paint.plate)||'WRENCH').slice(0,7),128,84);x.font='700 18px Arial';x.fillText('STREET TUNERS',128,112);});
  const py=B.sill+2.6,px=xAtYOf(o,py,false);const pl=mesh(new THREE.PlaneGeometry(.34,.17),MS({map:plate,roughness:.5}),L.X(px)-.012,L.Y(py),0);pl.rotation.y=-Math.PI/2;car.body.add(pl);}
 function addAero3(car,L,build){const B=L.B,s=L.s,o=L.out,X=L.X,Y=L.Y;const p=build.paint||{},col=p.c||L.car.color;const cf=MS({map:carbonTex(),roughness:.35,metalness:.3}),dark=MS({color:'#141619',roughness:.6}),chrome=MS({color:'#d6dbe0',metalness:1,roughness:.18}),pm=paintMat(p,col);const W=L.W,b=car.body;
  const sill=B.sill;const fr=optOf(build,'front').id,fX=xAtYOf(o,sill+.6,true);
@@ -10229,7 +10243,7 @@ function buildCar3(build,mode){const L=carLayout(build);const root=new THREE.Gro
  if(optOf(build,'roof').id==='carbon'&&B.win.length>2)body.add(topPanel(L,B.win[1][0],B.win[2][0],.05,.86,MS({map:carbonTex(),roughness:.3,metalness:.3})));
  if(optOf(build,'trunk').id==='carbon')body.add(topPanel(L,B.trunk[0]+.4,B.trunk[0]+10,.05,.86,MS({map:carbonTex(),roughness:.3,metalness:.3})));
  if(B.bed)body.add(topPanel(L,B.bed[0]+1.2,B.bed[1]-1.2,.04,.84,MS({color:'#15171a',roughness:.95})));
- addLights3(car,L,build);addAero3(car,L,build);
+ addLights3(car,L,build);addAero3(car,L,build);try{addStripes3(car,L,build);}catch(e){console.warn('stripes',e);}
  // wheels
  for(let i=0;i<2;i++)for(const sd of [-1,1]){const w=wheel3(build,L);const z=sd*(L.W/2-w.tw/2+(L.wide?.04:-.01));w.g.position.set(L.X(B.wx[i])-rearX,0,z);if(sd<0)w.g.rotation.y=Math.PI;pivot.add(w.g);car.wheels.push({g:w.g,sd,front:i===1});}
  // cabin
@@ -10291,8 +10305,8 @@ function cockpit3(car){const L=car.L,B=L.B,X=L.X,Y=L.Y,s=L.s,build=car.build,bod
  const rrX=eX-.75;
  for(const sd of [-1,1]){g.add(tube3(V3(baseX-.03,belt+.01,sd*hwB*.98),V3(hdrX,topM(hdrX)-.04,sd*hwT),.04,plast,8));
   g.add(tube3(V3(rrX,belt,sd*hwB),V3(rrX+.08,topM(rrX)-.05,sd*hwT),.05,plast,8));
-  const dl=baseX-rrX;g.add(box3(dl,belt-(eyeY-1.0),.04,soft,rrX+dl/2,(belt+eyeY-1.0)/2,sd*(hwB+.02)));
-  g.add(box3(dl*.45,.05,.09,trim,eX+.05,belt-.16,sd*(hwB-.03)));g.add(box3(dl,.03,.07,plast,rrX+dl/2,belt+.01,sd*(hwB-.01)));
+  const dl=baseX-rrX;g.add(box3(dl,belt-(eyeY-1.0),.04,soft,rrX+dl/2,(belt+eyeY-1.0)/2,sd*(hwB-.07)));
+  g.add(box3(dl*.45,.05,.09,trim,eX+.05,belt-.16,sd*(hwB-.12)));g.add(box3(dl,.03,.07,plast,rrX+dl/2,belt+.01,sd*(hwB-.07)));
   const gh=Math.max(.1,topM(eX)-belt-.06);const gl=mesh(new THREE.PlaneGeometry(dl,gh),new THREE.MeshPhysicalMaterial({color:LIN('#9fb3c4'),transparent:true,opacity:.1+(optOf(build,'tint').t||0)*.35,roughness:.05,side:THREE.DoubleSide,depthWrite:false}),rrX+dl/2,belt+gh/2+.02,sd*(hwB*.75+hwT*.25));g.add(gl);}
  const rl=hdrX-(eX-1.1);g.add(box3(rl,.02,hwT*2.1,fabric,eX-1.1+rl/2,eyeY+.105,0));
  g.add(box3(.09,.05,hwT*2,plast,hdrX-.02,topM(hdrX)-.04,0));
@@ -10661,8 +10675,8 @@ handlers.replay=()=>{const R=RACE;if(!R||!R.rep||R.rep.length<5)return toastST('
   requestAnimationFrame(loop);};requestAnimationFrame(loop);};
 // --- quick start setting ---
 handlers.quickstart=()=>{S.quickStart=!S.quickStart;save();go('settings');};
-// --- main menu: Street Tuner button at the top, plus a ?street link that opens it straight away ---
-(function(){const add=()=>{const st=document.getElementById('start');if(!st||st.querySelector('[data-wwst]'))return;const h=st.querySelector('h1');if(!h)return;const bt=document.createElement('button');bt.className='card-select';bt.dataset.wwst='1';bt.style.cssText='border:2px solid #ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.15)';bt.innerHTML='<b>🏁 Street Tuner</b><span>Build and race your own car, race friends online, speed builds.</span><i>Jump straight in</i>';bt.addEventListener('click',e=>{e.stopPropagation();try{window.wwStreet.open();}catch(x){}});const mu=h.nextElementSibling;(mu||h).after(bt);};
+// --- main menu: Street Tuners button at the top, plus a ?street link that opens it straight away ---
+(function(){const add=()=>{const st=document.getElementById('start');if(!st||st.querySelector('[data-wwst]'))return;const h=st.querySelector('h1');if(!h)return;const bt=document.createElement('button');bt.className='card-select';bt.dataset.wwst='1';bt.style.cssText='border:2px solid #ff7a1a;box-shadow:0 0 0 3px rgba(255,122,26,.15)';bt.innerHTML='<b>🏁 Street Tuners</b><span>Build and race your own car, race friends online, speed builds.</span><i>Jump straight in</i>';bt.addEventListener('click',e=>{e.stopPropagation();try{window.wwStreet.open();}catch(x){}});const mu=h.nextElementSibling;(mu||h).after(bt);};
  if(typeof showStart==='function'){const o=showStart;showStart=function(){const r=o.apply(this,arguments);try{add();}catch(e){}return r;};try{window.showStart=showStart;}catch(e){}}
  const tick=()=>{try{add();}catch(e){}};setTimeout(tick,50);setTimeout(tick,800);
  try{if(/[?&]street\b/.test(location.search)||location.hash==='#street')setTimeout(()=>{try{window.wwStreet.open();}catch(e){}},700);}catch(e){}})();
@@ -10741,37 +10755,53 @@ function padTabs(d){if(!root||root.style.display==='none')return;const t=[...roo
 function padLoop(){const gps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);if(!gps.length){PAD.on=false;return;}requestAnimationFrame(padLoop);
  const gp=gps.find(g=>g.index===PAD.last)||gps[0];padAutoPedals(gp);const s=padRead(gp);
  if(PAD.learn){// Settings → Controller: press a pedal to set it
-  const L=PAD.learn;if(!L.base){L.base=gp.axes.slice();return;}let bi=-1,bd=.45;gp.axes.forEach((v,i)=>{const d=Math.abs(v-L.base[i]);if(i!==0&&d>bd){bd=d;bi=i;}});
-  if(bi>=0){S.padMap=S.padMap||{};S.padMap[L.what]={axis:bi,rest:L.base[bi]};save();PAD.learn=null;toastST('🎮 '+(L.what==='gas'?'Gas':'Burnout')+' pedal set.');go('settings');}else if(performance.now()-L.t>8000){PAD.learn=null;toastST('No pedal moved. Try again.');}return;}
+  const L=PAD.learn;if(!L.base){L.base={a:gp.axes.slice(),b:gp.buttons.map(x=>x.pressed||x.value>.5)};return;}
+  let got=null;gp.buttons.forEach((x,i)=>{if(!got&&(x.pressed||x.value>.5)&&!L.base.b[i])got={k:'b',i};});
+  if(!got){let bi=-1,bd=.6;gp.axes.forEach((v,i)=>{const d=Math.abs(v-L.base.a[i]);if(i!==0&&d>bd&&Math.abs(v)<=1.05){bd=d;bi=i;}});if(bi>=0)got={k:'a',i:bi,rest:L.base.a[bi]};}
+  const lbl=(KB_ACT.find(x=>x[0]===L.what)||[0,L.what])[1];
+  if(got){S.padBinds=S.padBinds||{};S.padBinds[L.what]=got;save();PAD.learn=null;const m=document.getElementById('stPadLearn');if(m)m.remove();PAD.prev={};toastST('🎮 '+lbl+' is now '+padName(gp,got)+'.');go('settings');}
+  else if(performance.now()-L.t>8000){PAD.learn=null;const m=document.getElementById('stPadLearn');if(m)m.remove();toastST('Nothing was pressed. Try again.');}return;}
  const edge=(n,v)=>{const was=!!PAD.prev[n];PAD.prev[n]=v;return v&&!was?1:(!v&&was?-1:0);};
  const racing=padRacing();
  if(racing){document.querySelectorAll('.padfocus').forEach(x=>x.classList.remove('padfocus'));
   const hold=(n,v,act)=>{const e=edge(n,v);if(e===1)padKey(act,true);else if(e===-1)padKey(act,false);};
-  hold('gas',s.gas>(PAD.prev.gas?.3:.5),'gas');hold('burn',s.burn>(PAD.prev.burn?.3:.5),'burn');
-  hold('A',s.b.a,'launch');hold('RB',s.b.rb,'launch');hold('LB',s.b.lb,'deep');hold('X',s.b.x,'nos');hold('B',s.b.b,'lift');hold('BK',s.b.back,'purge');
-  if(edge('Y',s.b.y)===1)padKey('cam',true);if(edge('Y2',s.b.y)===-1)padKey('cam',false);
+  const on=a=>{const v=padAct(gp,s,a);return v>(PAD.prev[a]?.3:.5);};
+  hold('gas',on('gas'),'gas');hold('burn',on('burn'),'burn');hold('launch',on('launch'),'launch');hold('deep',on('deep'),'deep');hold('nos',on('nos'),'nos');hold('lift',on('lift'),'lift');hold('purge',on('purge'),'purge');
+  if(edge('camE',on('cam'))===1){padKey('cam',true);padKey('cam',false);}
   if(isDev()&&edge('ST',s.b.start)===1)padKey('boost',true);
   ['up','down','left','right','a2','b2'].forEach(k=>PAD.prev[k]=false);return;}
  // menus: D-pad / stick moves, A presses, B goes back, LB/RB switch part tabs
- ['gas','burn','A','RB','LB','X','B','BK'].forEach(k=>{if(PAD.prev[k]){const act={gas:'gas',burn:'burn',A:'launch',RB:'launch',LB:'deep',X:'nos',B:'lift',BK:'purge'}[k];padKey(act,false);PAD.prev[k]=false;}});
+ ['gas','burn','launch','deep','nos','lift','purge'].forEach(k=>{if(PAD.prev[k]){padKey(k,false);PAD.prev[k]=false;}});
  const now=performance.now();
  for(const d of ['up','down','left','right']){const v=s.b[d];if(v&&!PAD.held[d]){PAD.held[d]=now;padMove(d);}else if(v&&now-PAD.held[d]>380&&now-(PAD.rep[d]||0)>130){PAD.rep[d]=now;padMove(d);}else if(!v)PAD.held[d]=0;}
  if(edge('a2',s.b.a)===1){const f=document.querySelector('.padfocus');if(f&&document.contains(f)){if(f.tagName==='SELECT'){f.selectedIndex=(f.selectedIndex+1)%f.options.length;f.dispatchEvent(new Event('change',{bubbles:true}));}else if(/INPUT|TEXTAREA/.test(f.tagName)&&!/checkbox|radio|button/.test(f.type))f.focus();else f.click();}else padMove('down');}
  if(edge('b2',s.b.b)===1)padBack();
- if(edge('x2',s.b.x)===1){padKey('install',true);padKey('install',false);}
+ if(edge('x2',padAct(gp,s,'install')>.5)===1){padKey('install',true);padKey('install',false);}
  if(edge('lb2',s.b.lb)===1)padTabs(-1);if(edge('rb2',s.b.rb)===1)padTabs(1);
  if(edge('y2',s.b.y)===1&&root&&root.style.display!=='none'&&typeof go==='function')go('race');}
 window.addEventListener('gamepadconnected',e=>{PAD.last=e.gamepad.index;PAD.auto=null;try{toastST('🎮 Controller connected: '+(e.gamepad.id||'').replace(/\(.*?\)/g,'').trim().slice(0,40));}catch(_){}if(!PAD.on){PAD.on=true;requestAnimationFrame(padLoop);}});
 window.addEventListener('gamepaddisconnected',()=>{try{toastST('🎮 Controller disconnected.');}catch(_){}});
 // mouse or touch use hides the controller highlight
 window.addEventListener('pointerdown',()=>document.querySelectorAll('.padfocus').forEach(x=>x.classList.remove('padfocus')),true);
-handlers.padlearn=d=>{PAD.learn={what:d.w,t:performance.now(),base:null};toastST('🎮 Press the '+(d.w==='gas'?'gas':'burnout (brake)')+' pedal all the way down now…');};
-handlers.padreset=()=>{delete S.padMap;PAD.auto=null;save();toastST('🎮 Controller set back to normal.');go('settings');};
-function padCard(){const gps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);const gp=gps[0];const wheel=gp&&gp.mapping!=='standard';
- const row=(a,b)=>'<tr><td style="padding:3px 8px 3px 0;color:#cbd5df">'+a+'</td><td style="padding:3px 0"><b>'+b+'</b></td></tr>';
- return '<div class="st-card"><b>🎮 Controller</b><p style="color:#aab6c3;font-size:14px;margin:4px 0 8px">'+(gp?'Connected: <b style="color:#7dff9b">'+escH(gp.id.replace(/\(.*?\)/g,'').trim().slice(0,48))+'</b>':'Plug in or pair an Xbox or PlayStation controller, or a wheel like the Logitech G29, then press any button.')+'</p>'
- +'<table style="font-size:14px;border-collapse:collapse">'+row('Gas / stage','RT / R2 · gas pedal')+row('Launch / shift up','A / ✕ · RB / R1 · right paddle')+row('Burnout','LT / L2 · brake pedal')+row('Deep stage','LB / L1 · left paddle')+row('Nitrous','X / □')+row('Lift off the gas','B / ○ (hold)')+row('Camera','Y / △')+row('Menus','D-pad or stick to move, A to press, B to go back, LB/RB switch part tabs')+'</table>'
- +(wheel?'<p style="color:#aab6c3;font-size:13px;margin:8px 0 4px">Wheel pedals not working right? Set them:</p><button class="st-btn alt" data-act="padlearn" data-w="gas">SET GAS PEDAL</button> <button class="st-btn alt" data-act="padlearn" data-w="burn">SET BURNOUT PEDAL</button> <button class="st-btn alt" data-act="padreset">RESET</button>':'')+'</div>';}
+const PAD_ACTS=[['gas','Gas / stage'],['launch','Launch / shift up'],['burn','Burnout'],['deep','Deep stage'],['nos','Nitrous'],['lift','Lift off the gas'],['purge','Purge nitrous'],['cam','Change camera'],['install','Buy / install part']];
+const STD_NAMES=['A','B','X','Y','LB','RB','LT','RT','View','Menu','Left stick press','Right stick press','D-pad up','D-pad down','D-pad left','D-pad right','Xbox button'];
+function padName(gp,m){if(!m)return '-';if(m.k==='a')return (gp&&gp.mapping!=='standard'?'Pedal / axis ':'Axis ')+m.i;return gp&&gp.mapping==='standard'?(STD_NAMES[m.i]||'Button '+m.i):'Button '+m.i;}
+function padAct(gp,s,a){const m=S.padBinds&&S.padBinds[a];if(m){if(m.k==='b'){const x=gp.buttons[m.i];return x?(x.pressed?Math.max(1,x.value):x.value):0;}const v=gp.axes[m.i]||0;return Math.max(0,Math.min(1,Math.abs(v-m.rest)/2*(Math.abs(m.rest)>.5?1:2)));}
+ // defaults, minus any button the player moved to another action
+ const std=gp.mapping==='standard';const D=std?{gas:[7],burn:[6],launch:[0,5],deep:[4],nos:[2],lift:[1],purge:[8],cam:[3],install:[2]}:{launch:[0,4],deep:[5],nos:[1],lift:[2],purge:[8],cam:[3],install:[1]};
+ const taken=new Set();for(const [k,v] of Object.entries(S.padBinds||{}))if(k!==a&&v&&v.k==='b')taken.add(v.i);
+ if(!std&&(a==='gas'||a==='burn'))return a==='gas'?s.gas:s.burn;
+ let best=0;for(const i of D[a]||[]){if(taken.has(i))continue;const x=gp.buttons[i];if(x)best=Math.max(best,x.pressed?Math.max(1,x.value):x.value);}return best;}
+function padDefaultName(gp,a){const w=gp&&gp.mapping!=='standard';return w?{gas:'Gas pedal',launch:'Right paddle / ✕',burn:'Brake pedal',deep:'Left paddle',nos:'□',lift:'○ (hold)',purge:'Share',cam:'△',install:'□'}[a]:{gas:'RT',launch:'A or RB',burn:'LT',deep:'LB',nos:'X',lift:'B (hold)',purge:'View',cam:'Y',install:'X'}[a];}
+handlers.padlearn=d=>{const gps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);if(!gps.length)return toastST('🎮 Connect a controller and press any button first.');
+ const lbl=(PAD_ACTS.find(x=>x[0]===d.w)||[0,d.w])[1];PAD.learn={what:d.w,t:performance.now(),base:null};
+ const m=document.createElement('div');m.className='st-modal';m.id='stPadLearn';m.innerHTML='<div class="st-card" style="max-width:380px;text-align:center"><div style="font-size:42px">🎮</div><h2 style="margin:4px 0">'+escH(lbl)+'</h2><p style="color:#cbd5df">Press the button (or pedal / trigger) you want to use…</p><button class="st-btn alt" data-pl="x">CANCEL</button></div>';
+ m.addEventListener('click',e=>{if(e.target.closest('[data-pl]')){PAD.learn=null;m.remove();}});root.appendChild(m);if(!PAD.on){PAD.on=true;requestAnimationFrame(padLoop);}};
+handlers.padreset=()=>{delete S.padBinds;delete S.padMap;PAD.auto=null;save();toastST('🎮 Controller buttons are back to normal.');go('settings');};
+function padCard(){const gps=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);const gp=gps[0];
+ const rows=PAD_ACTS.map(([id,lbl])=>{const m=S.padBinds&&S.padBinds[id];return '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span style="flex:1">'+lbl+'</span><button class="st-btn alt" style="min-width:120px;padding:6px 10px" data-act="padlearn" data-w="'+id+'">'+escH(m?padName(gp,m):padDefaultName(gp,id))+(m?' ✎':'')+'</button></div>';}).join('');
+ return '<div class="st-card"><b>🎮 Controller</b><p style="color:#aab6c3;font-size:14px;margin:4px 0 8px">'+(gp?'Connected: <b style="color:#7dff9b">'+escH(gp.id.replace(/\(.*?\)/g,'').trim().slice(0,48))+'</b>':'Plug in or pair an Xbox or PlayStation controller, or a wheel like the Logitech G29, then press any button.')+'<br>Tap a button below, then press the controller button, trigger or pedal you want.</p>'
+ +rows+'<p style="color:#8fa0b1;font-size:13px;margin:8px 0 6px">Menus: D-pad or stick to move, A / ✕ to press, B / ○ to go back, LB / RB switch part tabs.</p><button class="st-btn alt" data-act="padreset">RESET CONTROLLER BUTTONS</button></div>';}
 // --- quick install: press E (or X on a controller), or double-click a part, to buy/install it without the button ---
 function quickInstall(){if(screen!=='garage'||document.querySelector('.st-modal'))return false;
  const btn=()=>root.querySelector('#stBuy [data-act=buy]:not([disabled]),#stBuy [data-act=paintbuy],[data-act=buy]:not([disabled]),[data-act=paintbuy]');
@@ -10781,6 +10811,185 @@ function quickInstall(){if(screen!=='garage'||document.querySelector('.st-modal'
 window.addEventListener('keydown',e=>{if(!root||root.style.display==='none'||e.repeat)return;if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(document.querySelector('.st-modal'))return;if(!kb('install',e))return;if(quickInstall()){e.preventDefault();e.stopPropagation();}},true);
 // (the list redraws after each click, so a double-click is two clicks on the same part within 0.4 s)
 const QI={k:'',t:0};document.addEventListener('click',e=>{if(!root||screen!=='garage')return;const pt=e.target.closest&&e.target.closest('.st-pt');if(!pt||!root.contains(pt))return;const k=pt.dataset.s+':'+pt.dataset.o,now=performance.now();if(k===QI.k&&now-QI.t<400){QI.k='';const b=root.querySelector('[data-act=buy]:not([disabled])');if(b){e.preventDefault();e.stopPropagation();b.click();}return;}QI.k=k;QI.t=now;},true);
+// --- safety: garage-only redraws do nothing off the garage screen; popups close when you change screens ---
+{const _rs=renderShop;renderShop=function(){if(!body||!body.querySelector('#stList'))return;return _rs.apply(this,arguments);};}
+{const _go2=go;go=function(s,arg){if(s!==screen)document.querySelectorAll('#st28 .st-modal').forEach(m=>{if(m.querySelector('[data-bc],[data-x]'))m.remove();});return _go2.apply(this,arguments);};}
+/* ===== Street Tuners V73 =====
+   Racing stripes, stickers and windshield banners · photo mode · rain races · daily streak ·
+   friends leaderboard. (Exhaust sounds live in 04_audio.js.) */
+
+/* ---------------- stripes, stickers, banners ---------------- */
+const STRIPES=[{id:'none',name:'No stripes'},
+ {id:'rally',name:'Rally stripes',price:450,info:'Two stripes over the hood, roof and trunk.'},
+ {id:'single',name:'Wide center stripe',price:350,info:'One fat stripe down the middle.'},
+ {id:'pin',name:'Pinstripes',price:200,info:'Two thin lines. Clean and classy.'}];
+const DECALS=[{id:'none',name:'No stickers'},
+ {id:'ww',name:'WRENCHWORKS',price:150,bg:'#111111',fg:'#ff8a2b'},
+ {id:'st',name:'STREET TUNERS',price:150,bg:'#ff8a2b',fg:'#111111'},
+ {id:'boost',name:'BOOSTED',price:150,bg:'#2bd9ff',fg:'#0b0f14'},
+ {id:'send',name:'SEND IT',price:150,bg:'#e23b3b',fg:'#ffffff'},
+ {id:'nolift',name:'NO LIFT',price:150,bg:'#ffd02b',fg:'#111111'},
+ {id:'v8',name:'V8 POWER',price:150,bg:'#ffffff',fg:'#c8262b'},
+ {id:'garage',name:'GARAGE BUILT',price:150,bg:'#1f2d4d',fg:'#ffffff'}];
+const BANNERS=[{id:'none',name:'No banner'},
+ {id:'ww',name:'WRENCHWORKS',price:120},{id:'st',name:'STREET TUNERS',price:120},{id:'tuned',name:'TUNED',price:120},{id:'num',name:'Your race number',price:120}];
+const STRIPE_COLS=['#ffffff','#111111','#ffd02b','#e23b3b','#2f6fd6','#ff8a2b','#22c55e','#7b4dff','#c9ced4'];
+
+/* text on the car (the art uses y-up). On the far side of a 3D car the picture is mirrored, so the text is flipped back. */
+function dTxt(ctx,txt,cx,cy,sz,wt,maxW){ctx.save();ctx.translate(cx,cy);ctx.scale(window.__stMir?-.1:.1,-.1);let f=sz*10;ctx.font=(wt||'900')+' '+f+'px Arial';
+ if(maxW){const w=ctx.measureText(txt).width/10;if(w>maxW){f*=maxW/w;ctx.font=(wt||'900')+' '+f+'px Arial';}}ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,0,0);ctx.restore();}
+function drawDecals(ctx,B,p,top,sill){
+ const s=p.stripe||'none';
+ // seen from the side, stripes over the top show as a band along the roof line (the 3D car has the real stripes)
+ if(s!=='none'&&!window.__st3side){ctx.save();ctx.strokeStyle=p.stripeC||'#ffffff';ctx.lineWidth=s==='pin'?.45:1.2;ctx.lineJoin='round';ctx.beginPath();for(let x=.5,f=1;x<=99.5;x+=.5,f=0){const y=topAt(B,x)-(s==='pin'?.45:.75);if(f)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();ctx.restore();}
+ const d=DECALS.find(q=>q.id===p.decal);if(!d||d.id==='none')return;
+ const belt=B.win&&B.win.length?Math.min(...B.win.map(q=>q[1])):sill+(top-sill)*.55;const y=sill+(belt-sill)*.7,h=Math.min(3.6,(belt-sill)*.2);
+ const one=(cx,w)=>{ctx.fillStyle=d.bg;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-w/2,y-h/2,w,h,h*.3);else ctx.rect(cx-w/2,y-h/2,w,h);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.2;ctx.stroke();ctx.fillStyle=d.fg;dTxt(ctx,d.name,cx,y,h*.62,'900',w*.86);};
+ one(B.wx[0]+1.5,15);one(B.wx[1]+.5,10);}
+
+/* 3D: a strip that follows the top of the body. z0..z1 are fractions of the half width. */
+function stripGeo(L,u0,u1,z0,z1,yf){const nx=Math.max(4,Math.ceil((u1-u0)/1.2)),nz=4,pos=[],uv=[],idx=[];
+ for(let i=0;i<=nx;i++){const u=u0+(u1-u0)*i/nx,ty=topYOf(L.out,u),hw=L.hw(u,ty-.3);for(let j=0;j<=nz;j++){const zf=z0+(z1-z0)*j/nz;pos.push(L.X(u),L.Y(yf(ty,zf)),zf*hw);uv.push(1-j/nz,1-i/nx);}}
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=i*(nz+1)+j,b=a+nz+1;idx.push(a,a+1,b,b,a+1,b+1);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
+function roofSpan(L){const B=L.B;if(B.roof)return [B.roof[0]+1,B.roof[1]-1];const th=L.belt+(L.top-L.belt)*.75;const xs=B.pts.filter(q=>q[1]>=th).map(q=>q[0]);if(xs.length<2)return null;return [Math.min(...xs)+1,Math.max(...xs)-1];}
+function addStripes3(car,L,build){const p=build.paint||{},s=p.stripe||'none',bn=p.banner||'none';if(s==='none'&&bn==='none')return;const B=L.B;const cab=B.hood[1]-B.hood[0]<10;
+ const off=m=>{m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-2;m.side=THREE.DoubleSide;return m;};
+ const crown=(zf,wk)=>Math.max(0,1-Math.pow(zf/wk,2))*.35;const roof=roofSpan(L);
+ const bands=s==='rally'?[[-.34,-.12],[.12,.34]]:s==='single'?[[-.24,.24]]:s==='pin'?[[-.4,-.365],[.365,.4]]:[];
+ if(bands.length){const sm=off(paintMat({finish:p.finish==='chrome'?'gloss':p.finish},p.stripeC||'#ffffff'));
+  if(!cab&&car.hood){const hx=L.X(B.hood[0]+.4),hy=L.Y(topYOf(L.out,B.hood[0]+.4)+.28);for(const [a,b] of bands){const m=new THREE.Mesh(stripGeo(L,B.hood[0]+.4,B.hood[1]-.6,a,b,(ty,zf)=>ty+.28+crown(zf,.9)+.04),sm);m.position.set(-hx,-hy,0);car.hood.add(m);}}
+  const rc=optOf(build,'roof').id==='carbon',tc=optOf(build,'trunk').id==='carbon';
+  if(roof&&roof[1]-roof[0]>3)for(const [a,b] of bands)car.body.add(new THREE.Mesh(stripGeo(L,roof[0],roof[1],a,b,(ty,zf)=>ty+(rc?.05+crown(zf,.86):0)+.05),sm));
+  if(!B.bed&&!L.truck&&B.trunk){const t0=B.trunk[0]+.4,t1=Math.min(B.trunk[0]+10,(B.win.length?Math.min(...B.win.map(q=>q[0])):30)-2);if(t1-t0>3)for(const [a,b] of bands)car.body.add(new THREE.Mesh(stripGeo(L,t0,t1,a,b,(ty,zf)=>ty+(tc?.05+crown(zf,.86):0)+.05),sm));}}
+ if(bn!=='none'&&roof&&!cab){const txt=bn==='num'?'#'+(p.num||'1'):(BANNERS.find(q=>q.id===bn)||{}).name||'';
+  const tex=ctex(512,64,(x,w,h)=>{x.fillStyle='#0b0f14';x.fillRect(0,0,w,h);x.fillStyle=bn==='ww'?'#ff8a2b':bn==='st'?'#ffd02b':'#ffffff';let f=46;x.font='900 '+f+'px Arial';const tw=x.measureText(txt).width;if(tw>w*.9){f*=w*.9/tw;x.font='900 '+f+'px Arial';}x.textAlign='center';x.textBaseline='middle';x.fillText(txt,w/2,h/2+2);});
+  const u0=roof[1]+.6,u1=u0+Math.max(2.5,Math.min(5,(B.hood[0]-u0)*.32));
+  car.body.add(new THREE.Mesh(stripGeo(L,u0,u1,-.8,.8,(ty)=>ty+.07),off(MS({map:tex,roughness:.5}))));}}
+
+/* paint shop: new sections */
+{const _pp=paintPanel;paintPanel=function(b){const h=_pp(b);const P=Object.assign({},b.paint,preview&&preview.paint||{});const own=k=>(b.paintOwned[k]=b.paintOwned[k]||['none']);
+ const lst=(key,list)=>list.map(f=>{const o=own(key).includes(f.id)||!f.price||S.creative;return '<button class="st-opt '+((P[key]||'none')===f.id?'sel':'')+'" data-act="pt" data-k="'+key+'" data-v="'+f.id+'"><span class="nm">'+escH(f.name)+(f.info?'<small>'+f.info+'</small>':'')+'</span><span class="pr '+(o?'own':'')+'">'+(o?'OWNED':money(f.price))+'</span></button>';}).join('');
+ const sw=(key,list)=>'<div class="st-sw">'+list.map(c=>'<button data-act="pt" data-k="'+key+'" data-v="'+c+'" class="'+((P[key]||'#ffffff')===c?'on':'')+'" style="background:'+c+'"></button>').join('')+'</div>';
+ const add='<div class="st-slot">Racing stripes <span style="background:#ff8a2b;color:#111;border-radius:99px;padding:0 7px;font-size:11px">NEW</span></div>'+lst('stripe',STRIPES)+'<div class="st-slot">Stripe color</div>'+sw('stripeC',STRIPE_COLS)
+  +'<div class="st-slot">Stickers</div>'+lst('decal',DECALS)+'<div class="st-slot">Windshield banner <small style="color:#8fa0b1">(3D view)</small></div>'+lst('banner',BANNERS);
+ const at=h.indexOf('<div class="st-slot">Wheel color');return at<0?h+add:h.slice(0,at)+add+h.slice(at);};}
+{const _pc=paintCost;paintCost=function(b,p){let c=_pc(b,p);if(S.creative)return 0;const P=b.paint;
+ for(const [k,L] of [['stripe',STRIPES],['decal',DECALS],['banner',BANNERS]])if(p[k]&&p[k]!==(P[k]||'none')&&!(b.paintOwned[k]||[]).includes(p[k]))c+=(L.find(f=>f.id===p[k])||{}).price||0;
+ if(p.stripeC&&p.stripeC!==(P.stripeC||'#ffffff')&&(P.stripe||'none')!=='none'&&!p.stripe)c+=100;return c;};}
+{const _pb=handlers.paintbuy;handlers.paintbuy=d=>{const b=cur();const pp=preview&&preview.paint?Object.assign({},preview.paint):null;_pb(d);
+ if(pp&&['stripe','decal','banner'].every(k=>!pp[k]||b.paint[k]===pp[k])){let ch=0;for(const k of ['stripe','decal','banner'])if(pp[k]){b.paintOwned[k]=b.paintOwned[k]||['none'];if(!b.paintOwned[k].includes(pp[k])){b.paintOwned[k].push(pp[k]);ch=1;}}if(ch)save();}};}
+// opponents get stripes and stickers too (picked from their race number, so the same racer always looks the same)
+{const _rb=randomBuild;randomBuild=function(...a){const b=_rb(...a);try{if(b&&b.paint&&!b.paint.stripe){const n=+(b.paint.num||0);b.paint.stripe=['none','rally','none','single','none','pin','none'][n%7];b.paint.stripeC=['#ffffff','#111111','#ffd02b'][n%3];b.paint.decal=['none','ww','st','none','boost','send','nolift','none'][n%8];}}catch(e){}return b;};}
+// hear an exhaust when you look at it in the shop
+{const _o=handlers.opt;handlers.opt=d=>{_o(d);try{if((d.s==='exhaust'||d.s==='pops')&&preview&&preview.slot===d.s&&AUD.on&&!CARS[cur().car].ev)handlers.rev(null,previewBuild());}catch(e){}};}
+
+/* ---------------- photo mode ---------------- */
+const PH={on:false,bg:'shop',ui:true};
+const PH_BGS=[['shop','🏠 Shop'],['studio','⬛ Studio'],['white','⬜ White'],['sunset','🌅 Sunset'],['night','🌙 Night']];
+function phBg(){const sc=G3.sc;if(!sc)return;const car=G3.car&&G3.car.root;
+ if(!PH.keep){PH.keep=[];PH.bg0=sc.background;sc.children.forEach(o=>{if(!o.isLight&&o!==car)PH.keep.push([o,o.visible]);});}
+ const shop=PH.bg==='shop';PH.keep.forEach(([o,v])=>{o.visible=shop?v:false;});
+ if(!PH.floor){PH.floor=new THREE.Mesh(new THREE.CircleGeometry(12,64),new THREE.MeshStandardMaterial({color:'#222',roughness:.35,metalness:.1}));PH.floor.rotation.x=-Math.PI/2;PH.floor.receiveShadow=true;sc.add(PH.floor);}
+ PH.floor.visible=!shop;if(shop){sc.background=PH.bg0;return;}
+ const lk={studio:['#08090b','#20242b','#1b1e23'],white:['#ffffff','#d5dae1','#e6e9ee'],sunset:['#2b1747','#ff8a3d','#3b2a26'],night:['#01030a','#13204a','#101318']}[PH.bg];
+ sc.background=ctex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,lk[0]);g.addColorStop(1,lk[1]);x.fillStyle=g;x.fillRect(0,0,w,h);});PH.floor.material.color.set(lk[2]);}
+function phClose(nav){if(!PH.on)return;PH.on=false;try{PH.bg='shop';phBg();if(PH.floor){G3.sc&&G3.sc.remove(PH.floor);PH.floor=null;}PH.keep=null;}catch(e){}
+ const m=document.getElementById('stPhoto');if(m)m.remove();window.removeEventListener('keydown',phKey,true);drawFn=PH.draw0||null;PH.draw0=null;if(nav!==false&&screen==='garage')go('garage');}
+function phKey(e){if(!PH.on)return;if(e.key==='Escape'){phClose();e.preventDefault();e.stopPropagation();}else if(e.key===' '||e.key==='Enter'){phSnap();e.preventDefault();e.stopPropagation();}}
+function phSnap(){const r=T3.r;if(!r)return;const src=r.domElement;const c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');x.drawImage(src,0,0);
+ const fs=Math.max(14,c.width*.02);x.textAlign='right';x.font='900 '+fs+'px Arial';x.fillStyle='rgba(0,0,0,.5)';x.fillText('STREET TUNERS',c.width-fs*.8+2,c.height-fs*1.6+2);x.fillStyle='#ff8a2b';x.fillText('STREET TUNERS',c.width-fs*.8,c.height-fs*1.6);
+ x.font='700 '+(fs*.55|0)+'px Arial';x.fillStyle='rgba(255,255,255,.9)';x.fillText('Game by Ezra Strickland',c.width-fs*.8,c.height-fs*.75);
+ const fl=document.getElementById('stPhFlash');if(fl){fl.style.transition='none';fl.style.opacity=1;requestAnimationFrame(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0;});}try{sfx('click');}catch(e){}
+ let ok=true;try{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='street-tuners-'+cur().car+'-'+Date.now()+'.png';document.body.appendChild(a);a.click();a.remove();}catch(e){ok=false;}
+ const t=document.getElementById('stPhMsg');if(t){t.textContent=ok?'📸 Saved to your downloads!':'Could not save the photo here.';t.style.opacity=1;clearTimeout(PH.mt);PH.mt=setTimeout(()=>{t.style.opacity=0;},2200);}
+ S.photos=(S.photos||0)+1;save();}
+function phUi(){const u=document.getElementById('stPhUi');if(!u)return;u.style.display=PH.ui?'':'none';const b=document.getElementById('stPhShow');if(b)b.style.display=PH.ui?'none':'';
+ u.querySelectorAll('[data-ph]').forEach(e=>{const k=e.dataset.ph;if(k==='spin')e.style.background=PH.spin?'#2f6fd6':'rgba(15,20,28,.82)';if(k==='bg')e.textContent=(PH_BGS.find(q=>q[0]===PH.bg)||PH_BGS[0])[1];if(k==='hood')e.style.background=PH.hood?'#2f6fd6':'rgba(15,20,28,.82)';});}
+function openPhoto(){if(PH.on||!root)return;PH.on=true;PH.ui=true;PH.hood=false;PH.spin=true;PH.draw0=drawFn;stopEngine();const build=previewBuild();
+ const m=document.createElement('div');m.id='stPhoto';m.style.cssText='position:fixed;inset:0;z-index:9500;background:#000;overflow:hidden;touch-action:none';
+ const bt='style="background:rgba(15,20,28,.82);border:1px solid #3a4655;color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;font-size:15px;backdrop-filter:blur(4px)"';
+ m.innerHTML='<canvas id="stPhC" style="display:block;width:100%;height:100%"></canvas><div id="stPhFlash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3"></div>'
+  +'<div id="stPhMsg" style="position:absolute;left:50%;top:18px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:8px 16px;border-radius:99px;font-weight:800;opacity:0;transition:opacity .3s;z-index:4;pointer-events:none"></div>'
+  +'<div id="stPhUi" style="position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.55))">'
+  +'<button data-ph="snap" '+bt.replace('rgba(15,20,28,.82)','#ff8a2b').replace('color:#fff','color:#111')+'>📸 TAKE PHOTO</button><button data-ph="bg" '+bt+'>🏠 Shop</button><button data-ph="spin" '+bt+'>🔄 Spin</button><button data-ph="in" '+bt+'>➕</button><button data-ph="out" '+bt+'>➖</button>'
+  +(CARS[build.car].ev?'':'<button data-ph="hood" '+bt+'>🔧 Hood</button>')+'<button data-ph="hide" '+bt+'>👁 Hide buttons</button><button data-ph="close" '+bt+'>✖ Done</button>'
+  +'<div style="width:100%;text-align:center;color:#cfd8e2;font-size:12px">Drag to turn the camera · pinch or ➕➖ to zoom'+(TOUCH?'':' · Space = photo · Esc = done')+'</div></div>'
+  +'<button id="stPhShow" '+bt+' style="display:none;position:absolute;right:12px;bottom:12px;z-index:2;background:rgba(15,20,28,.6);border:1px solid #3a4655;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800">👁</button>';
+ root.appendChild(m);
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-ph],#stPhShow');if(!b)return;e.stopPropagation();const k=b.dataset.ph||'show';
+  if(k==='snap')phSnap();else if(k==='close')phClose();else if(k==='spin'){PH.spin=!PH.spin;}
+  else if(k==='in'){G3.dist*=.88;}else if(k==='out'){G3.dist*=1.13;}else if(k==='hood')PH.hood=!PH.hood;
+  else if(k==='bg'){const i=PH_BGS.findIndex(q=>q[0]===PH.bg);PH.bg=PH_BGS[(i+1)%PH_BGS.length][0];phBg();}
+  else if(k==='hide')PH.ui=false;else if(k==='show')PH.ui=true;phUi();});
+ window.addEventListener('keydown',phKey,true);
+ drawFn=t=>{const c=m.querySelector('#stPhC');if(!c)return;c.dataset.ar=(innerHeight/Math.max(1,innerWidth)).toFixed(4);fitCanvas(c);
+  if(!garage3dDraw(c,build,t,{hoodOpen:PH.hood})){phClose();handlers.photo2&&handlers.photo2();return;}
+  if(G3.ptrs.size)PH.spin=false;if(PH.spin){G3.auto=true;}else{G3.auto=false;G3.last=performance.now();}};
+ phBg();phUi();try{S.seen=S.seen||{};S.seen.photo=1;}catch(e){}}
+{const _ph=handlers.photo;handlers.photo2=_ph;handlers.photo=d=>{if(screen==='garage'&&typeof v3dOn==='function'&&v3dOn())openPhoto();else _ph(d);};}
+{const _g=go;go=function(s,a){if(PH.on&&!PH.closing){PH.closing=1;try{phClose(false);}finally{PH.closing=0;}}return _g(s,a);};}
+
+/* ---------------- rain ---------------- */
+WX.push({id:'rain',icon:'⛈️',name:'Rain',mu:.7,t:-10,desc:'Pouring rain! Way less grip, so ease into the gas at the launch. Wins pay 25% more.',rain:true,bonus:1.25});
+function rainFx(ctx,W,H,R){const wx=R.track&&R.track.wx;if(!wx||!wx.rain)return;const now=performance.now()/1000,dt=Math.min(.05,Math.max(0,now-(R._rt||now)));R._rt=now;
+ if(!R._drops){R._drops=[];for(let i=0;i<170;i++)R._drops.push({x:Math.random(),y:Math.random(),l:.03+Math.random()*.05,s:1.6+Math.random()*1.4});R._bolt=now+4+Math.random()*6;}
+ ctx.save();ctx.fillStyle='rgba(30,40,55,.22)';ctx.fillRect(0,0,W,H);
+ const sp=(R.me&&R.me.v||0)*.012;ctx.strokeStyle='rgba(205,220,240,.42)';ctx.lineWidth=Math.max(1,W/900);ctx.beginPath();
+ for(const d of R._drops){d.y+=d.s*dt;d.x-=(.12+sp)*dt;if(d.y>1){d.y-=1+d.l;d.x=Math.random()*1.1;}if(d.x<-.05)d.x+=1.1;const x=d.x*W,y=d.y*H,len=d.l*H;ctx.moveTo(x,y);ctx.lineTo(x-len*(.18+sp*4),y+len);}ctx.stroke();
+ // lightning now and then, with thunder
+ if(now>R._bolt){R._bolt=now+7+Math.random()*9;R._flash=now;try{const c=ac();if(c){nz(c,c.currentTime+.25,1.6,'lowpass',160,.5,0,60);nz(c,c.currentTime+.25,.35,'lowpass',500,.25,0,120);}}catch(e){}}
+ if(R._flash!=null&&now-R._flash<.35){const k=now-R._flash;ctx.fillStyle='rgba(235,240,255,'+(k<.08?.55:k<.16?.15:k<.22?.4:.1*(1-k/.35))+')';ctx.fillRect(0,0,W,H);}
+ ctx.restore();}
+// spray off the tires
+{const _t=tick;tick=function(R,dt){_t(R,dt);try{if(R.track&&R.track.wx&&R.track.wx.rain)for(const c of R.op?[R.me,R.op]:[R.me]){if(!c||!c.launched||c.rec&&c.rec.fin&&c.v<3)continue;const v=c.v||0;if(v>3&&Math.random()<Math.min(.9,v/35)){const len=(c===R.me?BODIES[CARS[R.b.car].body].len:3.8)*.9;const p=smoke(c.x-len,.15,c===R.op);p.a=.16+Math.min(.18,v/250);p.vx=-1-Math.random()*2;p.vy=.6+Math.random()*.8;p.r=.3+Math.random()*.4;R.parts.push(p);}}}catch(e){}};}
+// darker, foggy 3D world when it rains
+{const _rs=race3dSetup;race3dSetup=function(R){const W=_rs(R);try{if(R.track&&R.track.wx&&R.track.wx.rain&&!W.night){const sc=W.sc;
+ if(W.sky)W.sky.material.map=ctex(16,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#3d4652');g.addColorStop(.45,'#7c8794');g.addColorStop(.5,'#97a1ab');g.addColorStop(1,'#59626c');x.fillStyle=g;x.fillRect(0,0,w,h);});
+ if(W.sky)W.sky.material.needsUpdate=true;if(sc.fog){sc.fog.color.set('#808b96');sc.fog.near=25;sc.fog.far=380;}if(W.sun)W.sun.intensity=.45;
+ sc.traverse(o=>{if(o.isHemisphereLight)o.intensity*=.75;if(o.isMesh&&o.material&&o.material.roughness!=null&&o.position.y<.05&&o.geometry&&o.geometry.type==='PlaneGeometry'){o.material=o.material.clone();o.material.roughness=Math.max(.08,o.material.roughness*.35);o.material.color&&o.material.color.multiplyScalar(.72);}});}}catch(e){console.warn('rain world',e);}return W;};}
+// a rain race button in the race menu
+handlers.rainrace=()=>{const me=perfSummary(cur());const o=quickOpp(me.et-.1);go('racego',{opp:o,dist:S.dist,wx:'rain'});};
+{const _sc=streetCard;streetCard=function(){return _sc()+'<div class="st-card" style="margin:10px 16px;border:2px solid #2bd9ff"><b style="font-size:19px">⛈️ Rain race <span style="background:#2bd9ff;color:#111;border-radius:99px;padding:1px 8px;font-size:12px">NEW</span></b><div style="color:#cbd5df;font-size:14px;margin:6px 0">Pouring rain, slick track. Way less grip, so ease into the gas when you launch. Wins pay <b>25% more</b>. Rain can also show up in any race.</div><button class="st-btn go" data-act="rainrace">RACE IN THE RAIN</button></div>';};}
+
+/* ---------------- daily streak ---------------- */
+const STREAK_PAY=[0,250,400,600,800,1000,1300,2500];
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function streakDay(n){return ((Math.max(1,n)-1)%7)+1;}
+function streakCheck(){if(!S||!S.cars||!Object.keys(S.cars).length)return;if(window.__noFirstRace&&!window.__streakTest)return;if(document.getElementById('stFirstRace'))return;
+ const t=dayKey();const k=S.streak=S.streak||{n:0,last:'',best:0};if(k.last===t)return;const y=new Date();y.setDate(y.getDate()-1);
+ const was=k.n;k.n=k.last===dayKey(y)?k.n+1:1;k.last=t;k.best=Math.max(k.best||0,k.n);const d=streakDay(k.n),pay=S.creative?0:STREAK_PAY[d];if(pay)earn(pay,'daily streak');if(k.n>=7)trophy('streak7');save();top();streakPopup(k.n,d,pay,was>1&&k.n===1);}
+function streakPopup(n,d,pay,lost){const m=document.createElement('div');m.className='st-modal';m.id='stStreak';m.style.zIndex=9300;
+ const days=[1,2,3,4,5,6,7].map(i=>'<div style="flex:1;min-width:0;border-radius:10px;padding:6px 2px;text-align:center;background:'+(i<d?'#1d3a2a':i===d?'#ff8a2b':'#151c25')+';color:'+(i===d?'#111':'#cfd8e2')+';border:1px solid '+(i===d?'#ffb070':'#2c3742')+'"><div style="font-size:11px;font-weight:800">DAY '+i+'</div><div style="font-size:'+(i===7?18:15)+'px">'+(i<d?'✅':i===7?'🎁':'💵')+'</div><div style="font-size:11px;font-weight:800">'+(S.creative?'-':'$'+STREAK_PAY[i])+'</div></div>').join('');
+ const next=STREAK_PAY[streakDay(n+1)];
+ m.innerHTML='<div class="st-card" style="max-width:520px;text-align:center"><div style="font-size:52px;line-height:1">🔥</div><h2 style="margin:6px 0">'+(n===1?(lost?'New streak!':'Daily streak!'):n+'-day streak!')+'</h2>'
+  +(lost?'<div style="color:#aab6c3;margin-bottom:6px">You missed a day, so the streak started over. Come back every day to keep it going!</div>':'')
+  +(pay?'<div style="font-size:26px;font-weight:900;color:#22c55e">+'+money(pay)+'</div>':'<div style="color:#aab6c3">Creative mode: no cash, but the streak still counts.</div>')
+  +'<div style="display:flex;gap:4px;margin:12px 0">'+days+'</div><div style="color:#cbd5df;font-size:14px">Come back tomorrow for <b>'+(S.creative?'day '+streakDay(n+1):money(next))+'</b>. Day 7 pays the most!</div>'
+  +'<button class="st-btn go" data-ok style="margin-top:12px;min-width:180px">LET\'S GO</button></div>';
+ m.addEventListener('click',e=>{if(e.target.closest('[data-ok]')||e.target===m)m.remove();});(root||document.body).appendChild(m);try{cha();}catch(e){}}
+function streakChip(){const k=S.streak;if(!k||!k.n)return '';return '<div style="margin:6px 16px 0;display:inline-flex;gap:8px;align-items:center;background:#1b1410;border:1px solid #ff8a2b;border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px">🔥 '+k.n+'-day streak <span style="color:#aab6c3;font-weight:600">· tomorrow: '+(S.creative?'day '+streakDay(k.n+1):money(STREAK_PAY[streakDay(k.n+1)]))+'</span></div>';}
+{const _h=SCREENS.hub;SCREENS.hub=function(a){_h(a);try{const s=body.querySelector('.st-sub')||body.querySelector('.st-h');if(s&&S.streak&&S.streak.n)s.insertAdjacentHTML('afterend',streakChip());}catch(e){}setTimeout(()=>{try{if(screen==='hub'&&!document.querySelector('.st-modal'))streakCheck();}catch(e){}},600);};}
+try{if(typeof TROPHIES!=='undefined'&&!TROPHIES.some(t=>t[0]==='streak7'))TROPHIES.push(['streak7','Week of wrenching','Play 7 days in a row.']);}catch(e){}
+
+/* ---------------- friends leaderboard ---------------- */
+function myBoard(){const bt=S.bt||{};let q=null,e=null;for(const k in bt){if(!CARS[k])continue;const a=bt[k].quarter,b=bt[k].eighth;if(a&&(!q||a.et<q.et))q={et:a.et,car:k};if(b&&(!e||b.et<e.et))e={et:b.et,car:k};}return {name:(typeof netName==='function'?netName():'Me'),q,e};}
+NET.board=()=>{try{return myBoard();}catch(e){return null;}};
+function boardCard(){const dist=S.lbDist==='eighth'?'e':'q';const me=myBoard();const F=NET.friends();
+ const rows=[{me:1,name:me.name+' (you)',r:me[dist]}].concat(F.map(f=>({name:f.name||NET.fmt(f.id),r:f.bt&&f.bt[dist],has:!!f.bt,at:f.btAt,id:f.id})));
+ rows.sort((a,b)=>(a.r?a.r.et:1e9)-(b.r?b.r.et:1e9));
+ const ago=t=>{if(!t)return '';const m=(Date.now()-t)/6e4;return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';};
+ let rank=0;const body2=rows.map(r=>{const has=!!r.r;if(has)rank++;return '<tr style="border-top:1px solid #222c36;'+(r.me?'background:#2a1d10;':'')+'"><td style="width:34px;padding:6px 4px;font-weight:900;color:'+(has&&rank===1?'#ffd02b':'#aab6c3')+'">'+(has?(rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank):'–')+'</td><td style="padding:6px 4px"><b>'+escH(r.name)+'</b>'+(r.me?'':'<div style="font-size:11px;color:#7b8794">'+(r.has?'updated '+ago(r.at):'no times yet')+'</div>')+'</td><td style="padding:6px 4px">'+(has&&CARS[r.r.car]?escH(CARS[r.r.car].name):'')+'</td><td style="padding:6px 4px;text-align:right;font-weight:900;font-size:16px">'+(has?(+r.r.et).toFixed(3)+'s':'-')+'</td></tr>';}).join('');
+ return '<div class="st-card" id="stBoard" style="margin:10px 16px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:19px">🏁 Friends leaderboard <span style="background:#ff8a2b;color:#111;border-radius:99px;padding:1px 8px;font-size:12px">NEW</span></b>'
+  +'<span><button class="st-btn '+(dist==='q'?'':'alt')+'" style="padding:5px 10px;font-size:13px" data-act="lbdist" data-d="quarter">¼ MILE</button> <button class="st-btn '+(dist==='e'?'':'alt')+'" style="padding:5px 10px;font-size:13px" data-act="lbdist" data-d="eighth">⅛ MILE</button> <button class="st-btn alt" style="padding:5px 10px;font-size:13px" data-act="lbup">🔄 UPDATE</button></span></div>'
+  +(F.length?'<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px">'+body2+'</table><div style="color:#8fa0b1;font-size:12px;margin-top:6px">Your best time in any car. Friends\' times update when their game is open (press UPDATE) or when you play them online. They need the newest version too.</div>'
+   :'<div style="color:#aab6c3;font-size:14px;margin-top:6px">Add a friend with their friend code in <b>🌐 Online</b> and their best times show up here next to yours.</div>')+'</div>';}
+handlers.lbdist=d=>{S.lbDist=d.d;save();const el=document.getElementById('stBoard');if(el)el.outerHTML=boardCard();};
+handlers.lbup=()=>{netProbeT=0;netProbeAll();toastST('🔄 Checking which friends are online…');setTimeout(()=>{const el=document.getElementById('stBoard');if(el)el.outerHTML=boardCard();},local2()?1500:7500);};
+function local2(){try{return localStorage.getItem('wwNetLocal')==='1';}catch(e){return false;}}
+NET.on('friends',()=>{try{const el=document.getElementById('stBoard');if(el&&root&&root.style.display!=='none')el.outerHTML=boardCard();}catch(e){}});
+{const _fc=netFriendsCard;netFriendsCard=function(){return _fc()+boardCard();};}
+{const _bc=bestTimesCard;bestTimesCard=function(){return _bc()+(NET.friends().length?boardCard():'');};}
 })();
 
 </script>
@@ -10891,10 +11100,10 @@ body.ww-phone #wwCoopBadge{top:2px;font-size:11px;padding:3px 10px}`;document.he
    +friendsHtml()+'<p style="font-size:12px;color:#8fa0b1">Both players need the newest version. Some school Wi-Fi blocks online play. If you are the helper, your current job restarts when you leave co-op.</p><button class="alt" data-c="close">CLOSE</button>';}
   else if(s==='loading'||s==='wait'){h+='<p>'+(s==='wait'?'Your room code':'Opening a room…')+'</p><div class="code">'+(s==='wait'?esc(NET.code):'····')+'</div><p>Tell your friend: open the garage → <b>👥 CO-OP</b> → type this code → <b>JOIN AS HELPER</b>.</p><p>⏳ Waiting for your friend…</p><button class="alt" data-c="leave">CANCEL</button>';}
   else if(s==='joining'){h+='<p>'+(NET.viaFriend?'📞 Calling your friend… they get a pop-up to accept.':'Connecting to room <b>'+esc(NET.code)+'</b>…')+'</p><button class="alt" data-c="leave">CANCEL</button>';}
-  else{h+='<p>Connected. '+(G.want?'Getting the garage ready…':'You are connected in Street Tuner.')+'</p>'+(G.want?'':'<button data-c="coop">START GARAGE CO-OP</button>')+'<button class="alt" data-c="close">CLOSE</button>';}
+  else{h+='<p>Connected. '+(G.want?'Getting the garage ready…':'You are connected in Street Tuners.')+'</p>'+(G.want?'':'<button data-c="coop">START GARAGE CO-OP</button>')+'<button class="alt" data-c="close">CLOSE</button>';}
   el.innerHTML=h;}
  function friendsHtml(){if(!NET.friends)return '';const F=NET.friends();try{localStorage.setItem('wwFriendsOn','1');}catch(e){}NET.listen&&NET.listen();
-  return '<div style="margin-top:12px;border-top:1px solid #243040;padding-top:10px"><b>⭐ Friends</b> <span style="font-size:12px;color:#aab6c3">Your friend code: <b style="color:#ffd02b;letter-spacing:2px">'+NET.fmt(NET.fid)+'</b></span>'+(F.length?F.map(f=>'<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="flex:1">'+esc(f.name)+' <span style="font-size:11px;color:'+(NET.online[f.id]?'#22c55e':'#7b8794')+'">●</span></span><button data-c="fcoop" data-id="'+f.id+'" style="padding:7px 10px">👥 CO-OP</button></div>').join(''):'<div style="font-size:13px;color:#8fa0b1;margin-top:4px">Add friends in Street Tuner → 🌐 Online, or play someone once and they are added for you.</div>')+'</div>';}
+  return '<div style="margin-top:12px;border-top:1px solid #243040;padding-top:10px"><b>⭐ Friends</b> <span style="font-size:12px;color:#aab6c3">Your friend code: <b style="color:#ffd02b;letter-spacing:2px">'+NET.fmt(NET.fid)+'</b></span>'+(F.length?F.map(f=>'<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><span style="flex:1">'+esc(f.name)+' <span style="font-size:11px;color:'+(NET.online[f.id]?'#22c55e':'#7b8794')+'">●</span></span><button data-c="fcoop" data-id="'+f.id+'" style="padding:7px 10px">👥 CO-OP</button></div>').join(''):'<div style="font-size:13px;color:#8fa0b1;margin-top:4px">Add friends in Street Tuners → 🌐 Online, or play someone once and they are added for you.</div>')+'</div>';}
  function onPanel(e){const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;const nm=$id('wwCoopName');if(nm&&nm.value.trim())setName(nm.value.replace(/[<>]/g,'').trim().slice(0,16));
   if(c==='close'){G.open=false;panel();}
   else if(c==='host'){G.want=true;NET.hostRoom();}
@@ -10915,7 +11124,7 @@ body.ww-phone #wwCoopBadge{top:2px;font-size:11px;padding:3px 10px}`;document.he
 (function(){'use strict';
 // Firebase project 'wrenchworks-garage' (web config is public by design; the Firestore rules keep each save private)
 const WW_FIREBASE={apiKey:'AIzaSyBLSFAbu-BXlxPEiqY0nCQnyPgBT0G5494',authDomain:'wrenchworks-garage-7d0aa.firebaseapp.com',projectId:'wrenchworks-garage-7d0aa',storageBucket:'wrenchworks-garage-7d0aa.firebasestorage.app',messagingSenderId:'478280012891',appId:'1:478280012891:web:e9cba3300afe58ab8c1b7e'};
-const SKIP=new Set(['wwNetLocal','wwAcctSeen','wwSyncBase','wwSyncHash','wwSyncDirty','wwCloudOn','wwSaveBackup','wwSaveBackupAt','wwLocalAt']);
+const SKIP=new Set(['wwNetLocal','wwAcctSeen','wwSyncBase','wwSyncHash','wwSyncDirty','wwCloudOn','wwSaveBackup','wwSaveBackupAt','wwLocalAt','wwSaveHist']);
 const isSave=k=>/^ww/i.test(k)&&!SKIP.has(k);
 const LS={get:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>{try{localStorage.removeItem(k);}catch(e){}}};
 function snapshot(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSave(k))o[k]=localStorage.getItem(k);}}catch(e){}return o;}
@@ -10928,8 +11137,18 @@ async function pack(obj){const json=JSON.stringify({v:1,at:Date.now(),d:obj});co
 async function unpack(code){code=String(code||'').trim().replace(/\s+/g,'');const m=code.match(/^WW([01]):(.+)$/);if(!m)throw new Error('That is not a WrenchWorks save code.');
  let bytes=unb64(m[2]);if(m[1]==='1'){if(!window.DecompressionStream)throw new Error('This browser is too old to read save codes.');const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));bytes=new Uint8Array(await new Response(ds).arrayBuffer());}
  const o=JSON.parse(new TextDecoder().decode(bytes));if(!o||o.v!==1||typeof o.d!=='object')throw new Error('That save code is broken or from a different game.');return o;}
-function backupNow(){const s=snapshot();if(Object.keys(s).length){LS.set('wwSaveBackup',JSON.stringify(s));LS.set('wwSaveBackupAt',String(Date.now()));}}
-function undoBtn(){const at=+LS.get('wwSaveBackupAt');return at?'<button data-a="undo">↩ Undo: bring back my save from '+new Date(at).toLocaleString()+'</button>':'';}
+function backupNow(){const s=snapshot();if(Object.keys(s).length){LS.set('wwSaveBackup',JSON.stringify(s));LS.set('wwSaveBackupAt',String(Date.now()));histAdd('Before loading another save',s);}}
+// --- save history: the last 8 saves on this device, so lost progress can come back ---
+function saveSum(o){const r={};try{const st=JSON.parse(o['wwg-v28-street']||'null');if(st){r.cash=st.cash||0;r.cars=st.cars?Object.keys(st.cars).length:0;r.races=st.races||0;r.rep=st.rep||0;}}catch(e){}r.shop=!!o['wwg-v17'];r.size=JSON.stringify(o).length;return r;}
+function sumText(s){if(!s)return '';const p=[];if(s.cars!=null)p.push('Street Tuners: $'+Number(s.cash||0).toLocaleString()+' · '+s.cars+' car'+(s.cars===1?'':'s')+' · '+(s.races||0)+' races');p.push(s.shop?'Repair shop save: yes':'Repair shop save: none');return p.join('<br>');}
+function histGet(){try{return JSON.parse(LS.get('wwSaveHist')||'[]')||[];}catch(e){return [];}}
+async function histAdd(why,obj){try{obj=obj||snapshot();if(!Object.keys(obj).length)return;const h=hashStr(JSON.stringify(obj));const list=histGet();if(list.length&&list[list.length-1].h===h)return;
+ const code=await pack(obj);list.push({at:Date.now(),why,h,code,sum:saveSum(obj)});while(list.length>8)list.shift();
+ for(;;){try{localStorage.setItem('wwSaveHist',JSON.stringify(list));break;}catch(e){if(list.length<=1)break;list.shift();}}}catch(e){}}
+// one automatic copy when the game opens (if the last is over 2 hours old), then every 30 minutes of play
+setTimeout(()=>{const l=histGet();if(!l.length||Date.now()-l[l.length-1].at>2*3600e3)histAdd('Auto backup');},20000);
+setInterval(()=>{if(document.visibilityState==='visible')histAdd('Auto backup');},30*60e3);
+function undoBtn(){return '<button data-a="hist">🕘 Save history: get old progress back</button>';}
 let frozen=false;function freezeSaves(){if(frozen)return;frozen=true;try{const orig=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&isSave(k))return;return orig.call(this,k,v);};}catch(e){}}
 function applySave(d,noBackup){if(!noBackup)backupNow();const keep={};for(const k of SKIP)keep[k]=LS.get(k);const old=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(isSave(k))old.push(k);}}catch(e){}old.forEach(LS.del);for(const k in d)if(isSave(k))LS.set(k,d[k]);}
 /* ---------- UI ---------- */
@@ -10942,19 +11161,19 @@ const css=`#wwAcct{position:fixed;inset:0;z-index:99990;background:rgba(5,7,10,.
 #wwAcct textarea{height:90px;font-size:11px;font-family:monospace}#wwAcct .msg{min-height:18px;font-size:13px;color:#ffd02b;margin:4px 0}#wwAcct .or{text-align:center;color:#6f7b88;font-size:12px;margin:8px 0}
 #wwAcct .who{background:#0c0f13;border-radius:10px;padding:10px;margin:8px 0;font-size:14px}#wwAcct .who b{color:#22c55e}#wwAcct .x{float:right;background:none;width:auto;display:inline;margin:0;padding:0 4px;font-size:20px;color:#aab6c3}`;
 let justMade=false;
-let st=null;function ui(html){if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}let el=document.getElementById('wwAcct');if(!el){el=document.createElement('div');el.id='wwAcct';document.body.appendChild(el);}el.innerHTML='<div class="box">'+html+'</div>';return el;}
+let st=null;function ui(html){if(!st){st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}let el=document.getElementById('wwAcct');if(!el){el=document.createElement('div');el.id='wwAcct';document.body.appendChild(el);}el.oninput=null;el.innerHTML='<div class="box">'+html+'</div>';return el;}
 function close(){const el=document.getElementById('wwAcct');if(el)el.remove();LS.set('wwAcctSeen','1');}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function msg(t,ok){const m=document.querySelector('#wwAcct .msg');if(m){m.textContent=t;m.style.color=ok?'#22c55e':'#ffd02b';}}
 function welcome(){const fb=!!WW_FIREBASE;const u=fb&&FB.user;
  if(u)return account();
- const el=ui('<button class="x" data-a="close">✕</button><h2>Wrench<b>Works</b> Garage</h2><p>'+(fb?'Make a free account so your garage, cars and Street Tuner progress save online and follow you to any phone or computer.':'Move your progress to another phone or computer with a save code.')+'</p>'
+ const el=ui('<button class="x" data-a="close">✕</button><h2>Wrench<b>Works</b> Garage</h2><p>'+(fb?'Make a free account so your garage, cars and Street Tuners progress save online and follow you to any phone or computer.':'Move your progress to another phone or computer with a save code.')+'</p>'
  +(fb?'<button class="g" data-a="google">Sign in with Google</button><div class="or">or with email</div><input id="wwAE" type="email" placeholder="Email" autocomplete="email"><input id="wwAP" type="password" placeholder="Password (6 or more letters)" autocomplete="current-password"><label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#cbd5df;margin:2px 0 4px"><input type="checkbox" style="width:auto;margin:0" onchange="document.getElementById(\'wwAP\').type=this.checked?\'text\':\'password\'"> 👁 Show password</label><button class="go" data-a="login">Sign in</button><button data-a="newpage" style="background:#1d3a26;color:#fff;border:2px solid #22c55e">🆕 Make a new account</button><button class="sm" data-a="forgot">Forgot password?</button><div class="or">or</div>':'')
  +'<button data-a="code">🔑 Save code (copy progress to another device)</button><button data-a="guest">Play as guest</button><div class="msg"></div>'
  +'<p style="font-size:12px">'+(fb?'Guests can make an account later and keep their progress. ':'')+'Game by Ezra Strickland.</p>');
  bind(el);}
 function signupPage(){const el=ui('<button class="x" data-a="close">✕</button><button class="sm" data-a="back" style="margin:0 0 6px">← Back</button>'
- +'<h2>🆕 Make a <b>new account</b></h2><p>Put in your email and make a password. It is free. Your garage, cars and Street Tuner progress save online, so you can play on any phone or computer. The progress you have now comes with you.</p>'
+ +'<h2>🆕 Make a <b>new account</b></h2><p>Put in your email and make a password. It is free. Your garage, cars and Street Tuners progress save online, so you can play on any phone or computer. The progress you have now comes with you.</p>'
  +'<button class="g" data-a="google">Sign up with Google</button><div class="or">or use your email and a password</div>'
  +'<label style="font-size:13px;color:#cbd5df;font-weight:700">Email</label><input id="wwAE" type="email" placeholder="you@example.com" autocomplete="email">'
  +'<label style="font-size:13px;color:#cbd5df;font-weight:700">Password</label><input id="wwAP" type="password" placeholder="6 or more letters" autocomplete="new-password">'
@@ -10965,10 +11184,20 @@ function signupPage(){const el=ui('<button class="x" data-a="close">✕</button>
  +'<button class="go" data-a="signup" style="font-size:17px">Create my account</button><div class="msg"></div>'
  +'<p style="font-size:13px;margin:6px 0 0">Already have an account? <button class="sm" data-a="back">Sign in</button></p>');
  const chk=()=>{const e=(document.getElementById('wwAE')||{}).value||'',p=(document.getElementById('wwAP')||{}).value||'',p2=(document.getElementById('wwAP2')||{}).value||'';const row=(ok,t)=>'<div style="color:'+(ok?'#22c55e':'#8fa0b1')+'">'+(ok?'✔':'○')+' '+t+'</div>';
-  document.getElementById('wwChk').innerHTML=row(/^\S+@\S+\.\S+$/.test(e),'Email looks right')+row(p.length>=6,'Password has 6 or more letters')+row(p.length>=6&&p===p2,'Both passwords match');};
- el.addEventListener('input',()=>{chk();const m=document.querySelector('#wwAcct .msg');if(m&&m.style.color!=='rgb(34, 197, 94)')m.textContent='';});chk();
+  const ck=document.getElementById('wwChk');if(!ck)return;ck.innerHTML=row(/^\S+@\S+\.\S+$/.test(e),'Email looks right')+row(p.length>=6,'Password has 6 or more letters')+row(p.length>=6&&p===p2,'Both passwords match');};
+ el.oninput=(()=>{chk();const m=document.querySelector('#wwAcct .msg');if(m&&m.style.color!=='rgb(34, 197, 94)')m.textContent='';});chk();
  document.getElementById('wwShow').onchange=ev=>{['wwAP','wwAP2'].forEach(id=>{document.getElementById(id).type=ev.target.checked?'text':'password';});};
  bind(el);setTimeout(()=>{const i=document.getElementById('wwAE');if(i)i.focus();},50);}
+function histScreen(){const list=histGet();const when2=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+ const row=(t,why,sum,i)=>'<div style="background:#0f151c;border:1px solid #26303b;border-radius:10px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0;font-size:13px;line-height:1.5"><b style="color:#fff;font-size:14px">'+esc(when2(t))+'</b> <span style="color:#8fa0b1">· '+esc(why)+'</span><br><span style="color:#cbd5df">'+sumText(sum)+'</span></div><button class="sm" data-a="hrestore" data-i="'+i+'" style="flex-shrink:0">Restore</button></div>';
+ const el=ui('<button class="x" data-a="close">✕</button><button class="sm" data-a="back" style="margin:0 0 6px">← Back</button><h2>🕘 Save <b>history</b></h2><p>Pick a save to bring back. Your save right now is copied here first, so you can always undo.</p>'
+  +'<div id="wwCloudRows">'+(FB.user?'<div style="color:#8fa0b1;font-size:13px">Checking your online saves…</div>':'')+'</div>'
+  +'<div style="font-size:13px;font-weight:800;color:#ffd02b;margin-top:10px">ON THIS DEVICE</div>'+(()=>{const raw=LS.get('wwSaveBackup'),at=+LS.get('wwSaveBackupAt');if(!raw||!at)return '';let o=null;try{o=JSON.parse(raw);}catch(e){}return o?row(at,'Older backup',saveSum(o),'legacy'):'';})()+(list.length?list.map((e,i)=>({e,i})).reverse().map(({e,i})=>row(e.at,e.why,e.sum,i)).join(''):'<p style="font-size:13px">No saves kept on this device yet. They start saving from this version on.</p>')
+  +'<p style="font-size:12px;color:#8fa0b1;margin-top:10px">Lost progress? Open this on each device you play on (phone, PC, Chromebook). The one with your best save can bring it back.</p><div class="msg"></div>');
+ bind(el);
+ if(FB.user)FB.doc().get().then(snap=>{const box=document.getElementById('wwCloudRows');if(!box)return;const d=snap.exists?snap.data():null;if(!d){box.innerHTML='';return;}
+  let h='<div style="font-size:13px;font-weight:800;color:#ffd02b">ONLINE (YOUR ACCOUNT)</div>';const s1=d.sum||null;
+  h+=row(d.at,'Online save now',s1,'cloud');if(d.prev&&d.prev.code)h+=row(d.prev.at,'Online save before that',d.prev.sum||null,'cloudprev');box.innerHTML=h;}).catch(()=>{const box=document.getElementById('wwCloudRows');if(box)box.innerHTML='';});}
 function doneScreen(){const u=FB.user||{};const el=ui('<div style="text-align:center;font-size:52px;line-height:1">🎉</div><h2 style="text-align:center">Your account is <b>ready!</b></h2>'
  +'<div class="who" style="text-align:center">Signed in as <b>'+esc(u.email||u.displayName||'player')+'</b></div>'
  +'<p><b style="color:#fff">What happens now:</b><br>✔ Your progress saves online by itself<br>✔ Sign in with the same account on another phone or computer to keep playing<br>✔ Change things any time in Settings → Account</p>'
@@ -10996,6 +11225,11 @@ function bind(el){el.onclick=async ev=>{const b=ev.target.closest('[data-a]');if
  if(a==='file'){const t=document.getElementById('wwAC').value;const u=URL.createObjectURL(new Blob([t],{type:'text/plain'}));const x=document.createElement('a');x.href=u;x.download='WrenchWorks-save-'+new Date().toISOString().slice(0,10)+'.wwsave';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('Save file downloaded.',true);return;}
  if(a==='pick'){const f=document.getElementById('wwAF');f.onchange=async()=>{const file=f.files[0];if(file)loadCode(await file.text());};f.click();return;}
  if(a==='load')return loadCode(document.getElementById('wwAL').value);
+ if(a==='hist')return histScreen();
+ if(a==='hrestore'){if(b.dataset.armed!=='1'){el.querySelectorAll('[data-a=hrestore]').forEach(x=>{x.dataset.armed='';x.textContent='Restore';});b.dataset.armed='1';b.textContent='Tap again to restore';b.style.background='#ff8a2b';b.style.color='#111';return;}
+  msg('Restoring…',true);let code=null;const i=b.dataset.i;if(i==='legacy'){try{const o=JSON.parse(LS.get('wwSaveBackup'));applySave(o);LS.set('wwSyncDirty','1');LS.set('wwLocalAt',String(Date.now()));msg('Your old save is back! Restarting…',true);freezeSaves();setTimeout(()=>location.reload(),500);}catch(e){msg('That backup could not be read.');}return;}
+  if(i==='cloud'||i==='cloudprev'){const snap=await FB.doc().get();const d=snap.exists?snap.data():null;code=d&&(i==='cloud'?d.code:(d.prev&&d.prev.code));}else{const e=histGet()[+i];code=e&&e.code;}
+  if(!code)return msg('That save could not be found.');const o=await unpack(code);applySave(o.d);LS.set('wwSyncDirty','1');LS.set('wwLocalAt',String(Date.now()));msg('Your old save is back! Restarting…',true);freezeSaves();setTimeout(()=>location.reload(),500);return;}
  if(a==='undo'){const raw=LS.get('wwSaveBackup');if(!raw)return msg('No backup found.');if(!confirmBox('Bring back the save you had before the last load?'))return;const cur=snapshot();applySave(JSON.parse(raw),true);LS.set('wwSaveBackup',JSON.stringify(cur));LS.set('wwSaveBackupAt',String(Date.now()));LS.set('wwSyncDirty','1');msg('Your old save is back! Restarting…',true);(freezeSaves(),setTimeout(()=>location.reload(),400));return;}
  if(a==='google'){msg('Opening Google sign-in…',true);await FB.google();return;}
  if(a==='login'){if(!E()||!P())return msg('Type your email and password.');msg('Signing in…',true);await FB.login(E(),P());return;}
@@ -11020,7 +11254,8 @@ const FB={user:null,ready:null,db:null,auth:null,
  async reset(e){await this.load();await this.auth.sendPasswordResetEmail(e);},
  async signout(){await this.load();await this.auth.signOut();this.user=null;},
  doc(){return this.db.collection('saves').doc(this.user.uid);},
- async upload(){const code=await pack(snapshot());if(code.length>900000)throw new Error('Your save is too big to sync. Use a save file instead.');const at=Date.now();await this.doc().set({code,at,game:'WrenchWorks Garage'});LS.set('wwSyncBase',String(at));LS.set('wwSyncHash',hashStr(JSON.stringify(snapshot())));LS.del('wwSyncDirty');const w=document.querySelector('#wwAcct .who span');if(w)w.textContent=syncText();},
+ async upload(){if(window.__wwOutdated)throw new Error('A newer version of the game is out. Tap UPDATE first so your save stays safe.');const code=await pack(snapshot());if(code.length>900000)throw new Error('Your save is too big to sync. Use a save file instead.');const at=Date.now();let prev=null;try{const old=await this.doc().get();if(old.exists){const od=old.data();if(od&&od.code&&od.code!==code&&od.code.length+code.length<940000)prev={code:od.code,at:od.at||0,sum:od.sum||null};}}catch(e){}
+  const body={code,at,game:'WrenchWorks Garage',v:71,sum:saveSum(snapshot())};if(prev)body.prev=prev;try{await this.doc().set(body);}catch(e){if(/permission/i.test(String(e&&(e.code||e.message))))await this.doc().set({code,at,game:'WrenchWorks Garage'});else throw e;}LS.set('wwSyncBase',String(at));LS.set('wwSyncHash',hashStr(JSON.stringify(snapshot())));LS.del('wwSyncDirty');const w=document.querySelector('#wwAcct .who span');if(w)w.textContent=syncText();},
  busy:false,
  async sync(force){if(!this.user||this.busy)return;this.busy=true;try{const snap=await this.doc().get();const cloud=snap.exists?snap.data():null;const base=+LS.get('wwSyncBase')||0;const dirty=!!LS.get('wwSyncDirty')||hashStr(JSON.stringify(snapshot()))!==LS.get('wwSyncHash');
   if(cloud&&cloud.at>base){let useCloud=true;if(dirty){if(force==='quiet')return;useCloud=await pickSave(cloud.at);}
@@ -11039,9 +11274,28 @@ window.wwAccount={open,codeScreen,pack,unpack,snapshot,hasCloud:()=>!!WW_FIREBAS
 function boot(){if(WW_FIREBASE){FB.load().then(()=>{if(!FB.user)setTimeout(welcome,600);},()=>setTimeout(welcome,600));}else if(!LS.get('wwAcctSeen'))setTimeout(open,900);
  new MutationObserver(()=>{const d=document.getElementById('wwSettingsClose');if(d&&!document.getElementById('wwAcctBtn')){const b=document.createElement('button');b.id='wwAcctBtn';b.type='button';b.textContent='☁ Account & save sync';b.style.cssText='margin-bottom:8px;background:#ff8a2b;color:#111;font-weight:800';b.onclick=open;d.parentNode.insertBefore(b,d);}}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+
+// --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
+// stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
+const WW_BUILD=+'73'||0;let wwOutdated=false;
+async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
+ if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
+  d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
+  d.querySelector('button').onclick=async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}catch(e){}location.reload();};document.body.appendChild(d);}}catch(e){}}
+setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion();});
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
+
+
+
+
+
+
+
+
 
 
 

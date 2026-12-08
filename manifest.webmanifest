@@ -2,7 +2,7 @@
   "id": "./",
   "name": "WrenchWorks Garage",
   "short_name": "WrenchWorks",
-  "description": "Run your own repair shop, then build, tune, drag race and show off your dream car in Street Tuner. A game by Ezra Strickland.",
+  "description": "Run your own repair shop, then build, tune, drag race and show off your dream car in Street Tuners. A game by Ezra Strickland.",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "fullscreen",
