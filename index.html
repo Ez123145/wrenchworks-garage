@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V74</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V75</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,7 +3018,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V74</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V75</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -7827,6 +7827,19 @@ const WRAPS=[
 const GLOWS=['#2bd9ff','#ff2bd6','#7b4dff','#2bff7a','#ff3b3b','#ffd02b','#ffffff'];
 const CALIPERS=['#c0c5cc','#e23b3b','#ffd02b','#2f6fd6','#18b46b','#ff8a2b','#1b1d21'];
 const LEVELS=[0,0,120,400,900,1700,3000,4800,7200,10500,15000];
+// V75: Pro parts for the end-game crews (prices here are before the 1.5x below).
+{const PRO={
+ tune:{id:'s4',name:'Stage 4 pro tune',price:6000,hp:.32,tq:.26,red:600,lvl:9,pro:1,need:['boost','fuel'],info:'PRO PART. A full race map for big boost. Needs a turbo or supercharger and a fuel system upgrade.'},
+ fueltype:{id:'methanol',name:'Methanol race fuel',price:3500,hp:.1,hpBoost:.16,lvl:9,pro:1,need:['fuel'],info:'PRO PART. What real Pro Mods burn. Big power with boost. Needs a fuel system upgrade.'},
+ internals:{id:'billet',name:'Billet block and crank',price:7000,hp:.06,red:1000,lvl:8,pro:1,info:'PRO PART. Machined from solid metal. Revs to the moon and holds any boost.'},
+ launchc:{id:'delay',name:'Pro delay box',price:3000,lbw:.12,launch:.04,lvl:8,pro:1,info:'PRO PART. Times your launch to the thousandth. The widest launch zone in the game.'},
+ clutch:{id:'triple',name:'Triple-disc race clutch',price:3200,launch:.1,shift:-.05,lvl:8,pro:1,info:'PRO PART. Bites hard off the line and shifts faster.'},
+ nos:{id:'n500',name:'500-shot plate system',price:9000,nos:500,sty:7,lvl:9,pro:1,info:'PRO PART. The biggest shot of nitrous there is. Hold on tight.'},
+ weight:{id:'tub',name:'Carbon chassis tub',price:9000,wt:-420,sty:2,lvl:9,pro:1,info:'PRO PART. A carbon race tub under the body. Way lighter than a race strip.'},
+ tires:{id:'pro',name:'Pro Mod slicks',price:6000,mu:1.62,side:.85,launch:.18,grow:2.5,sty:6,lvl:10,pro:1,info:'PRO PART. The stickiest tires in the game. Heat them up with a big burnout first.'},
+ brace:{id:'chassis',name:'Pro chassis kit',price:4000,grip:.05,sty:3,lvl:10,pro:1,info:'PRO PART. Four-link rear, adjustable shocks and a stiff chassis. Every horsepower hits the ground.'}};
+ for(const k in PRO){const s=SLOTS.find(x=>x.id===k);if(s&&!s.opts.some(o=>o.id===PRO[k].id))s.opts.push(PRO[k]);}
+ TIRE_OPT.pro=245;}
 // V30: parts and cars cost more, so you have to earn your build.
 SLOTS.forEach(s=>s.opts.forEach(o=>{if(o.price)o.price=Math.round(o.price*1.5/50)*50;}));
 for(const k in CARS)CARS[k].price=Math.round(CARS[k].price*1.5/500)*500;
@@ -8808,7 +8821,7 @@ SCREENS.race=()=>{
  for(let p=10;p>=1;p--){const mine=p===pos;const o=ladderOpp(p);const can=p===next;
   h+='<div style="background:'+(mine?'#3a2f10':'#18202a')+';border-radius:10px;padding:7px;border:1px solid '+(can?'#ffd02b':'#27323e')+'"><b>'+(p>pos?'✅ ':'')+(mine?'⭐ YOU (#'+p+')':escH(o.name))+'</b>'+(mine?'':'<div style="font-size:12px;color:#aab6c3">'+escH(CARS[o.build.car].name)+' '+clsBadge(o.pi)+'</div><div style="font-size:12px;color:#7dff9b">Win '+money(o.cash)+'</div>')+(can?'<button class="st-btn" style="margin-top:6px;padding:6px 10px;font-size:12px" data-act="callout" data-p="'+p+'">CALL OUT</button>':'')+'</div>';}
  h+='</div></div>';if(level()<2||S.creative)h=h.slice(0,hL);
- if(!S.creative)CREWS.forEach((C,ci)=>{const unlocked=ci===0||S.crews[ci-1]>=CREWS[ci-1].racers.length;const beaten=S.crews[ci];
+ if(!S.creative)CREWS.forEach((C,ci)=>{if(ci>=5&&!(S.crews[4]>=CREWS[4].racers.length))return;const unlocked=ci===0||S.crews[ci-1]>=CREWS[ci-1].racers.length;const beaten=S.crews[ci];
   h+='<div class="st-card" style="margin:10px 16px;border-color:'+(unlocked?C.col:'#2c3742')+';opacity:'+(unlocked?1:.5)+'"><b style="font-size:19px;color:'+C.col+'">'+(beaten>=C.racers.length?'👑 ':unlocked?'':'🔒 ')+C.name+'</b> <span class="st-pill">'+beaten+' / '+C.racers.length+' beaten</span> <span class="st-pill">'+DISTS[C.dist].name+' · '+TREES[C.tree].name+'</span>'
   +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px">'+C.racers.map((n,ri)=>{const st=ri<beaten?'done':ri===beaten&&unlocked?'next':'lock';
    let extra='';if(st!=='lock'){const o=crewOpp(ci,ri);extra='<div style="font-size:12px;color:#aab6c3">'+escH(CARS[o.build.car].name)+' '+clsBadge(o.pi)+' · '+DISTS[C.dist].short+' mile about '+(+simulate(o.st,{dist:DISTS[C.dist].m,skill:o.skill}).et).toFixed(2)+'s</div><div style="font-size:12px;color:#7dff9b">Win '+money(o.cash)+'</div>';}
@@ -9140,7 +9153,7 @@ function showSlip(R,res){
  +(res.reward?'<div style="font-size:22px;font-weight:900;color:#7dff9b;margin:10px 0">+'+money(res.reward)+' · +'+res.rep+' rep'+(res.rematch?' (rematch pays '+res.rematch+'%, less every time)':'')+(res.autoHalf?' (half pay with auto-drive)':'')+(res.proBonus?' (+25% Pro controls)':'')+'</div>':res.daily?'<div style="font-size:22px;font-weight:900;color:#7dff9b;margin:10px 0">+$600 · +100 rep</div>':'<div style="margin:10px 0;color:#aab6c3">+'+res.rep+' rep'+(R.arg.daily&&!res.daily?' · Daily target: under '+S.daily.target+'s. Try again!':'')+'</div>')
  +(res.champ?'<div style="font-size:20px;font-weight:900;color:#ffd02b;margin-bottom:8px">+'+money(R.arg.tour.prize)+' champion prize · +250 rep</div>':'')
  +(res.newGhost?'<div style="margin-bottom:8px">👻 Personal best saved. Race your ghost in your next test run.</div>':'')+(res.carBest?'<div style="margin-bottom:8px;color:#ffd02b;font-weight:800">🏆 New best '+DISTS[R.dist].name+' time for your '+escH(CARS[R.b.car].name)+'!</div>':'')
- +(res.boss&&R.arg.crew?'<div style="font-size:16px;margin-bottom:8px">'+(R.arg.crew[0]<CREWS.length-1?'You unlocked the <b>'+CREWS[R.arg.crew[0]+1].name+'</b>!':'You are the King of the Streets!')+'</div>':'')
+ +(res.boss&&R.arg.crew?'<div style="font-size:16px;margin-bottom:8px">'+(R.arg.crew[0]===4?'🎁 You beat all 25 races… but wait. Something is coming…':R.arg.crew[0]<CREWS.length-1?'You unlocked the <b>'+CREWS[R.arg.crew[0]+1].name+'</b>!':'You are the King of the Streets!')+'</div>':'')
  +(tips.length?'<div style="color:#cbd5df;font-size:14px;margin-bottom:10px;text-align:left">'+tips.slice(0,3).map(t=>'💡 '+t).join('<br>')+'</div>':'')
  +'</div></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+(res.nextRound?'<button class="st-btn go" data-act="tournext">NEXT ROUND ▶</button>':'<button class="st-btn go" data-act="again">'+(R.arg.tour?'NEW TOURNAMENT':R.arg.opp&&R.arg.opp.quick?'NEW OPPONENT':'RACE AGAIN')+'</button>'+nextRaceBtn(R)+(R.op&&!R.arg.tour&&!R.arg.bracket&&!R.arg.sb?'<button class="st-btn go" data-act="rematch">🔁 REMATCH</button>':''))+(R.rep&&R.rep.length>5?'<button class="st-btn" data-act="replay">▶ REPLAY</button>':'')+(res.up?'<button class="st-btn" style="background:#ffd02b;box-shadow:0 4px 0 #b08d14" data-act="gobuy" data-s="'+res.up.slot+'" data-o="'+res.up.id+'">🔧 UPGRADE: '+escH(res.up.name)+'</button>':'')+'<button class="st-btn" data-nav="race">RACE MENU</button><button class="st-btn alt" data-nav="garage">GARAGE</button></div></div>';
  body.appendChild(m);
@@ -11005,6 +11018,24 @@ try{if(!TROPHIES.some(t=>t[0]==='crew10'))TROPHIES.push(['crew10','Legend of the
 function tuneOpp(o,target){try{const base=o.st;const mk=k=>{const t=k-1;return Object.assign({},base,{hp:Math.round(base.hp*(1+.5*t)),tq:Math.round(base.tq*(1+.5*t)),mu:(base.mu||1)*(1+.7*t),lag:(base.lag||0)*Math.max(.2,1-.4*t)});};const et=k=>simulate(mk(k),{skill:.97}).et;
  if(et(1)<=target+.04)return;let lo=1,hi=3;if(et(hi)>target){o.st=mk(hi);return;}
  for(let i=0;i<14;i++){const m=(lo+hi)/2;if(et(m)>target)lo=m;else hi=m;}o.st=mk(hi);}catch(e){console.warn('tuneOpp',e);}}
+
+/* ---------------- V75: the surprise after the first 25 races ---------------- */
+function surpriseCheck(){try{if(!S||S.creative||S.surprise74||!S.crews||!(S.crews[4]>=CREWS[4].racers.length))return;if(window.__noFirstRace&&!window.__surpriseTest)return;
+ if(screen==='racego'||document.getElementById('stSurprise')||document.querySelector('.st-modal'))return;S.surprise74=1;save();showSurprise();}catch(e){}}
+function showSurprise(){const m=document.createElement('div');m.className='st-modal';m.id='stSurprise';m.style.zIndex=9400;
+ const crews=CREWS.slice(5).map((C,i)=>{const lo=Math.round(C.cash),hi=Math.round(C.cash*2*2.2);return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#141b24;border-left:5px solid '+C.col+';opacity:0;animation:stSurIn .4s '+(0.6+i*.25)+'s forwards"><b style="color:'+C.col+'">'+(i+6)+'. '+escH(C.name)+'</b><span style="color:#cbd5df;font-size:13px">'+C.et[0].toFixed(1)+' → '+C.et[1].toFixed(1)+' s · up to <b style="color:#22c55e">'+money(hi)+'</b></span></div>';}).join('');
+ const pro=[];SLOTS.forEach(s=>s.opts.forEach(o=>{if(o.pro)pro.push(o);}));
+ m.innerHTML='<style>@keyframes stSurIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes stSurPop{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.15) rotate(3deg);opacity:1}100%{transform:scale(1)}}</style>'
+  +'<div class="st-card" style="max-width:560px;text-align:center;border:2px solid #ff8a2b">'
+  +'<div style="font-size:60px;line-height:1;animation:stSurPop .7s both">🎁</div>'
+  +'<div style="font-size:40px;font-weight:900;letter-spacing:2px;color:#ff8a2b;animation:stSurPop .7s .15s both">SURPRISE!</div>'
+  +'<div style="font-size:19px;font-weight:800;margin:4px 0 10px">You beat all 25 races… so here are <span style="color:#ffd02b">25 MORE</span>.</div>'
+  +'<div style="display:grid;gap:6px;text-align:left">'+crews+'</div>'
+  +'<div style="margin-top:12px;color:#cbd5df;font-size:14px;text-align:left;background:#101820;border-radius:10px;padding:8px 12px">🔧 <b>New PRO parts</b> unlock in the shop as you level up: '+pro.map(o=>escH(o.name)).join(', ')+'.</div>'
+  +'<button class="st-btn go" data-go style="margin-top:14px;min-width:200px">LET\'S RACE</button></div>';
+ m.addEventListener('click',e=>{if(e.target.closest('[data-go]')){m.remove();go('race');}else if(e.target===m)m.remove();});(root||document.body).appendChild(m);try{cha();burst&&burst('crowd');}catch(e){}}
+{const _g=go;go=function(s,a){if(s==='racego'&&a&&a.crew&&a.crew[0]>=5&&!S.surprise74&&!S.creative&&!(window.__noFirstRace&&!window.__surpriseTest)){document.querySelectorAll('.st-modal').forEach(x=>x.remove());const r=_g('race');S.surprise74=1;save();showSurprise();return r;}
+ const r=_g(s,a);if(s!=='racego')setTimeout(surpriseCheck,700);return r;};}
 })();
 
 </script>
@@ -11292,7 +11323,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
 // stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
-const WW_BUILD=+'74'||0;let wwOutdated=false;
+const WW_BUILD=+'75'||0;let wwOutdated=false;
 async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
  if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
   d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
@@ -11301,6 +11332,8 @@ setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEven
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
