@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V83</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V85</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,7 +3018,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V83</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V85</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -7840,6 +7840,15 @@ const LEVELS=[0,0,120,400,900,1700,3000,4800,7200,10500,15000];
  brace:{id:'chassis',name:'Pro chassis kit',price:4000,grip:.05,sty:3,lvl:10,pro:1,info:'PRO PART. Four-link rear, adjustable shocks and a stiff chassis. Every horsepower hits the ground.'}};
  for(const k in PRO){const s=SLOTS.find(x=>x.id===k);if(s&&!s.opts.some(o=>o.id===PRO[k].id))s.opts.push(PRO[k]);}
  TIRE_OPT.pro=245;}
+// V85: car tiers. Each car can only take parts up to its tier's level, and you need a rep level to buy it.
+const CAR_TIERS=[{id:'starter',name:'Starter',max:4,rep:1,col:'#9aa6b2'},{id:'street',name:'Street',max:6,rep:4,col:'#2bd9ff'},{id:'muscle',name:'Muscle',max:8,rep:6,col:'#ff8a2b'},{id:'super',name:'Super',max:9,rep:8,col:'#ffd02b'},{id:'pro',name:'Pro',max:10,rep:10,col:'#b28cff'}];
+const CAR_TIER={hatch:0,coupe:0,pickup:0,kei:0,van:0,sedan:1,roadster:1,wagon:1,suv:1,ev:1,muscle:2,rally:2,gasser:2,gt:3,promod:4};
+// V85: chassis limit. Each car has a most power it can put down (hp), so a fully built car tops out near its tier's time: Starter ~10.55s, Street ~9.3s, Muscle ~7.95s, Super ~7.3s (1/4 mile).
+const CAR_HPCAP={"hatch":456,"coupe":457,"pickup":532,"kei":259,"van":752,"sedan":627,"roadster":539,"wagon":885,"suv":805,"muscle":1542,"rally":986,"gasser":1376,"gt":1783};
+function carTier(k){return CAR_TIERS[CAR_TIER[k]!=null?CAR_TIER[k]:2];}
+// V85: the big parts need a higher level, so they only fit bigger cars.
+{const up={swap:{k24:4,rotary:5,jz:5,ls:6,bb:7,r3:7,hemi:8,v10:8,v12:9},super:{screw:6},tires:{slick:6}};for(const k in up){const s=SLOTS.find(x=>x.id===k);if(s)for(const id in up[k]){const o=s.opts.find(x=>x.id===id);if(o)o.lvl=up[k][id];}}}
+CARS.gt.price=80000;CARS.promod.price=106700;CARS.ev.price=14000;
 // V30: parts and cars cost more, so you have to earn your build.
 SLOTS.forEach(s=>s.opts.forEach(o=>{if(o.price)o.price=Math.round(o.price*1.5/50)*50;}));
 for(const k in CARS)CARS[k].price=Math.round(CARS[k].price*1.5/500)*500;
@@ -7877,6 +7886,7 @@ const NEEDNAME={power:'a turbo',super:'a supercharger',fuel:'a fuel system upgra
 function partOk(build,slot,opt){
  const ev=!!CARS[build.car].ev;if(opt.id!=='stock'){if(ev&&EV_NO.has(slot))return 'Electric cars do not use this';if(!ev&&SLOT[slot].ev)return 'Electric cars only';}
  if(opt.truck&&!isTruck(build))return 'Trucks, SUVs and vans only';
+ if(opt.id!=='stock'&&opt.lvl&&!window.__noTier&&!(typeof S!=='undefined'&&S&&(S.creative||S.sbOn))){const T=carTier(build.car);if(opt.lvl>T.max&&!(build.owned&&build.owned[slot]&&build.owned[slot].includes(opt.id)))return 'Too big for a '+T.name+' car (Level '+T.max+' parts max). Get a faster car!';}
  if(opt.id!=='stock'){const sl=SLOT[slot];for(const [list,why] of [[sl.notIf,sl.notWhy],[opt.notIf,opt.notWhy]])if(list)for(const n of list){const [s,v]=n.split(':');if(PV(build,s)===v)return why||'Does not fit with your other parts';}}
  if(opt.need)for(const n of opt.need){if(n==='boost'){if(!hasBoost(build))return 'Needs a turbo or supercharger';continue;}
   const [s,v]=n.split(':');const cur=PV(build,s);
@@ -7895,7 +7905,9 @@ function combos(b){const P=s=>PV(b,s),out=[];
  return out;}
 // Totals of every installed part plus the car's base numbers.
 function computeStats(build){
- const c0=CARS[build.car];const sw=optOf(build,'swap');const c=sw.base&&!c0.ev?Object.assign({},c0,sw.base):c0;const S={lbw:0,antilag:false,hp:0,tq:0,wt:0,grip:0,launch:0,cd:0,df:0,red:0,boost:0,lag:0,nos:0,shift:.32,sty:0,snd:.1,lift:0,low:0,grow:0,hpBoost:0,bass:0,close:false,mu:1,size:0};
+ const c0=CARS[build.car];const sw=optOf(build,'swap');const c=sw.base&&!c0.ev?Object.assign({},c0,sw.base):c0;
+ // V84: a swapped engine only makes its full power with supporting mods. Each one unlocks more of it.
+ let swapK=1,swapN=0;if(c!==c0){swapN=swapSupport(build).length;swapK=Math.min(1,.05+.19*swapN);if(c.hp>c0.hp){c.hp=Math.round(c0.hp+(c.hp-c0.hp)*swapK);c.tq=Math.round(c0.tq+(c.tq-c0.tq)*swapK);}}const S={lbw:0,antilag:false,hp:0,tq:0,wt:0,grip:0,launch:0,cd:0,df:0,red:0,boost:0,lag:0,nos:0,shift:.32,sty:0,snd:.1,lift:0,low:0,grow:0,hpBoost:0,bass:0,close:false,mu:1,size:0};
  for(const s of SLOTS){const o=optOf(build,s.id);
   for(const k of ['hp','tq','wt','grip','launch','cd','df','red','boost','lag','nos','sty','snd','lift','low','grow','hpBoost','bass','size'])if(o[k])S[k]+=o[k];
   if(s.id==='trans')S.shift=o.shift;if(s.id==='shifter'&&o.shift)S.shift=Math.max(.04,S.shift+o.shift);if(o.heat)S.heat=o.heat;if(o.pops)S.pops=true;if(s.id==='clutch'&&o.shift)S.shift=Math.max(.04,S.shift+o.shift);
@@ -7910,8 +7922,9 @@ function computeStats(build){
  if(S.boost>0){const k=(1+S.hpBoost)*(build.boostK||1);S.boost*=k;S.tb*=k;S.sb*=k;}
  const air=!!(build.air&&optOf(build,'susp').air);
  const st={};
- st.hp=Math.round(c.hp*(1+S.hp)*(1+S.boost));
- st.tq=Math.round(c.tq*(1+S.hp*.8+S.tq)*(1+S.boost*.95));
+ st.hp=Math.round(c.hp*(1+S.hp)*(1+S.boost));st.swapK=swapK;st.swapN=swapN;
+ const capHp=!window.__noCap&&CAR_HPCAP[build.car];st.hpRaw=st.hp;st.capped=false;if(capHp&&st.hp>capHp){st.capK=capHp/st.hp;st.hp=capHp;st.capped=true;}
+ st.tq=Math.round(c.tq*(1+S.hp*.8+S.tq)*(1+S.boost*.95)*(st.capK||1));
  st.wt=Math.round(c.wt+S.wt);
  st.red=c.red+S.red;st.rpk=c.rpk+S.red*.6;
  st.boost=S.boost;st.tb=S.tb;st.sb=S.sb;st.heat=S.heat||1;st.pops=!!S.pops;st.lag=S.lag;st.nos=S.nos;st.shift=S.shift;
@@ -8016,6 +8029,9 @@ function perfSummary(build){const st=computeStats(build);const s=simulate(st);re
 function realTq(st){return dynoCurve(Object.assign({},st,{_k:0})).pkTq;}
 function perfIndex(st,s){return Math.max(100,Math.round(1000-(s.et-8)*70));}
 const classOf=pi=>pi>=900?'S':pi>=780?'A':pi>=660?'B':pi>=540?'C':'D';
+// V84: the parts a swapped engine needs to make full power
+const SWAP_SUPPORT=[['tires','Better tires',b=>!['stock','at','mt'].includes(optOf(b,'tires').id)],['clutch','Clutch upgrade',b=>optOf(b,'clutch').id!=='stock'],['trans','Gearbox or diff',b=>optOf(b,'trans').id!=='stock'||optOf(b,'diff').id!=='stock'],['fuel','Fuel system',b=>optOf(b,'fuel').id!=='stock'],['tune','Engine tune',b=>optOf(b,'tune').id!=='stock']];
+function swapSupport(b){return SWAP_SUPPORT.filter(s=>s[2](b)).map(s=>s[0]);}
 /* ===== Street Tuners · car artwork (side view, facing right) ===== */
 const BODIES={
  hatch:{len:4.2,wx:[17,82],sill:8,pts:[[0,13],[0.5,22],[3,30],[8,35],[30,38.5],[50,37.5],[57,34],[70,25.5],[86,22],[96,19],[100,15],[100,10],[96,8],[4,8]],win:[[10,33],[30,36.6],[48,35.8],[55,32.6],[63,26],[10,26]],pillar:[[33,36.4],[33,26]],door:[[33,8.5],[33,26],[64,26],[66,9]],hood:[70,86],tail:[0,22],head:[95,17.5],trunk:[3,30]},
@@ -8702,8 +8718,8 @@ SCREENS.dealer=()=>{
   +(S.active===k?'<button class="st-btn alt" disabled>DRIVING THIS</button>':own?'<button class="st-btn" data-act="drive" data-car="'+k+'">DRIVE THIS ONE</button>'+(k==='garage'?'':' <button class="st-btn alt" style="padding:8px 12px;font-size:13px" data-act="sellcar" data-car="'+k+'">SELL '+money(sellValue(k))+'</button>'):'<button class="st-btn go" data-act="buycar" data-car="'+k+'">BUY '+money(carPrice(k))+'</button>')+'</div>';}).join('')+'</div>';
  drawFn=t=>body.querySelectorAll('canvas[data-car]').forEach(c=>{const x=fitCanvas(c);showroom(x,c.width,c.height,t,{word:''});const k=c.dataset.car;carOnFloor(x,S.cars[k]||{car:k,parts:{},paint:{}},c.width,c.height,t);});
 };
-function sellValue(k){const b=S.cars[k];if(!b)return 0;let v=b.free?0:carPrice(k)*.6;const pre=CARS[k].preset||{};for(const sl in (b.owned||{}))for(const id of b.owned[sl]){if(pre[sl]===id)continue;const o=(SLOT[sl]&&SLOT[sl].opts.find(x=>x.id===id))||{};const paid=b.paid&&b.paid[sl+':'+id]!=null?b.paid[sl+':'+id]:(o.price||0);v+=paid*.5;}return Math.round(v/50)*50;}
-handlers.sellcar=d=>{if(d.car==='garage'||S.active===d.car||Object.keys(S.cars).length<2)return;const v=sellValue(d.car);const m=document.createElement('div');m.className='st-modal';m.innerHTML='<div class="st-card" style="max-width:440px;text-align:center"><h2 style="margin-top:0">Sell your '+CARS[d.car].name+'?</h2><p>You get <b style="color:#7dff9b">'+money(v)+'</b> ('+(S.cars[d.car]&&S.cars[d.car].free?'it was your free starter car, so you only get 50% of what you paid for its parts':'60% of the car, 50% of what you paid for its parts')+'). Its parts and paint go with it.</p><button class="st-btn go" data-act="sellyes" data-car="'+d.car+'">SELL IT</button> <button class="st-btn alt" onclick="this.closest(\'.st-modal\').remove()">KEEP IT</button></div>';body.appendChild(m);};
+function sellValue(k){const b=S.cars[k];if(!b)return 0;let v=b.free?1000:carPrice(k)*.6;const pre=CARS[k].preset||{};for(const sl in (b.owned||{}))for(const id of b.owned[sl]){if(pre[sl]===id)continue;const o=(SLOT[sl]&&SLOT[sl].opts.find(x=>x.id===id))||{};const paid=b.paid&&b.paid[sl+':'+id]!=null?b.paid[sl+':'+id]:(o.price||0);v+=paid*.6;}return Math.round(v/50)*50;}
+handlers.sellcar=d=>{if(d.car==='garage'||S.active===d.car||Object.keys(S.cars).length<2)return;const v=sellValue(d.car);const m=document.createElement('div');m.className='st-modal';m.innerHTML='<div class="st-card" style="max-width:440px;text-align:center"><h2 style="margin-top:0">Sell your '+CARS[d.car].name+'?</h2><p>You get <b style="color:#7dff9b">'+money(v)+'</b> ('+(S.cars[d.car]&&S.cars[d.car].free?'it was your free starter car: $1,000 for the car plus 60% of what you paid for its parts':'60% of the car and 60% of what you paid for its parts')+'). Its parts and paint go with it.</p><button class="st-btn go" data-act="sellyes" data-car="'+d.car+'">SELL IT</button> <button class="st-btn alt" onclick="this.closest(\'.st-modal\').remove()">KEEP IT</button></div>';body.appendChild(m);};
 handlers.sellyes=d=>{if(!S.cars[d.car]||S.active===d.car)return;const v=S.creative?0:sellValue(d.car);delete S.cars[d.car];S.cash+=v;save();top();toastST('💵 Sold for '+money(v)+'.');go('dealer');};
 /* saved builds: swap between a drag setup and a show setup in one click */
 handlers.builds=()=>{const b=cur();b.presets=b.presets||[null,null,null];const m=document.createElement('div');m.className='st-modal';
@@ -8761,17 +8777,17 @@ if(S.ladder==null)S.ladder=11;if(!S.dist)S.dist='quarter';if(!S.tree)S.tree='spo
 TROPHIES.push(['rt000','Perfect light','Cut a .000-.009 reaction time.'],['rt050','Sharp eye','React in under .050.'],['redlight','Too eager','Red light by leaving before green.'],['deep','Deep staged','Deep stage and win.'],
  ['wheelie','Wheels up','Pull a big wheelie off the line.'],['bracket','Dead on','Win a bracket race within .02 of your dial-in.'],['list5','Top five','Climb to #5 on The List.'],['list1','Number one','Beat #1 on The List.'],['chute','Pull the chute','Pop a parachute at the finish.'],['promod','Pro Mod','Buy the Pro Mod.'],['halfmile','Half-mile hero','Win a half-mile race.'],['collector5','Car collector','Own five cars at once.'],['new32','Fresh metal','Buy the Kei truck, Roadster, Rally Hatch or Gasser.'],['keiwin','Tiny but mighty','Win a race in the Kei Mini Truck.'],['junk','Junkyard dog','Buy a used part at the junkyard.']);
 const CREWS=[
- {name:'Parking Lot Rookies',theme:'jdm',lvl:0,et:[15.25,14.3],cash:340,col:'#5aa9ff',dist:'eighth',tree:'sport',racers:['Lil Turbo','Sk8r Sam','Minivan Mike','Doughnut Dee','Boss: Big Tim']},
- {name:'Midnight Tuners',theme:'jdm',lvl:2,et:[13.38,12.52],cash:1000,col:'#22c55e',dist:'eighth',tree:'sport',racers:['Kenji','Neon Nia','Drift Dave','Ricer Rex','Boss: Akira']},
- {name:'Mud Kings',theme:'lifted',lvl:3,et:[11.72,10.96],cash:1700,col:'#c9a227',dist:'quarter',tree:'sport',racers:['Bubba','Cletus','Mudflap Mo','Rooster','Boss: Big Earl']},
- {name:'Big Block Brotherhood',theme:'muscle',lvl:5,et:[10.26,9.6],cash:2350,col:'#ff8a2b',dist:'quarter',tree:'pro',racers:['Vinnie','Rocco','Big-Block Hal','Sally Six-Pack','Boss: Tony V8']},
- {name:'Neon Syndicate',theme:'any',lvl:8,et:[8.98,8.4],cash:2970,col:'#ff4fd8',dist:'quarter',tree:'pro',racers:['Ghost','Viper','Nova','Zero','Boss: The King']},
+ {name:'Parking Lot Rookies',theme:'jdm',lvl:0,et:[15.25,13.65],steps:[15.25, 14.85, 14.45, 14.05, 13.65],cash:220,rep:9.4,col:'#5aa9ff',dist:'eighth',tree:'sport',racers:['Lil Turbo', 'Sk8r Sam', 'Minivan Mike', '⭐ Doughnut Dee', 'Coupon Kyle', 'Learner Lucy', '⭐ Hubcap Hank', 'Fender Fred', 'Spoiler Sid', '⭐ Crash Cody', 'Muffler Moe', 'Tailgate Tess', '⭐ Parking Pete', 'Valet Vic', 'Boss: Big Tim']},
+ {name:'Midnight Tuners',theme:'jdm',lvl:2,et:[13.3,11.9],steps:[13.3, 12.95, 12.6, 12.25, 11.9],cash:650,rep:11.3,col:'#22c55e',dist:'eighth',tree:'sport',racers:['Kenji', 'Neon Nia', 'Drift Dave', '⭐ Ricer Rex', 'Yuki', 'Taro', '⭐ Boost Ben', 'Hachi', 'Rin', '⭐ Sideways Sora', 'Mika', 'Jin', '⭐ Redline Ren', 'Kazu', 'Boss: Akira']},
+ {name:'Mud Kings',theme:'lifted',lvl:3,et:[11.6,10.75],steps:[11.6, 11.35, 11.1, 10.9, 10.75],cash:1100,rep:15,col:'#c9a227',dist:'quarter',tree:'sport',racers:['Bubba', 'Cletus', 'Mudflap Mo', '⭐ Rooster', 'Skeeter', 'Dusty', '⭐ Big Wheel Wade', 'Hoss', 'Buckshot', '⭐ Swamp Sally', 'Tater', 'Jethro', '⭐ Lift Kit Luke', 'Boone', 'Boss: Big Earl']},
+ {name:'Big Block Brotherhood',theme:'muscle',lvl:5,et:[10.3,9.5],steps:[10.3, 10.1, 9.9, 9.7, 9.5],cash:1500,rep:79,col:'#ff8a2b',dist:'quarter',tree:'pro',racers:['Vinnie', 'Rocco', 'Big-Block Hal', '⭐ Sally Six-Pack', 'Carmine', 'Frankie', '⭐ Pistons Paulie', 'Sal', 'Joey Cams', '⭐ Hemi Hector', 'Nico', 'Gino', '⭐ Torque Tina', 'Bruno', 'Boss: Tony V8']},
+ {name:'Neon Syndicate',theme:'any',lvl:8,et:[9.1,8.4],steps:[9.1, 8.9, 8.75, 8.6, 8.4],cash:1900,rep:75,col:'#ff4fd8',dist:'quarter',tree:'pro',racers:['Ghost', 'Viper', 'Nova', '⭐ Zero', 'Pixel', 'Echo', '⭐ Static', 'Byte', 'Glitch', '⭐ Laser', 'Prism', 'Hex', '⭐ Neon Nyx', 'Cipher', 'Boss: The King']},
  // V74: five end-game crews after Neon Syndicate
- {name:'Chrome Kings',theme:'muscle',lvl:8,et:[8.34,8.1],cash:3000,col:'#c9ced4',dist:'quarter',tree:'pro',racers:['Duke','Shiny Steve','Pompadour Pat','Whitewall Wanda','Boss: The Chrome King']},
- {name:'Volt Gang',theme:'any',lvl:9,et:[8.04,7.81],cash:3800,col:'#2bd9ff',dist:'quarter',tree:'pro',racers:['Sparky','Ampere','Ohm Boy','Static Sue','Boss: High Voltage']},
- {name:'Track Day Elite',theme:'any',lvl:10,et:[7.75,7.53],cash:4700,col:'#ffd02b',dist:'quarter',tree:'pro',racers:['Lap Time Liam','Apex Ana','Carbon Carl','Paddock Pia','Boss: The Baron']},
- {name:'Blown & Injected',theme:'muscle',lvl:10,et:[7.47,7.26],cash:5800,col:'#e23b3b',dist:'quarter',tree:'pro',racers:['Blower Bob','Methanol Mel','Hat Trick','Big Pulley Paul','Boss: Supercharger Sam']},
- {name:'Pro Mod Legends',theme:'any',lvl:10,et:[7.21,7.0],cash:7000,col:'#7b4dff',dist:'quarter',tree:'pro',racers:['Wheelstand Wes','Two-Step Terry','Chute Charlie','Slick Nick','Boss: The Legend']}
+ {name:'Chrome Kings',theme:'muscle',lvl:8,et:[8.33,8.05],steps:[8.33, 8.26, 8.19, 8.12, 8.05],cash:1950,rep:83,col:'#c9ced4',dist:'quarter',tree:'pro',racers:['Duke', 'Shiny Steve', 'Pompadour Pat', '⭐ Whitewall Wanda', 'Greaser Gus', 'Polish Pam', '⭐ Fins Freddie', 'Dolly', 'Buddy', '⭐ Hot Rod Harley', 'Jukebox Joe', 'Peggy Sue', '⭐ Tailfin Ted', 'Elvis Jr.', 'Boss: The Chrome King']},
+ {name:'Volt Gang',theme:'any',lvl:9,et:[7.85,7.65],steps:[7.85, 7.8, 7.75, 7.7, 7.65],cash:2450,rep:140,col:'#2bd9ff',dist:'quarter',tree:'pro',racers:['Sparky', 'Ampere', 'Ohm Boy', '⭐ Static Sue', 'Watt', 'Joule', '⭐ Coil', 'Fuse', 'Diode', '⭐ Kilowatt Kim', 'Circuit', 'Charge', '⭐ Megawatt Max', 'Relay', 'Boss: High Voltage']},
+ {name:'Track Day Elite',theme:'any',lvl:10,et:[7.6,7.4],steps:[7.6, 7.55, 7.5, 7.45, 7.4],cash:2700,rep:155,col:'#ffd02b',dist:'quarter',tree:'pro',racers:['Lap Time Liam', 'Apex Ana', 'Carbon Carl', '⭐ Paddock Pia', 'Chicane Chris', 'Pit Lane Pat', '⭐ Pole Position Paz', 'Slipstream Sam', 'Kerb Kate', '⭐ Hairpin Hugo', 'Grid Greta', 'Sector Sid', '⭐ Fastest Lap Fiona', 'Podium Pete', 'Boss: The Baron']},
+ {name:'Blown & Injected',theme:'muscle',lvl:10,et:[7.2,7.08],steps:[7.2, 7.17, 7.14, 7.11, 7.08],cash:3100,rep:150,col:'#e23b3b',dist:'quarter',tree:'pro',racers:['Blower Bob', 'Methanol Mel', 'Hat Trick', '⭐ Big Pulley Paul', 'Belt Drive Bev', 'Nitro Ned', '⭐ Overdrive Olly', 'Burst Plate Bill', 'Scoop Sue', '⭐ Fuel Pump Fran', 'Header Hank', 'Injector Ike', '⭐ Boost Boss Bonnie', 'Rotor Ray', 'Boss: Supercharger Sam']},
+ {name:'Pro Mod Legends',theme:'any',lvl:10,et:[7.05,6.92],steps:[7.05, 7.02, 6.99, 6.96, 6.92],cash:3600,rep:150,col:'#7b4dff',dist:'quarter',tree:'pro',racers:['Wheelstand Wes', 'Two-Step Terry', 'Chute Charlie', '⭐ Slick Nick', 'Tube Chassis Tia', 'Burnout Barry', '⭐ Christmas Tree Cass', 'Staging Stu', 'Eliminator Eli', '⭐ Quarter Queen', 'Dragstrip Drew', 'Top Speed Tom', '⭐ Record Holder Rae', 'Final Round Finn', 'Boss: The Legend']}
 ];
 const CREW_CARS=[['kei','hatch','van','hatch','coupe'],['coupe','hatch','coupe','sedan','sedan'],['pickup','suv','pickup','suv','pickup'],['muscle','wagon','muscle','sedan','muscle'],['sedan','muscle','coupe','gt','gt'],['gasser','muscle','gasser','muscle','gasser'],['ev','ev','rally','ev','ev'],['gt','rally','gt','gt','gt'],['gasser','muscle','gasser','muscle','promod'],['promod','promod','promod','promod','promod']];
 const LADDER=[
@@ -8784,10 +8800,11 @@ function aiDriver(o,skill,rtMean,redP){o.skill=skill;o.rtMean=rtMean;o.redP=redP
 function crewOpp(ci,ri){
  const key=ci+'-'+ri;if(oppCache[key])return oppCache[key];
  const C=CREWS[ci];// V76: the first 25 races go up in steps. Racer 1 is a warm-up, racers 2-4 share a step, the boss is the next step. So you need an upgrade every 2-3 races.
- const target=ci<5?(ri===0?(ci===0?C.et[0]+.5:CREWS[ci-1].et[1]):ri<4?C.et[0]:C.et[1]):C.et[0]+(C.et[1]-C.et[0])*(ri/(C.racers.length-1));const skill=ci===0?.88+ri*.02:Math.min(.995,.93+ri*.015+ci*.012);
- const best=pickBuild(5000+ci*400+ri*37,C.theme==='any'?null:C.theme,CREW_CARS[ci][ri],C.lvl,target,.97);
+ // V85: 15 members. #1-3 warm-up (last boss speed), then a step up at each star member (#4, #7, #10, #13) and at the boss (#15).
+ const STEPI=[0,0,0,1,1,1,2,2,2,3,3,3,4,4,5],si=STEPI[ri]||0;const target=si===0?(ci===0?15.75:CREWS[ci-1].steps[4]):C.steps[si-1];const mini=ri===3||ri===6||ri===9||ri===12;const skill=ci===0?Math.min(.96,.86+ri*.007):Math.min(.995,.93+ri*.005+ci*.012);
+ const best=pickBuild(5000+ci*400+ri*37,C.theme==='any'?null:C.theme,CREW_CARS[ci][ri%CREW_CARS[ci].length],C.lvl,target,.97);
  const boss=ri===C.racers.length-1;
- const o=aiDriver({name:C.racers[ri],crew:ci,idx:ri,boss,build:best.b,cash:Math.round(C.cash*(1+ri*.25)*(boss?2.2:1)),rep:Math.round((30+ri*12)*(ci+1)*(boss?2:1)),dist:C.dist,tree:C.tree},skill,.05+(1-skill)*2.5+(4-ci)*.03+(ci===0?.12:0),ci===0?.02:.01+(1-skill)*.15);
+ const o=aiDriver({name:C.racers[ri],crew:ci,idx:ri,boss,build:best.b,mini,cash:Math.round(C.cash*(1+ri*.06)*(mini?1.6:1)*(boss?2.5:1)/5)*5,rep:Math.round(C.rep*(1+ri*.05)*(mini?1.5:1)*(boss?3:1)),dist:C.dist,tree:C.tree},skill,.05+(1-skill)*2.5+Math.max(0,4-ci)*.03+(ci===0?.12:0),ci===0?.02:.01+(1-skill)*.15);
  o.st=computeStats(o.build);tuneOpp(o,target);o.sum=simulate(o.st,{skill:o.skill});o.pi=perfIndex(o.st,o.sum);
  return oppCache[key]=o;
 }
@@ -8822,7 +8839,7 @@ SCREENS.race=()=>{
  for(let p=10;p>=1;p--){const mine=p===pos;const o=ladderOpp(p);const can=p===next;
   h+='<div style="background:'+(mine?'#3a2f10':'#18202a')+';border-radius:10px;padding:7px;border:1px solid '+(can?'#ffd02b':'#27323e')+'"><b>'+(p>pos?'✅ ':'')+(mine?'⭐ YOU (#'+p+')':escH(o.name))+'</b>'+(mine?'':'<div style="font-size:12px;color:#aab6c3">'+escH(CARS[o.build.car].name)+' '+clsBadge(o.pi)+'</div><div style="font-size:12px;color:#7dff9b">Win '+money(o.cash)+'</div>')+(can?'<button class="st-btn" style="margin-top:6px;padding:6px 10px;font-size:12px" data-act="callout" data-p="'+p+'">CALL OUT</button>':'')+'</div>';}
  h+='</div></div>';if(level()<2||S.creative)h=h.slice(0,hL);
- if(!S.creative)CREWS.forEach((C,ci)=>{if(ci>=5&&!(S.crews[4]>=CREWS[4].racers.length))return;const unlocked=ci===0||S.crews[ci-1]>=CREWS[ci-1].racers.length;const beaten=S.crews[ci];
+ if(!S.creative)CREWS.forEach((C,ci)=>{if(ci>=5&&!S.surprise74&&!(S.crews[4]>=CREWS[4].racers.length))return;const unlocked=ci===0||S.crews[ci-1]>=CREWS[ci-1].racers.length;const beaten=S.crews[ci];
   h+='<div class="st-card" style="margin:10px 16px;border-color:'+(unlocked?C.col:'#2c3742')+';opacity:'+(unlocked?1:.5)+'"><b style="font-size:19px;color:'+C.col+'">'+(beaten>=C.racers.length?'👑 ':unlocked?'':'🔒 ')+C.name+'</b> <span class="st-pill">'+beaten+' / '+C.racers.length+' beaten</span> <span class="st-pill">'+DISTS[C.dist].name+' · '+TREES[C.tree].name+'</span>'
   +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px">'+C.racers.map((n,ri)=>{const st=ri<beaten?'done':ri===beaten&&unlocked?'next':'lock';
    let extra='';if(st!=='lock'){const o=crewOpp(ci,ri);extra='<div style="font-size:12px;color:#aab6c3">'+escH(CARS[o.build.car].name)+' '+clsBadge(o.pi)+' · '+DISTS[C.dist].short+' mile about '+(+simulate(o.st,{dist:DISTS[C.dist].m,skill:o.skill}).et).toFixed(2)+'s</div><div style="font-size:12px;color:#7dff9b">Win '+money(o.cash)+'</div>';}
@@ -9158,7 +9175,7 @@ function showSlip(R,res){
  +(res.reward?'<div style="font-size:22px;font-weight:900;color:#7dff9b;margin:10px 0">+'+money(res.reward)+' · +'+res.rep+' rep'+(res.rematch?' (rematch pays '+res.rematch+'%, less every time)':'')+(res.autoHalf?' (half pay with auto-drive)':'')+(res.proBonus?' (+25% Pro controls)':'')+'</div>':res.daily?'<div style="font-size:22px;font-weight:900;color:#7dff9b;margin:10px 0">+$600 · +100 rep</div>':'<div style="margin:10px 0;color:#aab6c3">+'+res.rep+' rep'+(R.arg.daily&&!res.daily?' · Daily target: under '+S.daily.target+'s. Try again!':'')+'</div>')
  +(res.champ?'<div style="font-size:20px;font-weight:900;color:#ffd02b;margin-bottom:8px">+'+money(R.arg.tour.prize)+' champion prize · +250 rep</div>':'')
  +(res.newGhost?'<div style="margin-bottom:8px">👻 Personal best saved. Race your ghost in your next test run.</div>':'')+(res.carBest?'<div style="margin-bottom:8px;color:#ffd02b;font-weight:800">🏆 New best '+DISTS[R.dist].name+' time for your '+escH(CARS[R.b.car].name)+'!</div>':'')
- +(res.boss&&R.arg.crew?'<div style="font-size:16px;margin-bottom:8px">'+(R.arg.crew[0]===4?'🎁 You beat all 25 races… but wait. Something is coming…':R.arg.crew[0]<CREWS.length-1?'You unlocked the <b>'+CREWS[R.arg.crew[0]+1].name+'</b>!':'You are the King of the Streets!')+'</div>':'')
+ +(res.boss&&R.arg.crew?'<div style="font-size:16px;margin-bottom:8px">'+(R.arg.crew[0]===4?'🎁 You beat all 75 races… but wait. Something is coming…':R.arg.crew[0]<CREWS.length-1?'You unlocked the <b>'+CREWS[R.arg.crew[0]+1].name+'</b>!':'You are the King of the Streets!')+'</div>':'')
  +(tips.length?'<div style="color:#cbd5df;font-size:14px;margin-bottom:10px;text-align:left">'+tips.slice(0,3).map(t=>'💡 '+t).join('<br>')+'</div>':'')
  +'</div></div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+(res.nextRound?'<button class="st-btn go" data-act="tournext">NEXT ROUND ▶</button>':'<button class="st-btn go" data-act="again">'+(R.arg.tour?'NEW TOURNAMENT':R.arg.opp&&R.arg.opp.quick?'NEW OPPONENT':'RACE AGAIN')+'</button>'+nextRaceBtn(R)+(R.op&&!R.arg.tour&&!R.arg.bracket&&!R.arg.sb?'<button class="st-btn go" data-act="rematch">🔁 REMATCH</button>':''))+(R.rep&&R.rep.length>5?'<button class="st-btn" data-act="replay">▶ REPLAY</button>':'')+(res.up?'<button class="st-btn" style="background:#ffd02b;box-shadow:0 4px 0 #b08d14" data-act="gobuy" data-s="'+res.up.slot+'" data-o="'+res.up.id+'">🔧 UPGRADE: '+escH(res.up.name)+'</button>':'')+'<button class="st-btn" data-nav="race">RACE MENU</button><button class="st-btn alt" data-nav="garage">GARAGE</button></div></div>';
  body.appendChild(m);
@@ -11035,7 +11052,7 @@ function showSurprise(){const m=document.createElement('div');m.className='st-mo
   +'<div class="st-card" style="max-width:560px;text-align:center;border:2px solid #ff8a2b">'
   +'<div style="font-size:60px;line-height:1;animation:stSurPop .7s both">🎁</div>'
   +'<div style="font-size:40px;font-weight:900;letter-spacing:2px;color:#ff8a2b;animation:stSurPop .7s .15s both">SURPRISE!</div>'
-  +'<div style="font-size:19px;font-weight:800;margin:4px 0 10px">You beat all 25 races… so here are <span style="color:#ffd02b">25 MORE</span>.</div>'
+  +'<div style="font-size:19px;font-weight:800;margin:4px 0 10px">You beat all 75 races… so here are <span style="color:#ffd02b">75 MORE</span>.</div>'
   +'<div style="display:grid;gap:6px;text-align:left">'+crews+'</div>'
   +'<div style="margin-top:12px;color:#cbd5df;font-size:14px;text-align:left;background:#101820;border-radius:10px;padding:8px 12px">🔧 <b>New PRO parts</b> unlock in the shop as you level up: '+pro.map(o=>escH(o.name)).join(', ')+'.</div>'
   +'<button class="st-btn go" data-go style="margin-top:14px;min-width:200px">LET\'S RACE</button></div>';
@@ -11115,6 +11132,36 @@ function drawDigiDash(ck,R,t){const x=ck.clc.getContext('2d'),W=1024,H=400,me=R.
  if(st.nos){x.fillStyle=me.nosOn?'#b28cff':(me.nosLeft>0?'#3a2a66':'#222');x.fillRect(W*.04,H*.4,W*.08,H*.09);x.fillStyle='#fff';x.textAlign='center';x.font='800 '+(H*.05|0)+'px Arial';x.fillText('N2O',W*.08,H*.465);}
  ck.clt.needsUpdate=true;}
 {const _dc=drawCluster;drawCluster=function(ck,R,t){const gid=(R&&R.b?optOf(R.b,'gauges').id:ck.gid)||'stock';if(gid==='digi')return drawDigiDash(ck,R,t);return _dc(ck,R,t);/* V83: stock and gauge pod keep the full dash (shift lights, shift zones, tire and boost dials) */};}
+
+/* ---------------- V84: engine swaps need supporting mods ---------------- */
+try{const sw=SLOTS.find(s=>s.id==='swap');sw.opts.forEach(o=>{if(o.base&&!/supporting mods/.test(o.info||''))o.info=(o.info?o.info+' ':'')+'By itself it only adds a little power. Each supporting mod unlocks more: better tires, a clutch, a gearbox or diff, a fuel system and a tune.';});}catch(e){}
+function swapNotice(){try{const b=cur();if(!b||optOf(b,'swap').id==='stock'||CARS[b.car].ev)return '';const have=swapSupport(b);if(have.length>=5)return '<div class="st-card" style="margin:10px 16px;border:1px solid #22c55e">🔧 <b>'+escH(optOf(b,'swap').name)+'</b> is making <b style="color:#22c55e">100%</b> power. All 5 supporting mods are in.</div>';
+ const pct=Math.round(Math.min(1,.05+.19*have.length)*100);const miss=SWAP_SUPPORT.filter(s=>!have.includes(s[0])).map(s=>s[1]);
+ return '<div class="st-card" style="margin:10px 16px;border:2px solid #ffd02b">🔧 <b>'+escH(optOf(b,'swap').name)+'</b> is only making <b style="color:#ffd02b">'+pct+'%</b> of its extra power ('+have.length+' of 5 supporting mods). Add: <b>'+miss.join(', ')+'</b>.</div>';}catch(e){return '';}}
+function swapNoticeUpd(){try{const old=document.getElementById('stSwapN');if(old)old.remove();if(screen!=='garage'&&screen!=='dyno')return;const n=swapNotice();if(!n)return;const w='<div id="stSwapN">'+n+'</div>';const h=body.querySelector('.st-h');if(h)h.insertAdjacentHTML('afterend',w);else body.insertAdjacentHTML('afterbegin',w);}catch(e){}}
+{const _g=go;go=function(s,a){const r=_g(s,a);swapNoticeUpd();return r;};}
+{const _r=renderShop;renderShop=function(...a){const r=_r(...a);swapNoticeUpd();return r;};}
+
+/* ---------------- V85: car tiers, rep level to buy, trade-ins ---------------- */
+{const _rb=randomBuild;randomBuild=function(...a){window.__noTier=1;try{return _rb(...a);}finally{window.__noTier=0;}};}
+function tierBadge(k){const T=carTier(k);return '<span style="background:'+T.col+';color:#111;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:900">'+T.name.toUpperCase()+' · parts up to Lv '+T.max+'</span>';}
+{const _b=handlers.buycar;handlers.buycar=d=>{const T=carTier(d.car);if(!S.creative&&level()<T.rep){toastST('🔒 You need Rep level '+T.rep+' to buy a '+T.name+' car. Keep racing!');return;}_b(d);};}
+handlers.tradebuy=d=>{const old=S.active,T=carTier(d.car);if(!old||!S.cars[old]||old==='garage'||S.cars[d.car])return;if(!S.creative&&level()<T.rep){toastST('🔒 You need Rep level '+T.rep+' to buy a '+T.name+' car.');return;}
+ const v=S.creative?0:sellValue(old),p=carPrice(d.car);if(!S.creative&&S.cash+v<p){toastST('Not enough: you have '+money(S.cash)+' + '+money(v)+' trade-in, the '+CARS[d.car].name+' costs '+money(p)+'.');return;}
+ const m=document.createElement('div');m.className='st-modal';m.innerHTML='<div class="st-card" style="max-width:460px;text-align:center"><h2 style="margin-top:0">Trade in your '+escH(CARS[old].name)+'?</h2><p>You get <b style="color:#7dff9b">'+money(v)+'</b> for it, then buy the <b>'+escH(CARS[d.car].name)+'</b> for '+money(p)+'.<br>You pay <b>'+money(Math.max(0,p-v))+'</b>. Your old car, its parts and paint are gone.</p><button class="st-btn go" data-act="tradeyes" data-car="'+d.car+'">TRADE IN</button> <button class="st-btn alt" onclick="this.closest(\'.st-modal\').remove()">CANCEL</button></div>';body.appendChild(m);};
+handlers.tradeyes=d=>{const old=S.active;if(!old||!S.cars[old]||S.cars[d.car])return;const v=S.creative?0:sellValue(old),p=carPrice(d.car);if(!S.creative&&S.cash+v<p)return;
+ document.querySelectorAll('.st-modal').forEach(x=>x.remove());S.cash+=v;delete S.cars[old];S.active=null;if(!spend(p)){S.cash-=v;return;}S.cars[d.car]=newCar(d.car);S.active=d.car;save();top();toastST('🚗 Traded in! Enjoy your '+CARS[d.car].name+'.');go('garage');};
+{const _d=SCREENS.dealer;SCREENS.dealer=function(a){_d(a);try{body.querySelectorAll('.st-card').forEach(card=>{const c=card.querySelector('canvas[data-car]');if(!c)return;const k=c.dataset.car;if(!CARS[k]||k==='garage')return;const T=carTier(k);const h=card.querySelector('h3');if(h)h.insertAdjacentHTML('afterend','<div style="margin:2px 0 4px">'+tierBadge(k)+'</div>');
+  const buy=card.querySelector('[data-act=buycar]');if(buy&&!S.creative){if(level()<T.rep){buy.disabled=true;buy.textContent='🔒 REP LEVEL '+T.rep+' · '+money(carPrice(k));}
+   else if(S.active&&S.cars[S.active]&&S.active!=='garage'){buy.insertAdjacentHTML('afterend',' <button class="st-btn" style="padding:8px 12px;font-size:13px" data-act="tradebuy" data-car="'+k+'">TRADE IN '+escH(CARS[S.active].name)+' (+'+money(sellValue(S.active))+')</button>');}}});
+ const sub=body.querySelector('.st-sub');if(sub)sub.insertAdjacentHTML('afterend','<div class="st-card" style="margin:8px 16px;font-size:14px;color:#cbd5df">🚗 <b>Car tiers:</b> every car can only take parts up to its tier\'s level. When your car maxes out, trade it in for a faster tier. '+CAR_TIERS.map(T=>'<span style="color:'+T.col+';font-weight:800">'+T.name+'</span> (parts Lv '+T.max+', buy at Rep '+T.rep+')').join(' · ')+'</div>');}catch(e){console.warn('dealer',e);}};}
+// Garage: tell the player when their car is maxed out
+function maxedNotice(){try{const b=cur();if(!b||S.creative)return '';const T=carTier(b.car);let locked=0;SLOTS.forEach(sl=>sl.opts.forEach(o=>{if(o.lvl&&o.lvl>T.max&&!partOk({car:b.car,parts:{},owned:{}},sl.id,Object.assign({},o,{lvl:0})))locked++;}));
+ const stc=computeStats(b);if(stc.capped){const nx2=CAR_TIERS[CAR_TIERS.indexOf(T)+1];return '<div id="stTierN" class="st-card" style="margin:10px 16px;border:2px solid #ef4444;font-size:14px">🔒 <b>MAXED OUT.</b> Your '+escH(CARS[b.car].name)+'\'s chassis can only put down <b>'+CAR_HPCAP[b.car]+' hp</b> (your parts make '+stc.hpRaw+' hp), so more power won\'t make it faster. Trade it in for a <b style="color:'+(nx2?nx2.col:'#fff')+'">'+(nx2?nx2.name:'faster')+'</b> car in <b>🚗 Cars</b>!</div>';}
+ if(T.max>=10)return '';const nx=CAR_TIERS[CAR_TIERS.indexOf(T)+1];return '<div id="stTierN" class="st-card" style="margin:10px 16px;border:1px solid '+T.col+';font-size:14px">'+tierBadge(b.car)+' Your <b>'+escH(CARS[b.car].name)+'</b> can take parts up to <b>Level '+T.max+'</b>. Bigger parts (🔒) need a <b style="color:'+nx.col+'">'+nx.name+'</b> car or better. Trade up in <b>🚗 Cars</b> when you hit the limit.</div>';}catch(e){console.warn('maxedNotice',e&&e.message);return '';}}
+function tierNoticeUpd(){try{const o=document.getElementById('stTierN');if(o)o.remove();if(screen!=='garage')return;const n=maxedNotice();if(n){const sw=document.getElementById('stSwapN');const h=body.querySelector('.st-h');if(sw)sw.insertAdjacentHTML('afterend',n);else if(h)h.insertAdjacentHTML('afterend',n);else body.insertAdjacentHTML('afterbegin',n);}}catch(e){console.warn('tierUpd',e&&e.message);}}
+{const _g=go;go=function(s,a){const r=_g(s,a);tierNoticeUpd();return r;};}
+{const _r=renderShop;renderShop=function(...a){const r=_r(...a);tierNoticeUpd();return r;};}
 })();
 
 </script>
@@ -11402,7 +11449,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
 // stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
-const WW_BUILD=+'83'||0;let wwOutdated=false;
+const WW_BUILD=+'85'||0;let wwOutdated=false;
 async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
  if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
   d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
@@ -11411,6 +11458,10 @@ setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEven
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
+
+
 
 
 
