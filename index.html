@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V78</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V79</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,7 +3018,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V78</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V79</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -8749,7 +8749,7 @@ handlers.music=()=>toggleMusic();
    timeslip with reaction time, 60 ft, 330 ft, 1/8, 1000 ft, 1/4 and trap speeds.
    Modes: crews, The List (top 10 ladder), heads-up quick race, bracket racing with dial-ins, tournaments, test & tune. */
 const DISTS={eighth:{m:201.17,name:'1/8 mile',short:'⅛'},quarter:{m:402.34,name:'1/4 mile',short:'¼'},half:{m:804.67,name:'1/2 mile',short:'½'}};
-const TREES={sport:{name:'Sportsman tree',desc:'Three ambers light half a second apart, then the green half a second later.'},pro:{name:'Pro tree',desc:'All three ambers flash at once and the green comes 0.4 seconds later.'}};
+const TREES={sport:{name:'Sportsman tree',desc:'Three ambers light half a second apart, then the green half a second later.'},pro:{name:'Pro tree',desc:'The three ambers light one by one at a random speed, so you cannot guess the green. Watch and react!'}};
 const TRACKS=[
  {id:'prep',name:'Prepped strip',mu:1.06,temp:[88,104],desc:'Fresh traction compound. Sticky and fast.'},
  {id:'night',name:'Cool night',mu:1.02,temp:[58,72],desc:'Cold track. Do a longer burnout to get heat in the tires.'},
@@ -8980,7 +8980,7 @@ function coachTick(R,btn){const el=body.querySelector('#stCoach');if(!el||el.sty
   sub='Do it every gear. Too early bogs, too late hits the limiter.'+(st.nos&&!R.nosUsed?K(' Tap N2O for a boost!',' Press N for nitrous!'):'');}
  else if(R.treeAt){n=5;glow=btn.launch;col='#22c55e';
   msg=K('Keep holding GAS · tap LAUNCH on GREEN!','Keep holding SPACE · press ENTER (or ↑) on GREEN!');
-  sub=R.tree==='flash'?'Flashlight start: no countdown. Go the instant the flashlight flashes.':R.tree==='pro'?'Pro tree: all three yellows flash at once, then green right after.':'The three yellows count down. Go as the GREEN lights up.';if(R.tree==='flash')msg=K('Keep holding GAS · tap LAUNCH when the light flashes!','Keep holding SPACE · press ENTER (or ↑) when the light flashes!');}
+  sub=R.tree==='flash'?'Flashlight start: no countdown. Go the instant the flashlight flashes.':R.tree==='pro'?'Pro tree: the yellows light up one by one at a random speed. Wait for the GREEN!':'The three yellows count down. Go as the GREEN lights up.';if(R.tree==='flash')msg=K('Keep holding GAS · tap LAUNCH when the light flashes!','Keep holding SPACE · press ENTER (or ↑) when the light flashes!');}
  else if(me.stg>=2){n=4;glow=btn.gas;
   if(inBand){msg='Perfect revs! Hold it there.';sub='The tree will drop any second. Get ready to launch.';col='#22c55e';}
   else if(me.rpm>R.band[1]){msg=K('Too many revs! Ease off GAS a little','Too many revs! Ease off SPACE a little');sub='Get the needle back into the GREEN launch zone.';col='#ef4444';}
@@ -9050,7 +9050,7 @@ function tick(R,dt){
  const ready=me.stg>=2&&(!op||op.stg>=2)&&me.x>=me.target-.01&&(!op||op.x>=op.target-.01);
  if(ready&&!R.stagedAt)R.stagedAt=R.t;
  const revOk=!R.coach||S.auto||st.ev||(me.rpm>=R.band[0]&&me.rpm<=R.band[1])||R.t-R.stagedAt>7;
- if(ready&&!R.armAt&&revOk&&(!R.online||R.online.host)){R.armAt=R.t+(R.coach?.9:.6)+Math.random()*1.1;if(R.online){if(R.tree==='flash'&&!R.flashG)R.flashG=.9+Math.random()*1.8;NET.send('tree',{d:R.armAt-R.t,g:R.flashG});}}
+ if(ready&&!R.armAt&&revOk&&(!R.online||R.online.host)){R.armAt=R.t+(R.coach?.9:.6)+Math.random()*(R.tree==='pro'?2:1.1);if(R.online){if(R.tree==='flash'&&!R.flashG)R.flashG=.9+Math.random()*1.8;NET.send('tree',{d:R.armAt-R.t,g:R.flashG,p:R.tree==='pro'?proGaps(R):null});}}
  if(R.armAt&&!R.treeAt&&R.t>=R.armAt)startTree(R);
  if(R.treeAt){for(const [green,key] of [[R.meGreen,'_bm'],[R.opGreen,'_bo']]){const lit=treeLit(R,green);const n=lit.slice(0,3).filter(Boolean).length+(lit[3]?10:0);if(n!==R[key]){if(key==='_bm'||!R.bracket){if(lit[3])beep(true);else if(n>(R[key]||0))beep(false);}R[key]=n;}}}
  // ---- physics for launched cars ----
@@ -9086,11 +9086,13 @@ function tick(R,dt){
   if((!op||op.rec.fin)&&!R.res&&R.t-R.finT>1.4)finishRace(R);
  }
 }
-function startTree(R){R.treeAt=R.t;const g=R.tree==='pro'?.4:R.tree==='flash'?(R.flashG||(R.flashG=.9+Math.random()*1.8)):1.5;let mh=0,oh=0;
+// V79: the pro tree (later races) now builds up: the three yellows light one by one with random gaps, so you can't time the green.
+function proGaps(R){if(!R.proG)R.proG=[0,0,0].map(()=>+(.3+Math.random()*.7).toFixed(3));return R.proG;}
+function startTree(R){R.treeAt=R.t;const g=R.tree==='pro'?proGaps(R).reduce((a,b)=>a+b,0):R.tree==='flash'?(R.flashG||(R.flashG=.9+Math.random()*1.8)):1.5;let mh=0,oh=0;
  if(R.bracket){const d=R.bracket.dial-R.bracket.opDial;if(d<0)mh=-d;else oh=d;}
  R.meGreen=R.treeAt+g+mh;R.opGreen=R.treeAt+g+oh;if(R.phase!=='race')R.phase='tree';}
 // Which tree bulbs are lit in a lane: [amber1, amber2, amber3, green]
-function treeLit(R,green){if(!R.treeAt||!green)return [0,0,0,0];const t=R.t-green;if(R.tree==='flash')return [0,0,0,0];if(t>=0)return [0,0,0,1];if(R.tree==='pro')return [1,1,1,0];return [t>=-1.5,t>=-1,t>=-.5,0];}
+function treeLit(R,green){if(!R.treeAt||!green)return [0,0,0,0];const t=R.t-green;if(R.tree==='flash')return [0,0,0,0];if(t>=0)return [0,0,0,1];if(R.tree==='pro'){const p=proGaps(R);return [1,t>=-(p[1]+p[2]),t>=-p[2],0];}return [t>=-1.5,t>=-1,t>=-.5,0];}
 function me_held(R){return R.me.held||S.auto;}
 function smoke(x,amt,far,burn){return {x,y:.2,vx:burn?-2-Math.random()*4:-1-Math.random()*3,vy:.4+Math.random()*(burn?1.4:.8),r:.4+Math.random()*.6,a:.35+amt*.4,far:!!far,life:0};}
 function stepParts(R,dt){for(const p of R.parts){p.life+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*1.6;p.a-=dt*.3;}R.parts=R.parts.filter(p=>p.a>0).slice(-320);}
@@ -9681,7 +9683,7 @@ NET.on('acc',m=>{netPeerTake(m.p);ON.sent=null;if(NET.isHost&&netCrOk())netStart
 NET.on('no',m=>{ON.sent=null;toastST('🌐 '+(m&&m.cr?netCrMsg():m&&m.bet?(ON.peer?ON.peer.name:'Your friend')+' does not have enough money for that bet.':m&&m.nocar?(ON.peer?ON.peer.name:'Your friend')+' has not picked a Street Tuners car yet.':(ON.peer?ON.peer.name:'Your friend')+' said not now.'));if(screen==='online')go('online');});
 NET.on('start',m=>{netPeerTake(m.p);netRun(m);});
 NET.on('rs',m=>{if(RACE&&RACE.online){RACE.rem=m;RACE.rem.at=performance.now();}});
-NET.on('tree',m=>{if(RACE&&RACE.online&&!RACE.online.host&&!RACE.armAt){RACE.armAt=RACE.t+Math.max(.1,m.d);if(m.g)RACE.flashG=m.g;}});
+NET.on('tree',m=>{if(RACE&&RACE.online&&!RACE.online.host&&!RACE.armAt){RACE.armAt=RACE.t+Math.max(.1,m.d);if(m.g)RACE.flashG=m.g;if(m.p)RACE.proG=m.p;}});
 NET.on('fin',m=>{if(RACE&&RACE.online)netOppFin(RACE,m.rec,m.red);});
 NET.on('rq',()=>{if(RACE&&RACE.online&&!RACE.res)netOppGone(RACE,(ON.peer?ON.peer.name:'Your friend')+' quit the race.');});
 /* invite while Street Tuners is closed (in the repair shop or on the menu) */
@@ -11354,7 +11356,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
 // stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
-const WW_BUILD=+'78'||0;let wwOutdated=false;
+const WW_BUILD=+'79'||0;let wwOutdated=false;
 async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
  if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
   d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
@@ -11363,6 +11365,8 @@ setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEven
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
