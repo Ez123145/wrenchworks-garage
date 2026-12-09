@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V88</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V89</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,7 +3018,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V88</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V89</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -8850,7 +8850,7 @@ SCREENS.race=()=>{
 };
 handlers.rset=d=>{S[d.k]=d.v;save();go('race');};
 handlers.ctl=()=>{};
-function coachOn(){return S.coach!==undefined?!!S.coach:(S.wins||0)<5;}
+function coachOn(){return S.coach===true;}// V89: race coach is off unless you turn it on in Settings
 handlers.coach=()=>{S.coach=!coachOn();save();toastST(S.coach?'🎓 Race coach on. It walks you through every step of a race.':'Race coach off.');if(screen==='settings')go('settings');else if(screen==='race'&&!RACE)go('race');else{const c=body.querySelector('#stCoach');if(c)c.style.display=S.coach?'':'none';}};
 handlers.pix=d=>{S.pixel=d.v==='1';save();go('race');};
 handlers.quick=()=>go('racego',{opp:quickOpp()});
@@ -9534,7 +9534,7 @@ const anyCar=f=>Object.values(S.cars||{}).some(f);
 const GUIDE=[
  {id:'car',title:'Pick your first car',how:'Look at the three starter cars and tap PICK THIS CAR under the one you like. It is free.',check:()=>!!S.active,cash:0},
  {id:'gorace',title:'Go to the drag race',how:'Tap 🏁 Race at the top of the screen (or tap SHOW ME). That is where you race other cars for cash.',go:'race',nav:'race',check:()=>!!(S.seen&&S.seen.raceScreen)||(S.wins||0)>=1,cash:0},
- {id:'race1',title:'Win your first street race',how:'Under Parking Lot Rookies, tap RACE on the first racer. The race coach at the top of the screen tells you exactly what to press: burnout, roll up, stage, rev, launch on green, then shift. A win pays your first Street cash.',go:'race',hl:'[data-act=crewrace]',check:()=>(S.wins||0)>=1,cash:0},
+ {id:'race1',title:'Win your first street race',how:'Under Parking Lot Rookies, tap RACE on the first racer. Burnout, roll up, stage, rev, launch on green, then shift. Stuck? Turn on 🎓 Race coach in ⚙️ Settings and it tells you exactly what to press. A win pays your first Street cash.',go:'race',hl:'[data-act=crewrace]',check:()=>(S.wins||0)>=1,cash:0},
  {id:'part',title:'Buy your first upgrade',how:'Open the Garage. A cheap first mod: on the Weight reduction tab, tap Spare tire delete, then BUY. Less weight means a quicker car. Save up for engine parts next.',go:'garage',cat:'weight',hl:'[data-act=opt][data-s=spare][data-o=del]',check:()=>!!(S.trophies&&S.trophies.firstmod),cash:100},
  {id:'tires',title:'Launch with your tires in the GREEN',how:'In a race, hold BURNOUT and watch the TIRE TEMP gauge. Stop when the needle sits in the small green zone, then roll up. Green tires give full grip.',go:'race',hl:'[data-act=crewrace]',check:()=>!!(S.seen&&S.seen.greenLaunch),cash:100},
  {id:'shift',title:'Hit a perfect shift',how:'Shift while the needle is inside the small green zone on the shift bar. Too early bogs the engine, too late hits the limiter.',go:'race',hl:'[data-act=crewrace]',check:()=>((S.stats&&S.stats.perfect)||0)>=1,cash:100},
@@ -11106,7 +11106,7 @@ function ckTireFx(ctx,W,H,R){if(S.ckTireBar===false||S.cam!=='cockpit'||!R.me||R
 /* ---------------- V81: burnout bar setting + dash that changes with your Gauges part ---------------- */
 handlers.cktire=()=>{S.ckTireBar=S.ckTireBar===false;save();go('settings');};
 {const _s=SCREENS.settings;SCREENS.settings=function(a){_s(a);try{const g=body.querySelector('.st-grid');if(g){const on=S.ckTireBar!==false;
- g.insertAdjacentHTML('afterbegin','<div class="st-card"><b>🔥 First-person burnout bar: '+(on?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The big tire temp bar above the steering wheel in the cockpit view. It shows before you launch, so you can get your tires into the green. Your dash gauges still show tire temp if your gauges can.</p><button class="st-btn" data-act="cktire">TURN '+(on?'OFF':'ON')+'</button></div>');}}catch(e){}};}
+ g.insertAdjacentHTML('afterbegin','<div class="st-card"><b>🎬 Game trailer</b><p style="color:#aab6c3;font-size:14px">Watch the Street Tuners trailer again.</p><button class="st-btn" data-act="trailer">▶ WATCH TRAILER</button></div>');g.insertAdjacentHTML('afterbegin','<div class="st-card"><b>🔥 First-person burnout bar: '+(on?'ON':'OFF')+'</b><p style="color:#aab6c3;font-size:14px">The big tire temp bar above the steering wheel in the cockpit view. It shows before you launch, so you can get your tires into the green. Your dash gauges still show tire temp if your gauges can.</p><button class="st-btn" data-act="cktire">TURN '+(on?'OFF':'ON')+'</button></div>');}}catch(e){}};}
 // Dash styles: Stock dash = tach and speedo only. Gauge pod = adds boost and tire gauges and shift lights (the old dash). Digital race dash = full race screen.
 function dashZones(R,red){const me=R.me;if(me.launched){const Z=shiftZones(R.sp[me.gear],red);return [[Z.y0,Z.y1,'#a08a10'],[Z.g0,Z.g1,'#1fa34f']];}return [[R.band[0],R.band[1],'#1fa34f']];}
 function drawStockDash(ck,R,t){const x=ck.clc.getContext('2d'),W=1024,H=400,me=R.me,st=R.st,red=st.red,mph=(me.v||0)*2.237;
@@ -11166,6 +11166,34 @@ function maxedNotice(){try{const b=cur();if(!b||S.creative)return '';const T=car
 function tierNoticeUpd(){try{const o=document.getElementById('stTierN');if(o)o.remove();if(screen!=='garage')return;const n=maxedNotice();if(n){const sw=document.getElementById('stSwapN');const h=body.querySelector('.st-h');if(sw)sw.insertAdjacentHTML('afterend',n);else if(h)h.insertAdjacentHTML('afterend',n);else body.insertAdjacentHTML('afterbegin',n);}}catch(e){console.warn('tierUpd',e&&e.message);}}
 {const _g=go;go=function(s,a){const r=_g(s,a);tierNoticeUpd();return r;};}
 {const _r=renderShop;renderShop=function(...a){const r=_r(...a);tierNoticeUpd();return r;};}
+
+/* ---------------- V89: game trailer (pops up the first time you open the game, and from Settings) ---------------- */
+const TRAILER_URL=(location.hostname==='ez123145.github.io'?'promo.mp4':'https://ez123145.github.io/wrenchworks-garage/promo.mp4');
+function showTrailer(first){try{if(document.getElementById('wwTrailer'))return;
+ const m=document.createElement('div');m.id='wwTrailer';m.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(5,8,12,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-family:system-ui,sans-serif;color:#fff';
+ m.innerHTML='<div style="font-weight:900;font-size:clamp(18px,3vw,28px);letter-spacing:1px">'+(first?'🔥 WELCOME TO <span style="color:#ff8a2b">WRENCHWORKS GARAGE</span>':'🎬 GAME TRAILER')+'</div>'
+  +'<video id="wwTrailerV" src="'+TRAILER_URL+'" playsinline autoplay muted controls preload="auto" style="width:min(960px,94vw);max-height:70vh;border-radius:12px;background:#000;box-shadow:0 10px 40px #000"></video>'
+  +'<div id="wwTrailerMsg" style="color:#aab6c3;font-size:14px;min-height:18px"></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="wwTrailerSnd" style="font:800 16px system-ui;padding:12px 18px;border-radius:10px;border:0;background:#2bd9ff;color:#111;cursor:pointer">🔊 TURN SOUND ON</button><button id="wwTrailerX" style="font:800 16px system-ui;padding:12px 18px;border-radius:10px;border:0;background:#ff8a2b;color:#111;cursor:pointer">'+(first?'SKIP ▶ PLAY THE GAME':'CLOSE')+'</button></div>'
+  +(first?'<div style="color:#7c8896;font-size:12px">You can watch this again any time in Settings.</div>':'');
+ document.body.appendChild(m);const v=m.querySelector('video'),msg=m.querySelector('#wwTrailerMsg'),snd=m.querySelector('#wwTrailerSnd');
+ const close=()=>{try{v.pause();}catch(e){}m.remove();try{localStorage.setItem('ww_trailer_seen','1');}catch(e){}};
+ m.querySelector('#wwTrailerX').onclick=close;
+ snd.onclick=()=>{v.muted=!v.muted;if(!v.muted){v.volume=1;v.play().catch(()=>{});}snd.textContent=v.muted?'🔊 TURN SOUND ON':'🔇 MUTE';};
+ v.addEventListener('volumechange',()=>{snd.textContent=v.muted?'🔊 TURN SOUND ON':'🔇 MUTE';});
+ v.addEventListener('ended',()=>{if(first)close();else msg.textContent='That\'s the trailer! Tap CLOSE to go back.';});
+ v.addEventListener('error',()=>{msg.textContent='The trailer needs the internet to play. You can watch it later in Settings.';});
+ const p=v.play();if(p&&p.catch)p.catch(()=>{msg.textContent='Tap ▶ on the video to play it.';});
+ try{localStorage.setItem('ww_trailer_seen','1');}catch(e){}
+}catch(e){console.warn('trailer',e);}}
+window.wwShowTrailer=showTrailer;
+handlers.trailer=()=>showTrailer(false);
+(function(){let seen=false;try{seen=localStorage.getItem('ww_trailer_seen')==='1';}catch(e){seen=true;}
+ if(seen||window.__noFirstRace||navigator.webdriver&&!window.__trailerTest)return;
+ const start=()=>setTimeout(()=>showTrailer(true),600);if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});})();
+// Garage settings (repair shop): add a trailer button above DONE
+(function(){const add=()=>{try{const ic=document.getElementById('wwInterfaceClose');if(ic&&!document.getElementById('wwTrailerBtn2')){const hd=ic.parentNode;const b=document.createElement('div');b.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 12px;padding:12px;border:1px solid var(--bd,#526273);border-radius:10px';b.innerHTML='<div><b>🎬 Game trailer</b><div style="color:var(--mu);font-size:14px">Watch the WrenchWorks Street Tuners trailer.</div></div><button type="button" id="wwTrailerBtn2" style="background:var(--ac,#e87522);color:#fff;font-weight:900;padding:9px 15px">▶ WATCH</button>';hd.parentNode.insertBefore(b,hd.nextSibling);b.querySelector('button').onclick=()=>showTrailer(false);}}catch(e){}try{const d=document.getElementById('wwSettingsClose');if(d&&!document.getElementById('wwTrailerBtn')){const b=document.createElement('div');b.className='row-card';b.innerHTML='<div><b>🎬 Game trailer</b><span class="mu">Watch the WrenchWorks Street Tuners trailer.</span></div><button type="button" id="wwTrailerBtn">▶ WATCH</button>';d.parentNode.insertBefore(b,d);b.querySelector('button').onclick=()=>showTrailer(false);}}catch(e){}};
+ try{new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}})();
 })();
 
 </script>
@@ -11453,7 +11481,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
 // stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
-const WW_BUILD=+'88'||0;let wwOutdated=false;
+const WW_BUILD=+'89'||0;let wwOutdated=false;
 async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
  if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
   d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
@@ -11462,6 +11490,8 @@ setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEven
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
