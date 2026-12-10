@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V104</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V105</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,7 +3018,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V104</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V105</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -9473,6 +9473,40 @@ async function fsFail(){try{const w=window.open('','_blank');if(w){w.document.wr
  fb.onclick=e=>{e.stopPropagation();wwFullscreen();};document.body.appendChild(fb);
  setInterval(()=>{const r=document.getElementById('st28');fb.style.display=r&&r.style.display!=='none'?'none':'';},500);
  const upd=()=>{const on=!!(document.fullscreenElement||document.webkitFullscreenElement);fb.textContent=on?'⛶ EXIT FULL SCREEN':'⛶ FULL SCREEN';};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);}
+
+/* V105: front menu. Three big choices on the very first screen: Street Tuners, WrenchWorks Garage (career classes), Sandbox. */
+(function(){
+ const css=document.createElement('style');css.textContent='#start.ww-front>*:not(#wwFront){display:none!important}#wwFront{max-width:720px;margin:0 auto;padding:10px 4px 30px}#wwFront .wf-card{display:block;width:100%!important;max-width:none!important;margin:0 0 14px!important;text-align:left;padding:22px 22px!important;box-sizing:border-box}#wwFront .wf-card b{font-size:24px}#wwFront .wf-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}#wwFrontBack{margin:0 0 12px}';document.head.appendChild(css);
+ let front=true,wasHidden=true,fromSb=false,inSb=false;
+ const st=()=>document.getElementById('start');
+ const visible=s=>s&&getComputedStyle(s).display!=='none';
+ const build=s=>{const h=s.querySelector('h1');const f=document.createElement('div');f.id='wwFront';
+  f.innerHTML=(h?h.outerHTML:'<h1>WrenchWorks Garage</h1>')+'<div class="mu" style="text-align:center;margin:-4px 0 18px">Pick what you want to play</div>'
+  +'<button class="card-select wf-card" data-wf="street" style="border:2px solid #ff8a2b;background:linear-gradient(120deg,rgba(255,138,43,.2),rgba(123,77,255,.14))"><b>🏁 STREET TUNERS</b><span>Build your dream car, drag race crews and Street Legends, win car shows and race friends online.</span><i>JUMP STRAIGHT IN</i></button>'
+  +'<button class="card-select wf-card" data-wf="garage"><b>🔧 WRENCHWORKS GARAGE</b><span>Career mode. Pick your mechanic class, take repair jobs, earn money and rank up.</span><i>PICK YOUR CLASS</i></button>'
+  +'<button class="card-select wf-card" data-wf="sandbox"><b>🧰 SANDBOX</b><span>Free garage and builds, or pick any job. Nothing here changes your career save.</span><i>FREE GARAGE · PICK A JOB</i></button>'
+  +'<div class="wf-row">'+(s.querySelector('[data-continue]')?'<button data-wf="continue">CONTINUE SAVED GAME</button>':'')+(s.querySelector('[data-settings]')?'<button data-wf="settings">⚙ SETTINGS</button>':'')+'</div>';
+  f.addEventListener('click',e=>{const b=e.target.closest('[data-wf]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.wf;
+   if(k==='street'){open();return;}
+   front=false;s.classList.remove('ww-front');
+   const q=sel=>s.querySelector(sel);
+   if(k==='sandbox'){fromSb=true;const x=q('[data-sandbox-select]');if(x)x.click();}
+   else if(k==='continue'){const x=q('[data-continue]');if(x)x.click();}
+   else if(k==='settings'){const x=q('[data-settings]');if(x)x.click();}
+   window.scrollTo(0,0);s.scrollTop=0;},true);
+  s.insertBefore(f,s.firstChild);};
+ const tick=()=>{const s=st();if(!s)return;const v=visible(s);
+  if(v&&wasHidden){front=true;}wasHidden=!v;if(!v)return;
+  const step1=!!s.querySelector('[data-class]');
+  if(s.querySelector('.v18-modes'))inSb=true;else if(step1&&inSb){inSb=false;if(fromSb){fromSb=false;front=true;}}
+  if(front&&step1){if(!s.classList.contains('ww-front'))s.classList.add('ww-front');if(!s.querySelector('#wwFront'))build(s);}
+  else{if(s.classList.contains('ww-front'))s.classList.remove('ww-front');const f=s.querySelector('#wwFront');if(f)f.remove();}
+  // "Main menu" button on the class picker
+  if(!front&&step1&&!s.querySelector('#wwFrontBack')){const h=s.querySelector('h2');if(h){const b=document.createElement('button');b.id='wwFrontBack';b.type='button';b.textContent='◀ MAIN MENU';b.onclick=e=>{e.preventDefault();e.stopPropagation();front=true;tick();window.scrollTo(0,0);};h.before(b);}}
+  // the old small Street Tuners banner is not needed on the class picker any more
+  const old=s.querySelector('[data-wwst]');if(old&&old.style.display!=='none')old.style.display='none';};
+ new MutationObserver(()=>tick()).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});setInterval(tick,700);tick();
+})();
 /* ===== Street Tuners · bridge to the 3D free garage build (WrenchWorks Builds) =====
    Each rule links one thing on the 3D build to one Street Tuners slot. Importing only changes a slot when the
    3D build no longer matches it, so Street Tuners upgrades with no 3D twin (stage 3 tune, wheels…) are kept. */
@@ -11732,7 +11766,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
 // stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
-const WW_BUILD=+'104'||0;let wwOutdated=false;
+const WW_BUILD=+'105'||0;let wwOutdated=false;
 async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
  if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
   d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
@@ -11741,6 +11775,8 @@ setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEven
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
