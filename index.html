@@ -1950,7 +1950,7 @@ function buildTools(){
  wwRenderToolDrawers();
 }
 function startGame(i){if(E){E=false;cash=bank.cash;xp=bank.xp;$('#rc').style.display='none'}D=DIFFS[i];if(!started){cash=600;xp=0;started=true}showL=D.lab===2;buildTools();$('#plh').style.display=$('#pl').style.display=D.list?'':'none';$('#lb').style.display=D.lab?'':'none';$('#lb').classList.toggle('on',showL);$('#lv').textContent=D.n;$('#start').style.display='none';load(-1); /* The career menu already selected the contract; do not reopen the board here. */}
-function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V107</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
+function showStart(){$('#modal').classList.remove('show');const st=$('#start');st.style.display='flex';st.innerHTML='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V108</small></h1><div class="mu" style="margin-bottom:14px">Select difficulty tier to begin:</div>'+DIFFS.map((d,i)=>'<button class="card-select" data-d="'+i+'"><b>'+(i+1)+'. '+d.n+'</b><span>'+d.d+'</span><i>'+availTools(d).length+' tools · '+d.pool.length+' jobs · pay ×'+d.pm+'</i></button>').join('')+'<button class="card-select" data-d="x"><b>Sandbox Mode</b><span>Free play with sandbox inventory. Garage upgrades, including the two-post lift, still require purchase.</span><i>'+availTools(EXPD).length+' available tools · sandbox</i></button>'+(started?'<button class="card-select rs" data-d="r">Reset saved progress</button>':'');}
 
 $('#start').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.d===undefined)return;if(b.dataset.d==='r'){if(confirm('Erase saved cash, XP, upgrades and badges?')){try{localStorage.removeItem('wwg1');localStorage.removeItem('wwg-scrap-v67')}catch(x){}location.reload()}}else if(b.dataset.d==='x'){startExp()}else{const tier=Number(b.dataset.d);if(Number.isInteger(tier)&&DIFFS[tier])startGame(tier);}});
 $('#pl').innerHTML=Object.keys(parts).filter(n=>n!=='2-Post Lift'&&n!=='2-Post Hydraulic Lift').sort((a,b)=>{const order=['Hood','Battery','Positive terminal','Negative terminal'];const ai=order.indexOf(a),bi=order.indexOf(b);return (ai<0?999:ai)-(bi<0?999:bi)||a.localeCompare(b)}).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
@@ -3018,7 +3018,7 @@ function wwSettingsModal(){
 
 let wwClassChosenThisVisit=false, wwJobChosenThisVisit=false;
 function wwMenu(){ $('#modal').classList.remove('show'); const st=$('#start'); st.style.display='flex'; const step=WW_MERGE.step;
- const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V107</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
+ const head='<h1>WRENCH<i>WORKS</i> GARAGE <small style="font-size:12px;letter-spacing:1px;color:var(--mu)">V108</small></h1><div style="color:var(--mu);margin:6px 0 16px">CAREER GARAGE · BALANCED REALISM</div><div style="display:flex;gap:8px;margin-bottom:18px">'+[1,2].map(n=>'<button class="'+(step===n?'on':'')+'" data-step="'+n+'">STEP '+n+'</button>').join('')+'</div>';
  let body='';
  if(step===1){body=(WW_MERGE.levelCompletionNotice?'<div class="row-card" style="border:2px solid var(--ac);margin-bottom:14px;background:rgba(255,180,50,.09)"><div><b>LEVEL COMPLETED: '+WW_MERGE.levelCompletionNotice.completed+'</b><span class="mu">You completed every job in this mechanic level.</span>'+(WW_MERGE.levelCompletionNotice.next?'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">NEXT LEVEL UNLOCKED: '+WW_MERGE.levelCompletionNotice.next+'</span>':'<span class="mu" style="display:block;color:var(--ac);font-weight:800;margin-top:5px">ALL CAREER LEVELS COMPLETED</span>')+'</div></div>':'')+'<h2 style="margin:0 0 12px">1. Choose your mechanic class</h2>'+WW_CLASSES.slice(0,5).map((n,i)=>{const locked=!wwClassUnlocked(i);return '<button class="card-select" data-class="'+i+'" '+(locked?'disabled':'')+' style="opacity:'+(locked?'.5':'1')+';border-color:'+(wwClassChosenThisVisit&&WW_MERGE.cls===i?'var(--ac)':'var(--bd)')+'"><b>'+n+'</b><span>'+(i===0?'Begin with basic battery, tire, oil-service and inspection contracts.':i===1?'A separate set of cooling, brake and wheel-end service jobs.':i===2?'New charging, ignition, starter and engine-performance diagnosis jobs.':i===3?'Advanced transmission, steering and cooling-system diagnosis contracts.':'The toughest specialist diagnostics: engine condition, fuel delivery, electrical systems and transmission performance.')+'</span><i>'+(locked?'LOCKED · COMPLETE EVERY '+WW_CLASSES[i-1].toUpperCase()+' JOB FIRST':'CAREER RANK '+(i+1)+' · '+DIFFS[i].pool.length+' CONTRACTS · UNLOCKED')+'</i></button>';}).join('')+'<div class="row-card"><div><b>Reference vehicle</b><span class="mu">2001 Compact Pickup · This is the vehicle currently modeled in the garage.</span></div></div>'+'<button class="card-select" data-sandbox-select><b>🧰 Sandbox Mode</b><span>Play however you want: the free garage and your build, any repair job, and Street Tuners drag racing and car shows. Nothing here changes your career save.</span><i>FREE GARAGE & BUILDS · PICK A JOB · STREET TUNERS</i></button>'
  } else if(WW_MERGE.cls===5){body='<h2 style="margin:0 0 12px">2. Enter Sandbox</h2><div class="mu" style="margin-bottom:12px">Free practice has no customer contract and gives you an unrestricted workbench. Parts inventory is unlimited in this mode. Permanent garage equipment is separate: the two-post lift, LED floodlights and deluxe tool chest still have to be purchased with saved Career garage funds.</div><button class="card-select" data-sandbox><b>ENTER EXPERIMENT / SANDBOX</b><span>Start free practice in the garage. An unpurchased two-post lift remains hidden and locked.</span><i>NO JOB ACTIVE · FREE PRACTICE</i></button>';
@@ -11479,6 +11479,166 @@ legendCard=function(){legMigrate();const st=legState(),F=legFound();const n=LEGE
 // rarity on the Legend File and the race banner
 {const _lf=legendFile;legendFile=function(L,full){_lf(L,full);try{const f=document.getElementById('stLegFile');const h=f&&f.querySelector('h2');if(h&&L.rar){h.insertAdjacentHTML('afterend','<div style="margin:2px 0 8px">'+rarTag(L,true)+' <span style="color:#9aa6b2;font-size:13px">Runs '+L.et.toFixed(2)+(L.part?' · Drops ⭐ '+escH(L.part.name)+' ('+L.part.cat+')':'')+(L.id==='nova'?' + ☠️ OG Instincts':'')+'</span></div>');}}catch(e){}};}
 {const _rg2=SCREENS.racego;SCREENS.racego=function(arg){const r=_rg2(arg);try{const o=arg&&arg.opp;if(o&&o.legend){setTimeout(()=>{const b=document.getElementById('stLegBan');const L=LEGENDS.find(x=>x.id===o.legend);if(b&&L){const first=b.firstChild;if(first)first.innerHTML=RAR[L.rar].i+' '+RAR[L.rar].n.toUpperCase()+' LEGEND RACE '+RAR[L.rar].i;b.style.borderColor=RAR[L.rar].c;const last=b.lastChild;if(last)last.textContent=o.first?'WIN '+RAR[L.rar].m+'× CASH + ⭐ '+(L.part?L.part.name:''):'ALREADY BEATEN · BRAGGING RIGHTS';}},30);}}catch(e){}return r;};}
+/* ===== V108 · New engine sounds =====
+   Every engine is built from real firing pulses: each cylinder fires in its real firing order, the pulse goes
+   down its own header pipe, the pipes meet in the collector, then the exhaust, muffler and tailpipe shape it.
+   So a cross-plane V8 burbles, a flat-plane V8 and a V12 scream, a boxer rumbles, a rotary buzzes and braps.
+   Parts change the sound: exhaust, headers, cam, intake, ITBs, turbos, blowers, pops, anti-lag, screamer pipe. */
+const ENG_WORKLET=`
+class WWEngine extends AudioWorkletProcessor{
+ constructor(o){super();const c=o.processorOptions;this.c=c;this.sr=sampleRate;
+  this.rpm=c.idle;this.tr=c.idle;this.load=0;this.tl=0;this.boost=0;this.th=0;this.dead=false;this.fade=1;
+  this.lastFire=c.fire.map(()=>-1);this.pl=[[],[]];this.hiLoadT=0;this.cut=0;this.cutT=0;this.t=0;this.cyc=0;
+  const mk=s=>{const n=Math.max(2,Math.round(s*this.sr));return {b:new Float32Array(n),i:0,n};};
+  this.h=[mk(c.hdr),mk(c.hdr*1.07)];this.tp=[mk(c.tail),mk(c.tail*1.04)];this.mf=[mk(c.tail*.37),mk(c.tail*.41)];
+  this.dc=[0,0];this.seed=12345;
+  this.port.onmessage=e=>{const d=e.data;if(d.rpm!=null)this.tr=d.rpm;if(d.load!=null)this.tl=d.load;if(d.boost!=null)this.boost=d.boost;if(d.stop)this.dead=true;};}
+ rnd(){this.seed=(this.seed*1664525+1013904223)>>>0;return this.seed/4294967296;}
+ comb(d,x,g){const y=x+g*d.b[d.i];d.b[d.i]=y;d.i=(d.i+1)%d.n;return y;}
+ fire(k,amp,rough,w){const c=this.c;const bank=c.bank[k];const L=this.pl[bank];if(L.length>10)L.shift();L.push({t:0,w,a:amp,r:rough});}
+ process(ins,outs){const out=outs[0];const n=out[0].length;const c=this.c,sr=this.sr;
+  for(let s=0;s<n;s++){
+   this.rpm+=(this.tr-this.rpm)*0.0012;this.load+=(this.tl-this.load)*0.002;
+   const rpm=Math.max(250,this.rpm),load=this.load;
+   if(load>0.55&&rpm>c.idle*1.8)this.hiLoadT=this.t;
+   // rev limiter: bounce the fuel cut
+   if(this.cutT>0)this.cutT-=1/sr;else if(this.cut){this.cut=0;this.cutT=0.03;}
+   else if(rpm>=c.red*0.992&&load>0.5){this.cut=1;this.cutT=0.035;}
+   const prev=this.th;this.th+=rpm/60*360/sr;let wrap=false;if(this.th>=720){this.th-=720;wrap=true;this.cyc++;}
+   for(let k=0;k<c.fire.length;k++){const a=c.fire[k];const hit=wrap?(prev<a||this.th>=a):(prev<a&&this.th>=a);if(!hit)continue;
+    const idleK=Math.max(0,1-(rpm-c.idle)/1400);
+    let amp=0.28+0.72*load;
+    if(load<0.22)amp=0.1+load*1.2;
+    amp*=1+(c.vary+idleK*0.12)*(this.rnd()-0.5)*2;
+    if(c.lope>0&&idleK>0){const r=this.rnd();if(r<c.lope*0.35*idleK)amp*=0.25+this.rnd()*0.3;else if(r>1-c.lope*0.25*idleK)amp*=1.5;}
+    let rough=c.rough*(0.6+0.8*load);
+    const w=Math.min(0.09,Math.max(0.0012,c.dur*60/rpm));
+    if(this.cut){if(c.pops>0&&this.rnd()<c.pops*0.35)this.fire(k,1.6+this.rnd(),2.2,w*0.6);continue;}
+    // decel: afterfire pops and crackles off throttle
+    if(load<0.25&&c.pops>0&&rpm>2000&&this.t-this.hiLoadT<1.8&&this.rnd()<c.pops*0.16){this.fire(k,1.4+this.rnd()*1.6,2.6,w*0.7);continue;}
+    if(load<0.25&&c.antilag&&this.boost>0.2&&rpm>2500&&this.rnd()<0.3){this.fire(k,2.2,3,w*0.5);continue;}
+    this.fire(k,amp,rough,w);}
+   let o=[0,0],rr=0;
+   for(let b=0;b<2;b++){const L=this.pl[b];let x=0;
+    for(let j=L.length-1;j>=0;j--){const p=L[j];const u=p.t/p.w;if(u>=1){L.splice(j,1);continue;}
+     const env=u<0.12?u/0.12:Math.exp(-(u-0.12)*c.decay);const sh=env*(1-u);
+     const nz=(this.rnd()*2-1)*Math.exp(-u*5);
+     x+=p.a*(sh+nz*0.12*p.r);rr+=p.a*nz*p.r*sh;p.t+=1/sr;}
+    this.dc[b]+=(x-this.dc[b])*0.0015;x-=this.dc[b];
+    x=this.comb(this.h[b],x,c.hg);o[b]=x;}
+   let L2,R2;
+   if(c.dual){L2=this.comb(this.tp[0],o[0],c.tg);R2=this.comb(this.tp[1],o[1],c.tg);L2=this.comb(this.mf[0],L2,c.mg);R2=this.comb(this.mf[1],R2,c.mg);}
+   else{const m=this.comb(this.tp[0],o[0]+o[1],c.tg);L2=R2=this.comb(this.mf[0],m,c.mg);}
+   if(this.dead){this.fade*=0.9995;}
+   out[0][s]=L2*0.5*this.fade;if(out[1])out[1][s]=R2*0.5*this.fade;if(out[2])out[2][s]=rr*0.5*this.fade;
+   this.t+=1/sr;}
+  return !(this.dead&&this.fade<0.001);}
+}
+registerProcessor('ww-engine',WWEngine);`;
+const ENGW={state:0,wait:[]};
+function engWorkletReady(c,cb){
+ if(ENGW.state===2)return cb(true);if(ENGW.state===3)return cb(false);ENGW.wait.push(cb);if(ENGW.state===1)return;
+ if(!c.audioWorklet||typeof AudioWorkletNode==='undefined'){ENGW.state=3;ENGW.wait.splice(0).forEach(f=>f(false));return;}
+ ENGW.state=1;let url;try{url=URL.createObjectURL(new Blob([ENG_WORKLET],{type:'application/javascript'}));}catch(e){ENGW.state=3;ENGW.wait.splice(0).forEach(f=>f(false));return;}
+ c.audioWorklet.addModule(url).then(()=>{ENGW.state=2;ENGW.wait.splice(0).forEach(f=>f(true));}).catch(()=>{ENGW.state=3;ENGW.wait.splice(0).forEach(f=>f(false));});}
+// firing angles (degrees in the 720 degree four-stroke cycle) and which header bank each cylinder goes into
+const ENG_LAYOUTS={
+ i3:{fire:[0,240,480],bank:[0,0,0],dur:.62},
+ i4:{fire:[0,180,360,540],bank:[0,1,1,0],dur:.62},
+ boxer4:{fire:[0,205,360,560],bank:[0,1,0,1],dur:.64},
+ i6:{fire:[0,120,240,360,480,600],bank:[0,1,0,1,0,1],dur:.6},
+ v6:{fire:[0,120,240,360,480,600],bank:[0,1,0,1,0,1],dur:.6},
+ v8x:{fire:[0,90,180,270,360,450,540,630],bank:[0,1,1,0,1,0,0,1],dur:.58},
+ v8f:{fire:[0,90,180,270,360,450,540,630],bank:[0,1,0,1,0,1,0,1],dur:.55},
+ v10:{fire:[0,72,144,216,288,360,432,504,576,648],bank:[0,1,1,0,0,1,0,1,0,1],dur:.55},
+ v12:{fire:[0,60,120,180,240,300,360,420,480,540,600,660],bank:[0,1,0,1,0,1,0,1,0,1,0,1],dur:.52},
+ v16:{fire:[0,45,90,135,180,225,270,315,360,405,450,495,540,585,630,675],bank:[0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1],dur:.5},
+ rot2:{fire:[0,180,360,540],bank:[0,0,0,0],dur:.78},
+ rot3:{fire:[0,120,240,360,480,600],bank:[0,0,0,0,0,0],dur:.78}};
+const CAR_ENG={hatch:['i4',1.8],coupe:['i4',2.0],pickup:['v6',4.3],sedan:['i4',2.0],muscle:['v8x',6.4],suv:['v6',4.0],van:['v6',4.3],wagon:['i6',3.0],promod:['v8x',9.0],kei:['i3',.66],roadster:['i4',1.8],rally:['boxer4',2.5],gasser:['v8x',7.0],gt:['v8f',4.0]};
+const SWAP_ENG={k24:['i4',2.4],rotary:['rot2',1.3],jz:['i6',3.0],ls:['v8x',6.2],hemi:['v8x',6.2],bb:['v8x',9.4],r3:['rot3',2.0],v10:['v10',8.4],v12:['v12',6.5],v16:['v16',8.0],hellcat:['v8x',6.2]};
+function engProfile(st,build){
+ const id=x=>{try{return optOf(build,x).id;}catch(e){return 'stock';}};
+ const sw=id('swap');let [lay,size]=SWAP_ENG[sw]||CAR_ENG[build.car]||['i4',2.0];
+ if(!SWAP_ENG[sw]){const cy=st.cyl||4;if(cy===8&&!/^v8/.test(lay))lay='v8x';else if(cy===6&&!/6/.test(lay))lay='v6';else if(cy===4&&!/4/.test(lay))lay='i4';}
+ const L=ENG_LAYOUTS[lay];const exh=id('exhaust'),hdr=id('headers'),cam=id('cam'),pw=id('power'),su=id('super');
+ const rot=/^rot/.test(lay);
+ const lope=(cam==='race'?.7:cam==='street'?.35:0)+(build.car==='gasser'?.4:build.car==='promod'?.55:build.car==='muscle'?.1:0)+(rot&&id('intake')!=='stock'?.4:0);
+ const pops=Math.min(1,(id('pops')==='pops'?.8:0)+(exh==='straight'?.45:exh==='dual'?.12:0)+(rot?.35:0)+(id('fueltype')==='methanol'?.15:0));
+ return {lay,size,rot,exh,pw,su,dual:exh==='dual'?1:0,itb:id('throttle')==='itb',intake:id('intake'),vtec:sw==='k24',screamer:id('screamer')==='scream',antilag:id('antilag')==='al',bov:id('bov')==='bov',
+  fire:L.fire,bank:L.bank,dur:L.dur,idle:size>5?720:size<1?950:850,red:st.red||7000,
+  hdr:hdr==='long'?.0042:hdr==='short'?.0026:.0014,hg:hdr==='long'?-.55:hdr==='short'?-.45:-.3,
+  tail:.011+Math.min(.008,size*.0008),tg:exh==='straight'?-.4:exh==='stock'?-.15:-.3,mg:exh==='stock'?.45:exh==='catback'?.28:exh==='dual'?.22:.05,
+  decay:rot?2.4:3.6,rough:(rot?.9:.35)+(exh==='straight'?.25:0),vary:rot?.12:.06,lope:Math.min(1,lope),pops,
+  muff:{stock:950,catback:2300,dual:2800,straight:7500}[exh]||950};}
+const _makeEngineOld=makeEngine;
+makeEngine=function(st,build,vol=1){
+ const c=ac();if(!c)return null;
+ if(st.ev||!build)return _makeEngineOld(st,build,vol);
+ let real=null,last=null,stopped=false;
+ const P={set(rpm,load,boost){last=[rpm,load,boost];if(real)real.set(rpm,load,boost);},stop(){stopped=true;if(real)real.stop();}};
+ engWorkletReady(c,ok=>{if(stopped)return;try{real=ok?makeEngine2(c,st,build,vol):_makeEngineOld(st,build,vol);}catch(e){console.warn('engine2',e);real=_makeEngineOld(st,build,vol);}
+  if(real){Object.defineProperty(P,'_rpm',{get(){return real._rpm;},set(v){real._rpm=v;},configurable:true});if(last)real.set(...last);}});
+ return P;};
+function makeEngine2(c,st,build,vol){
+ const pf=engProfile(st,build);
+ const node=new AudioWorkletNode(c,'ww-engine',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[3],processorOptions:pf});
+ const split=c.createChannelSplitter(3);node.connect(split);
+ const out=c.createGain();out.gain.value=0;out.connect(AUD.master);
+ // exhaust: left and right banks (a dual exhaust is wide stereo)
+ const mix=c.createGain();
+ const wide=pf.dual?.55:.12;[0,1].forEach(i=>{const p=c.createStereoPanner?c.createStereoPanner():null;const g=c.createGain();g.gain.value=1;split.connect(g,i);if(p){p.pan.value=i?wide:-wide;g.connect(p).connect(mix);}else g.connect(mix);});
+ const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=22;
+ const muff=c.createBiquadFilter();muff.type='lowpass';muff.frequency.value=pf.muff;muff.Q.value=.7;
+ const body=c.createBiquadFilter();body.type='peaking';body.frequency.value=pf.size>5?70:pf.size>2.6?95:130;body.Q.value=1.1;body.gain.value=pf.size>5?7:4;
+ const low=c.createBiquadFilter();low.type='lowshelf';low.frequency.value=160;low.gain.value=Math.min(8,pf.size*1.1);
+ const sat=c.createWaveShaper();const cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cv[i]=Math.tanh(x*1.6)/Math.tanh(1.6);}sat.curve=cv;
+ mix.connect(hp).connect(muff).connect(body).connect(low).connect(sat).connect(out);
+ // rasp: the sharp noise in each pulse, loud with an open exhaust
+ const rf=c.createBiquadFilter();rf.type='bandpass';rf.frequency.value=1800;rf.Q.value=.8;const rg=c.createGain();rg.gain.value={stock:.04,catback:.12,dual:.16,straight:.38}[pf.exh]||.04;if(pf.rot)rg.gain.value*=1.6;
+ split.connect(rf,2);rf.connect(rg).connect(out);
+ // intake roar (louder with a cold air intake, ram air or ITBs)
+ const ns=c.createBufferSource();ns.buffer=noiseBuf(c);ns.loop=true;const inf=c.createBiquadFilter();inf.type='bandpass';inf.Q.value=pf.itb?2.2:1.2;const ing=c.createGain();ing.gain.value=0;ns.connect(inf).connect(ing).connect(out);ns.start();
+ const inLvl=(pf.itb?.11:pf.intake==='ram'?.06:pf.intake==='cai'?.045:.02)*(pf.vtec?1.3:1);
+ // turbo: compressor whistle + hiss
+ const turbo=pf.pw!=='stock';const nT=/twin|eviltwin|raven|fireball/.test(pf.pw)?2:/quad/.test(pf.pw)?4:1;let tw=[],twg=null,th=null,thg=null;
+ if(turbo){twg=c.createGain();twg.gain.value=0;twg.connect(AUD.master);for(let i=0;i<Math.min(nT,2);i++){const o=c.createOscillator();o.type='sine';o.connect(twg);o.start();tw.push(o);}
+  th=c.createBufferSource();th.buffer=noiseBuf(c);th.loop=true;const tf=c.createBiquadFilter();tf.type='bandpass';tf.Q.value=3;thg=c.createGain();thg.gain.value=0;th.connect(tf).connect(thg).connect(AUD.master);th.start();th._f=tf;}
+ // superchargers: roots/twin-screw gear whine, centrifugal (ProCharger) whistle
+ const suT=pf.su==='stock'?(pf.lay==='v8x'&&(optOf(build,'swap').id==='hemi'||optOf(build,'swap').id==='hellcat')?'screw':null):/cent|shadowpc/.test(pf.su)?'cent':/screw/.test(pf.su)?'screw':'roots';
+ let sw=null,swg=null,swf=null;if(suT){sw=c.createOscillator();sw.type=suT==='roots'?'sawtooth':suT==='screw'?'triangle':'sine';swf=c.createBiquadFilter();swf.type='bandpass';swf.Q.value=suT==='roots'?3:5;swg=c.createGain();swg.gain.value=0;sw.connect(swf).connect(swg).connect(AUD.master);sw.start();}
+ // screamer pipe: open wastegate shriek
+ let sc=null,scg=null;if(pf.screamer&&turbo){sc=c.createBufferSource();sc.buffer=noiseBuf(c);sc.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=1.5;scg=c.createGain();scg.gain.value=0;sc.connect(f).connect(scg).connect(AUD.master);sc.start();}
+ const level=vol*(.42+Math.min(.35,pf.size*.035))*(pf.exh==='straight'?1.35:pf.exh==='dual'?1.2:pf.exh==='catback'?1.1:.9);
+ let alive=true,lastLoad=0,lastBoost=0;
+ const E={set(rpm,load,boost){if(!alive)return;boost=boost||0;load=Math.max(0,Math.min(1,load));const t=c.currentTime;
+   node.port.postMessage({rpm,load,boost});
+   const r=Math.min(1.1,rpm/pf.red);
+   out.gain.setTargetAtTime(level*(.45+.55*load)*(.75+.35*r),t,.04);
+   muff.frequency.setTargetAtTime(pf.muff*(.75+.5*load)+rpm*.15,t,.05);
+   inf.frequency.setTargetAtTime((pf.itb?500:300)+rpm*(pf.vtec&&rpm>5800?.32:.18),t,.05);ing.gain.setTargetAtTime(vol*inLvl*load*(.3+r)*(pf.vtec&&rpm>5800?1.8:1),t,.05);
+   if(turbo){const sp=Math.pow(Math.max(0,boost),1.3);tw.forEach((o,i)=>o.frequency.setTargetAtTime((1700+6500*sp)*(i?1.27:1),t,.08));twg.gain.setTargetAtTime(vol*.022*sp*(.4+.6*load)*(nT>1?1.3:1),t,.08);th._f.frequency.setTargetAtTime(2200+5000*sp,t,.08);thg.gain.setTargetAtTime(vol*.05*sp*load,t,.08);
+    if(lastLoad>.6&&load<.3&&lastBoost>.45)E._lift=t;}
+   if(sw){const f=suT==='roots'?rpm/60*6.6:suT==='screw'?rpm/60*10:900+7500*r*r;sw.frequency.setTargetAtTime(f,t,.04);swf.frequency.setTargetAtTime(f*(suT==='roots'?2:1),t,.04);swg.gain.setTargetAtTime(vol*(suT==='cent'?.03:.035)*Math.pow(r,1.4)*(.4+.6*load),t,.05);}
+   if(scg)scg.gain.setTargetAtTime(vol*.07*Math.max(0,boost-.5)*load,t,.05);
+   lastLoad=load;lastBoost=boost;},
+  stop(){if(!alive)return;alive=false;const t=c.currentTime;node.port.postMessage({stop:1});out.gain.setTargetAtTime(0,t,.06);twg&&twg.gain.setTargetAtTime(0,t,.05);thg&&thg.gain.setTargetAtTime(0,t,.05);swg&&swg.gain.setTargetAtTime(0,t,.05);scg&&scg.gain.setTargetAtTime(0,t,.05);
+   setTimeout(()=>{try{node.disconnect();ns.stop();tw.forEach(o=>o.stop());th&&th.stop();sw&&sw.stop();sc&&sc.stop();}catch(e){}},500);}};
+ E.profile=pf;return E;}
+// blow-off valve vs. compressor flutter: a car with a BOV goes "pssshh", without one the turbo flutters "stu-tu-tu"
+{const _bu=burst;burst=function(kind,vol=1){
+ if(kind!=='bov')return _bu(kind,vol);const c=ac();if(!c)return;const t=c.currentTime;
+ if(vol>=1){// BOV: sharp hiss with a falling tone
+  const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(3800,t);f.frequency.exponentialRampToValueAtTime(1100,t+.45);const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32*Math.min(1.5,vol),t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.5);s.connect(f).connect(g).connect(AUD.master);s.start(t);s.stop(t+.55);}
+ else{// flutter
+  const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=2.2;f.frequency.value=1500;const g=c.createGain();g.gain.value=0;s.connect(f).connect(g).connect(AUD.master);
+  const n=9;for(let i=0;i<n;i++){const ti=t+i*.042;const a=.22*(1-i/n)*Math.max(.4,vol*2);g.gain.setValueAtTime(.0001,ti);g.gain.exponentialRampToValueAtTime(a,ti+.008);g.gain.exponentialRampToValueAtTime(.0005,ti+.034);}
+  s.start(t);s.stop(t+n*.042+.05);}};}
+// an afterfire pop that sounds like a bang, not a click
+{const _bu2=burst;burst=function(kind,vol=1){if(kind!=='pop')return _bu2(kind,vol);const c=ac();if(!c)return;const t=c.currentTime;
+ const s=c.createBufferSource();s.buffer=noiseBuf(c);const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const g=c.createGain();g.gain.setValueAtTime(.7*Math.min(1.2,vol+.3),t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
+ const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.1);const og=c.createGain();og.gain.setValueAtTime(.5*Math.min(1.2,vol+.3),t);og.gain.exponentialRampToValueAtTime(.001,t+.12);
+ s.connect(f).connect(g).connect(AUD.master);o.connect(og).connect(AUD.master);s.start(t);s.stop(t+.14);o.start(t);o.stop(t+.14);};}
 })();
 
 </script>
@@ -11768,7 +11928,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 // --- stale-version guard: a tab left open for days keeps old code. Check for a newer game; if there is one,
 // stop uploading from this old copy (so it can't overwrite newer progress) and ask to update.
-const WW_BUILD=+'107'||0;let wwOutdated=false;
+const WW_BUILD=+'108'||0;let wwOutdated=false;
 async function checkVersion(){try{if(!WW_BUILD||!/^https?:/.test(location.protocol))return;const r=await fetch('sw.js?ts='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/wrenchworks-v(\d+)/);if(!m)return;const live=+m[1];
  if(live>WW_BUILD&&!wwOutdated){wwOutdated=true;window.__wwOutdated=true;const d=document.createElement('div');d.id='wwUpd';d.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99996;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
   d.innerHTML='<span>🆕 Version '+live+' is out. Update so your save stays safe.</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
@@ -11777,6 +11937,8 @@ setTimeout(checkVersion,8000);setInterval(checkVersion,10*60e3);document.addEven
 })();
 
 </script><!-- /WrenchWorks account -->
+
+
 
 
 
