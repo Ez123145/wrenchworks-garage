@@ -142,7 +142,7 @@ function MapBuilder.build()
 
 	local spawn = workspace:FindFirstChildOfClass("SpawnLocation") or Instance.new("SpawnLocation")
 	spawn.Size = Vector3.new(8, 1, 8)
-	spawn.Position = Vector3.new(gx, 0.8, gz)
+	spawn.Position = Vector3.new(gx + 60, 0.8, -40)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Duration = 0

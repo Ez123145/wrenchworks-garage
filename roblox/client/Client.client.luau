@@ -1,6 +1,10 @@
--- WrenchWorks Racing · client entry point. Game by Ezra Strickland.
+-- WrenchWorks Street Tuners (Roblox) · client entry point. Game by Ezra Strickland.
 local Controllers = script:WaitForChild("Controllers")
-local UI = require(Controllers:WaitForChild("UI"))
-local Race = require(Controllers:WaitForChild("Race"))
-UI.init()
-Race.init(UI)
+local Ui = require(Controllers:WaitForChild("Ui"))
+local Showroom = require(Controllers:WaitForChild("Showroom"))
+local App = require(Controllers:WaitForChild("App"))
+local RaceHud = require(Controllers:WaitForChild("RaceHud"))
+Ui.init()
+Showroom.init()
+App.init(Showroom)
+RaceHud.init(App, Showroom)

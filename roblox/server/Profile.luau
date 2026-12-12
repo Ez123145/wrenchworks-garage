@@ -1,0 +1,137 @@
+-- Player saves: cash, rep, every car you own with its parts and paint, wins and records.
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Street = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Street"))
+local Net = require(script.Parent.Net)
+
+local Profile = {}
+local profiles = {}
+local dirty = {}
+local store = nil
+
+local function fresh()
+	return { v = 1, cash = 0, rep = 0, active = nil, cars = {}, wins = 0, losses = 0, races = 0, best = 0, bestRt = 0,
+		stats = { perfect = 0, nos = 0, earned = 0 }, trophies = {} }
+end
+
+function Profile.get(p)
+	return profiles[p]
+end
+
+function Profile.level(p)
+	local d = profiles[p]
+	return if d then Street.levelOf(d.rep) else 1
+end
+
+function Profile.cur(p)
+	local d = profiles[p]
+	return d and d.active and d.cars[d.active]
+end
+
+function Profile.toast(p, text)
+	Net.fire(p, "Toast", text)
+end
+
+function Profile.push(p)
+	local d = profiles[p]
+	if not d then return end
+	dirty[p] = true
+	local ls = p:FindFirstChild("leaderstats")
+	if ls then
+		ls.Cash.Value = d.cash
+		ls.Rep.Value = Street.levelOf(d.rep)
+		ls.Wins.Value = d.wins
+	end
+	Net.fire(p, "Profile", d)
+end
+
+function Profile.earn(p, amount)
+	local d = profiles[p]
+	if not d then return end
+	d.cash += amount
+	d.stats.earned += amount
+end
+
+function Profile.spend(p, amount)
+	local d = profiles[p]
+	if not d or d.cash < amount then
+		Profile.toast(p, "Not enough cash. Race to earn more!")
+		return false
+	end
+	d.cash -= amount
+	return true
+end
+
+function Profile.addRep(p, n)
+	local d = profiles[p]
+	if not d then return end
+	local before = Street.levelOf(d.rep)
+	d.rep += n
+	local after = Street.levelOf(d.rep)
+	if after > before then
+		Profile.toast(p, "⭐ REP LEVEL " .. after .. "! New parts unlocked.")
+	end
+end
+
+function Profile.save(p)
+	local d = profiles[p]
+	if not (store and d) then return end
+	local ok, err = pcall(function()
+		store:SetAsync("u_" .. p.UserId, d)
+	end)
+	if ok then dirty[p] = nil else warn("[Profile] save failed:", err) end
+end
+
+local function load(p)
+	local d
+	if store then
+		local ok, res = pcall(function()
+			return store:GetAsync("u_" .. p.UserId)
+		end)
+		if ok and type(res) == "table" then d = res end
+	end
+	d = d or fresh()
+	for k, v in fresh() do
+		if d[k] == nil then d[k] = v end
+	end
+	profiles[p] = d
+	local ls = Instance.new("Folder")
+	ls.Name = "leaderstats"
+	for _, n in { "Cash", "Rep", "Wins" } do
+		local v = Instance.new("IntValue")
+		v.Name = n
+		v.Parent = ls
+	end
+	ls.Parent = p
+	Profile.push(p)
+	dirty[p] = nil
+end
+
+function Profile.init()
+	local ok, s = pcall(function()
+		return DataStoreService:GetDataStore("WWStreetTuners_v1")
+	end)
+	if ok then store = s end
+end
+
+function Profile.start()
+	Players.PlayerAdded:Connect(load)
+	for _, p in Players:GetPlayers() do
+		if not profiles[p] then task.spawn(load, p) end
+	end
+	Players.PlayerRemoving:Connect(function(p)
+		Profile.save(p)
+		profiles[p] = nil
+		dirty[p] = nil
+	end)
+	game:BindToClose(function()
+		for p in profiles do Profile.save(p) end
+	end)
+	while true do
+		task.wait(60)
+		for p in dirty do Profile.save(p) end
+	end
+end
+
+return Profile
