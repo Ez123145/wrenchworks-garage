@@ -135,6 +135,11 @@
    "path": "ServerStorage.WWTools.Scout",
    "class": "ModuleScript",
    "file": "tools/Scout.luau"
+  },
+  {
+   "path": "ServerStorage.WWTools.KitBuilder",
+   "class": "ModuleScript",
+   "file": "tools/KitBuilder.luau"
   }
  ]
 }
