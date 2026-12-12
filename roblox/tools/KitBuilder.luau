@@ -158,6 +158,16 @@ function KB.make(name, cfg)
 	end
 	local cFL, sFL = groupCenter(function(v) return v.X > 0 and v.Z > 0 end)
 	local cRL, sRL = groupCenter(function(v) return v.X < 0 and v.Z > 0 end)
+	-- put the ground exactly one wheel radius under the wheel centers (stray low parts can't fool it)
+	if cFL and cRL then
+		local cy = (cFL.Y + cRL.Y) / 2
+		local shift = cy - wd / 2
+		if math.abs(shift) > 0.02 then
+			m:PivotTo(m:GetPivot() - Vector3.new(0, shift, 0))
+			cFL -= Vector3.new(0, shift, 0)
+			cRL -= Vector3.new(0, shift, 0)
+		end
+	end
 	mn, mx = aabb(body)
 	local L, Wd = mx.X - mn.X, mx.Z - mn.Z
 	local xf = if cFL then cFL.X else L * 0.32
@@ -216,7 +226,8 @@ function KB.make(name, cfg)
 		if bright < 0.12 then continue end
 		local sz = p.Size
 		local a = sz.X * sz.Y + sz.Y * sz.Z + sz.X * sz.Z
-		area[key] = (area[key] or 0) + a * (if sat > 0.08 then 1.6 else 1)
+		local textured = p:IsA("MeshPart") and p.TextureID ~= ""
+		area[key] = (area[key] or 0) + a * (if sat > 0.08 then 1.6 else 1) * (if textured then 3 else 1)
 	end
 	local bestKey, bestA = nil, 0
 	for k, a in area do if a > bestA then bestKey, bestA = k, a end end
