@@ -87,6 +87,7 @@ local function build()
 	n.hintSub = label({ Text = "", TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.6,
 		Size = UDim2.fromOffset(700, 20), Position = UDim2.new(0.5, -350, 1, -204), Parent = h })
 	local dash = panel({ Size = UDim2.fromOffset(560, 116), Position = UDim2.new(0.5, -280, 1, -132), Parent = h })
+	n.dash = dash
 	local tach = make("Frame", { Size = UDim2.fromOffset(380, 28), Position = UDim2.fromOffset(16, 16), BackgroundColor3 = C.panel2, BorderSizePixel = 0, ClipsDescendants = true, Parent = dash }, { Ui.corner(6) })
 	n.tach = tach
 	n.band = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(30, 150, 70), BackgroundTransparency = 0.15, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
@@ -133,7 +134,6 @@ local function build()
 	n.resBtns = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0, 50), Position = UDim2.new(0, 20, 1, -64), ZIndex = 6, Parent = res }, {
 		make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	n.title = label({ Text = "", TextSize = 18, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.gold, Size = UDim2.fromOffset(700, 24), Position = UDim2.new(0.5, -350, 0, 132), TextStrokeTransparency = 0.5, Parent = h })
-	n.resCash = label({ Text = "", TextSize = 26, Font = Enum.Font.GothamBlack, TextColor3 = C.green, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.new(0, 0, 1, -50), Parent = res })
 	n.finding = label({ Text = "🔎 Finding a racer…", TextSize = 30, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Visible = false, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromScale(0, 0.45), TextStrokeTransparency = 0.4, Parent = Ui.root })
 end
 
@@ -226,6 +226,7 @@ local function onStart(d)
 	App.setRacing(true)
 	n.hud.Visible = true
 	n.res.Visible = false
+	n.dash.Visible = true
 	n.launch.Visible, n.shift.Visible, n.nos.Visible, n.gas.Visible, n.burn.Visible, n.deep.Visible = true, false, false, true, true, false
 	n.launch.Text, n.nos.Text = "LAUNCH", "💨 NOS"
 	-- tire gauge: green = best temp ±20°F, yellow ±60°F, red past that
@@ -311,6 +312,7 @@ local function onResults(d)
 	if cur then cur.saidDone = true end
 	n.hint.Text, n.hintSub.Text = "", ""
 	n.res.Visible = true
+	n.dash.Visible = false
 	n.shift.Visible, n.nos.Visible, n.launch.Visible, n.gas.Visible, n.burn.Visible, n.deep.Visible = false, false, false, false, false, false
 	local me, op = d.me, d.opp
 	local title

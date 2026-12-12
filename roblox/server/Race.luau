@@ -185,7 +185,7 @@ local function finishRace(race)
 			local res = Career.reward(p, race, r, o, win)
 			local function info(x)
 				return { name = x.name, car = D.CARS[x.build.car].name, et = x.et, trap = x.trap, rt = x.rt, red = x.red or false, launch = x.launchQ, t60 = x.c.ft60,
-					tz = x.tireZone, tl = x.tireAtLaunch, tOpt = x.st.tOpt, sp = x.sp or {}, deep = x.stg == 3 }
+					tz = x.tireZone, tl = x.tireAtLaunch, tOpt = x.st.tOpt, sp = x.splits or {}, deep = x.stg == 3 }
 			end
 			-- why you won or lost
 			local why
@@ -354,11 +354,11 @@ local function step(dt)
 				for _ = 1, n do
 					Street.step(c, dt / n)
 					if c.ft60 == nil and c.x >= 18.29 then c.ft60 = c.t end
-					r.sp = r.sp or {}
+					r.splits = r.splits or {}
 					for _, sk in SPLITS do
-						if r.sp[sk[1]] == nil and c.x >= sk[2] then
-							r.sp[sk[1]] = c.t
-							if sk[3] then r.sp[sk[1] .. "mph"] = c.v * 2.237 end
+						if r.splits[sk[1]] == nil and c.x >= sk[2] then
+							r.splits[sk[1]] = c.t
+							if sk[3] then r.splits[sk[1] .. "mph"] = c.v * 2.237 end
 						end
 					end
 					if c.x >= race.dist then
