@@ -30,7 +30,7 @@ local function owns(b, slot, id)
 	return id == "stock" or (b.owned and b.owned[slot] and table.find(b.owned[slot], id) ~= nil)
 end
 local function copyBuild(b)
-	local n = { car = b.car, parts = {}, paint = {}, tp = b.tp, air = b.air, owned = b.owned }
+	local n = { car = b.car, parts = {}, paint = {}, tp = b.tp, air = b.air, owned = b.owned, fdK = b.fdK, boostK = b.boostK, gearK = b.gearK, paintOwned = b.paintOwned, legParts = b.legParts }
 	for k, v in b.parts do n.parts[k] = v end
 	for k, v in b.paint do n.paint[k] = v end
 	return n
@@ -218,21 +218,44 @@ local function paintPanel(list, b)
 end
 
 local function tuningPanel(list, b)
-	label({ Text = "Tire pressure", Font = Enum.Font.GothamBlack, TextSize = 17, Size = UDim2.new(1, -10, 0, 26), LayoutOrder = 1, Parent = list })
-	label({ Text = "Lower = more grip off the line but more rolling drag. 32 psi is street normal. Drag racers run 14-20.", TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, -10, 0, 36), LayoutOrder = 2, Parent = list })
-	local row = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -10, 0, 46), LayoutOrder = 3, Parent = list }, { Ui.list(10, true) })
-	for _, dlt in { -4, -1 } do
-		button({ Text = tostring(dlt), Size = UDim2.fromOffset(60, 46), TextSize = 18, Parent = row }, function() Remotes.Tune:FireServer("tp", (b.tp or 32) + dlt) end)
+	local order = 0
+	local function o() order += 1 return order end
+	label({ Text = "Tuning is free. Tap - / + and watch the numbers on the right change.", TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, -10, 0, 20), LayoutOrder = o(), Parent = list })
+	local function stepper(title, help, key, val, step, minv, maxv, fmtv, disabled)
+		label({ Text = title, Font = Enum.Font.GothamBlack, TextSize = 16, Size = UDim2.new(1, -10, 0, 22), LayoutOrder = o(), Parent = list })
+		if help then label({ Text = help, TextSize = 12, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, -10, 0, 30), LayoutOrder = o(), Parent = list }) end
+		local row = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -10, 0, 40), LayoutOrder = o(), Parent = list }, { Ui.list(8, true) })
+		local function send(v) if not disabled then Remotes.Tune:FireServer(key, math.clamp(v, minv, maxv)) end end
+		button({ Text = "−−", Size = UDim2.fromOffset(54, 40), TextSize = 18, Parent = row }, function() send(val - step * 4) end)
+		button({ Text = "−", Size = UDim2.fromOffset(54, 40), TextSize = 18, Parent = row }, function() send(val - step) end)
+		label({ Text = if disabled then "--" else fmtv(val), Font = Enum.Font.GothamBlack, TextSize = 19, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromOffset(120, 40), Parent = row })
+		button({ Text = "+", Size = UDim2.fromOffset(54, 40), TextSize = 18, Parent = row }, function() send(val + step) end)
+		button({ Text = "++", Size = UDim2.fromOffset(54, 40), TextSize = 18, Parent = row }, function() send(val + step * 4) end)
 	end
-	label({ Text = tostring(b.tp or 32) .. " psi", Font = Enum.Font.GothamBlack, TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromOffset(110, 46), Parent = row })
-	for _, dlt in { 1, 4 } do
-		button({ Text = "+" .. dlt, Size = UDim2.fromOffset(60, 46), TextSize = 18, Parent = row }, function() Remotes.Tune:FireServer("tp", (b.tp or 32) + dlt) end)
-	end
+	local c = D.CARS[b.car]
+	stepper("Final drive gearing", "Higher launches harder but runs out of gear sooner. Lower = more top speed.", "fdK", b.fdK or 1, 0.01, 0.85, 1.2, function(v) return string.format("%.2f", c.fd * v) end)
+	stepper("Rear tire pressure", "Lower = more grip off the line but more drag. Drag racers run 14-18 psi.", "tp", b.tp or 32, 1, 14, 40, function(v) return v .. " psi" end)
+	local boosted = (b.parts.power or "stock") ~= "stock" or (b.parts.super or "stock") ~= "stock" or b.parts.swap == "hemi"
+	stepper("Boost", if boosted then "More boost = more power." else "Install a turbo or supercharger to adjust boost.", "boostK", b.boostK or 1, 0.05, 0.7, 1.3, function(v) return math.round(v * 100) .. "%" end, not boosted)
 	if b.parts.susp == "air" then
-		button({ Text = if b.air then "🟢 Air ride: AIRED OUT (tap to raise)" else "⚪ Air ride: UP (tap to air out)", Size = UDim2.new(1, -10, 0, 44), TextSize = 15, LayoutOrder = 5, Parent = list }, function()
+		button({ Text = if b.air then "🟢 Air ride: AIRED OUT (tap to raise)" else "⚪ Air ride: UP (tap to air out)", Size = UDim2.new(1, -10, 0, 44), TextSize = 15, LayoutOrder = o(), Parent = list }, function()
 			Remotes.Tune:FireServer("air")
 		end)
 	end
+	if not c.ev then
+		local st = Street.computeStats(b)
+		label({ Text = "Gear ratios", Font = Enum.Font.GothamBlack, TextSize = 16, Size = UDim2.new(1, -10, 0, 22), LayoutOrder = o(), Parent = list })
+		label({ Text = "A higher number pulls harder but runs out of revs sooner. Space your gears so each shift lands in the power band.", TextSize = 12, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, -10, 0, 30), LayoutOrder = o(), Parent = list })
+		for i, g in st.gears do
+			local k = (b.gearK and b.gearK[i]) or 1
+			local row = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -10, 0, 36), LayoutOrder = o(), Parent = list }, { Ui.list(8, true) })
+			label({ Text = "Gear " .. i, TextSize = 15, Size = UDim2.fromOffset(70, 36), Parent = row })
+			button({ Text = "−", Size = UDim2.fromOffset(50, 36), TextSize = 18, Parent = row }, function() Remotes.Tune:FireServer("g" .. i, math.clamp(k - 0.02, 0.8, 1.2)) end)
+			label({ Text = string.format("%.2f", g), Font = Enum.Font.GothamBlack, TextSize = 17, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromOffset(90, 36), Parent = row })
+			button({ Text = "+", Size = UDim2.fromOffset(50, 36), TextSize = 18, Parent = row }, function() Remotes.Tune:FireServer("g" .. i, math.clamp(k + 0.02, 0.8, 1.2)) end)
+		end
+	end
+	button({ Text = "RESET TUNING", Size = UDim2.new(1, -10, 0, 40), TextSize = 15, LayoutOrder = o(), Parent = list }, function() Remotes.Tune:FireServer("reset") end)
 end
 
 function SCREENS.garage(page)
@@ -365,7 +388,7 @@ function SCREENS.dyno(page)
 	label({ Text = "📈 DYNO", Font = Enum.Font.GothamBlack, TextSize = 24, Size = UDim2.fromOffset(200, 70), Position = UDim2.fromOffset(16, 0), Parent = head })
 	button({ Text = "▶ RUN DYNO PULL", Size = UDim2.fromOffset(220, 48), Position = UDim2.new(1, -232, 0, 11), BackgroundColor3 = C.accent, TextColor3 = Color3.fromRGB(20, 20, 20), TextSize = 18, Parent = head }, function()
 		App.dynoRun = true
-		Showroom.rev()
+		Showroom.dynoPull(Street.computeStats(cur()).red)
 		App.render()
 	end)
 	if App.dynoRun then
@@ -489,7 +512,10 @@ function App.render()
 		local ok, err = pcall(f, nodes.page)
 		if not ok then warn("[Street Tuners] screen error:", err) end
 	end
-	if not App.walk then Showroom.show(previewBuild()) end
+	if not App.walk then
+		Showroom.setMode(if App.screen == "dyno" then "dyno" else "garage")
+		Showroom.show(previewBuild())
+	end
 end
 
 function App.setRacing(on)

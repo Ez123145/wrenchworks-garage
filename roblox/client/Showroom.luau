@@ -1,15 +1,17 @@
--- 3D showroom: your car in the garage bay (or on the dyno rollers) with a slow orbit camera.
--- Only you see this car; it updates the moment you preview a part or change paint.
+-- 3D garage: your car on the turntable, or strapped to the dyno with its rear wheels on the rollers.
+-- Only you see this car. It updates the moment you preview a part or change paint or tuning.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local CarModel = require(Shared:WaitForChild("CarModel"))
 local Street = require(Shared:WaitForChild("Street"))
 
-local Showroom = { active = true, angle = 0.6, shake = 0 }
-local SPOT = Vector3.new(-110, 0.35, -76)
-local model = nil
-local lastKey = nil
+local Showroom = { active = true, mode = "garage", turn = 0, pull = 0, red = 7000 }
+-- these match the garage built by MapBuilder
+local TURNTABLE = Vector3.new(-128, 0.45, -80)
+local DYNO = Vector3.new(-86, 0.3, -80) -- roller line (rear axle goes here)
+local model, lastKey = nil, nil
+local wheelParts = {}
 
 local function sig(build)
 	local parts = {}
@@ -17,6 +19,16 @@ local function sig(build)
 	table.sort(parts)
 	local p = build.paint or {}
 	return build.car .. "|" .. table.concat(parts, ",") .. "|" .. tostring(p.c) .. tostring(p.finish) .. tostring(build.air)
+end
+
+local function place()
+	if not model then return end
+	if Showroom.mode == "dyno" then
+		local rx = model:GetAttribute("RearAxleX") or -4
+		model:PivotTo(CFrame.new(DYNO.X - rx, DYNO.Y, DYNO.Z))
+	else
+		model:PivotTo(CFrame.new(TURNTABLE) * CFrame.Angles(0, Showroom.turn, 0))
+	end
 end
 
 function Showroom.show(build)
@@ -31,40 +43,88 @@ function Showroom.show(build)
 	if model then model:Destroy() end
 	model = CarModel.build(build, Street.D.CARS[build.car].body)
 	model.Name = "MyShowroomCar"
-	model:PivotTo(CFrame.new(SPOT) * CFrame.Angles(0, math.rad(-20), 0))
+	wheelParts = {}
+	for _, p in model:GetDescendants() do
+		if p:IsA("BasePart") and p:GetAttribute("Axle") == "rear" then
+			table.insert(wheelParts, { part = p, base = p.CFrame })
+		end
+	end
+	place()
 	model.Parent = workspace
+end
+
+function Showroom.setMode(mode)
+	if Showroom.mode ~= mode then
+		Showroom.mode = mode
+		place()
+	end
 end
 
 function Showroom.setActive(on)
 	Showroom.active = on
-	local cam = workspace.CurrentCamera
-	if on then
-		cam.CameraType = Enum.CameraType.Scriptable
-		if model then model.Parent = workspace end
-	else
-		cam.CameraType = Enum.CameraType.Custom
+	workspace.CurrentCamera.CameraType = if on then Enum.CameraType.Scriptable else Enum.CameraType.Custom
+end
+
+function Showroom.dynoPull(red)
+	Showroom.pull = 3.2
+	Showroom.red = red or 7000
+end
+
+local function spinRollers(angle)
+	local strip = workspace:FindFirstChild("DragStrip")
+	local bay = strip and strip:FindFirstChild("DynoBay")
+	if not bay then return end
+	for _, r in bay:GetChildren() do
+		if r.Name == "Roller" then
+			local base = r:GetAttribute("BaseCF")
+			if not base then
+				r:SetAttribute("BaseCF", r.CFrame)
+				base = r.CFrame
+			end
+			r.CFrame = base * CFrame.Angles(-angle, 0, 0)
+		end
 	end
 end
 
-function Showroom.rev()
-	Showroom.shake = 1.2
-end
-
 function Showroom.init()
+	local spin = 0
 	RunService.RenderStepped:Connect(function(dt)
 		if not Showroom.active then return end
-		Showroom.angle += dt * 0.15
 		local cam = workspace.CurrentCamera
 		cam.CameraType = Enum.CameraType.Scriptable
-		local r = 22
-		local center = SPOT + Vector3.new(0, 2.6, 0)
-		-- swing back and forth across the open front of the garage (never behind the back wall)
-		local a = math.pi / 2 + math.sin(Showroom.angle) * 1.15
-		local pos = center + Vector3.new(math.cos(a) * r, 5.5, math.sin(a) * r)
-		local want = CFrame.lookAt(pos, center)
-		if Showroom.shake > 0 then
-			Showroom.shake -= dt
-			want *= CFrame.new(math.random() * 0.12 - 0.06, math.random() * 0.12 - 0.06, 0)
+		local want
+		if Showroom.mode == "dyno" then
+			local focus = DYNO + Vector3.new(4, 2.5, 0)
+			want = CFrame.lookAt(focus + Vector3.new(4, 5, 21), focus)
+			if Showroom.pull > 0 then
+				Showroom.pull -= dt
+				local k = math.clamp(1 - Showroom.pull / 3.2, 0, 1)
+				spin += dt * (8 + 70 * k)
+				want *= CFrame.new(math.random() * 0.1 - 0.05, math.random() * 0.1 - 0.05, 0)
+				local rx = model and model:GetAttribute("RearAxleX")
+				if model and rx then
+					local origin = model:GetPivot()
+					for _, w in wheelParts do
+						-- spin each rear wheel part around its own axle (world Z through the axle center)
+						local axleWorld = origin * CFrame.new(rx, w.base.Position.Y, w.base.Position.Z)
+						local rel = (origin * w.base)
+						w.part.CFrame = CFrame.new(axleWorld.Position) * CFrame.Angles(0, 0, -spin) * (CFrame.new(axleWorld.Position):Inverse() * rel)
+					end
+				end
+				spinRollers(spin * 1.8)
+				local smoke = model and model:FindFirstChild("TireSmoke", true)
+				if smoke then smoke.Enabled = k > 0.5 end
+				if Showroom.pull <= 0 then
+					if smoke then smoke.Enabled = false end
+					local origin = model and model:GetPivot()
+					for _, w in wheelParts do w.part.CFrame = origin * w.base end
+				end
+			end
+		else
+			Showroom.turn += dt * 0.25
+			if model then model:PivotTo(CFrame.new(TURNTABLE) * CFrame.Angles(0, Showroom.turn, 0)) end
+			local focus = TURNTABLE + Vector3.new(0, 2.6, 0)
+			want = CFrame.lookAt(focus + Vector3.new(-3, 6, 22), focus)
 		end
 		cam.CFrame = cam.CFrame:Lerp(want, math.clamp(dt * 4, 0, 1))
 	end)

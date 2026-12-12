@@ -124,25 +124,83 @@ function MapBuilder.build()
 		part(m, "Bleacher", Vector3.new(320, 1.2, 4), Vector3.new(160, 0.6 + i * 1.4, 30 + i * 4), Color3.fromRGB(170, 175, 185), Enum.Material.DiamondPlate)
 	end
 
-	-- garage + spawn
-	local gx, gz = -110, -70
-	part(m, "GarageFloor", Vector3.new(70, 0.5, 46), Vector3.new(gx, 0.05, gz), Color3.fromRGB(110, 110, 116), Enum.Material.Concrete)
-	part(m, "GarageBack", Vector3.new(70, 18, 1.5), Vector3.new(gx, 9, gz - 23), Color3.fromRGB(35, 38, 45), Enum.Material.Brick)
-	part(m, "GarageLeft", Vector3.new(1.5, 18, 46), Vector3.new(gx - 35, 9, gz), Color3.fromRGB(35, 38, 45), Enum.Material.Brick)
-	part(m, "GarageRight", Vector3.new(1.5, 18, 46), Vector3.new(gx + 35, 9, gz), Color3.fromRGB(35, 38, 45), Enum.Material.Brick)
-	part(m, "GarageRoof", Vector3.new(73, 1, 49), Vector3.new(gx, 18.5, gz), Color3.fromRGB(25, 27, 32), Enum.Material.Metal)
-	local gs = part(m, "GarageSign", Vector3.new(44, 6, 1), Vector3.new(gx, 22, gz + 23), Color3.fromRGB(15, 15, 18))
-	sign(gs, Enum.NormalId.Front, "WRENCHWORKS GARAGE")
-	sign(gs, Enum.NormalId.Back, "WRENCHWORKS GARAGE")
-	local glight = Instance.new("PointLight")
-	glight.Range = 40
-	glight.Brightness = 2
-	glight.Parent = gs
-	part(m, "Path", Vector3.new(16, 0.45, 70), Vector3.new(gx + 60, 0.02, -45), Color3.fromRGB(90, 90, 96), Enum.Material.Concrete)
+	-- garage: turntable + dyno bay (the client's Showroom uses these exact spots)
+	local G = Instance.new("Folder")
+	G.Name = "Garage"
+	G.Parent = m
+	local gx, gz = -107, -80
+	local GW, GD, GH = 100, 60, 22
+	local wallC = Color3.fromRGB(38, 41, 48)
+	part(G, "Floor", Vector3.new(GW, 0.5, GD), Vector3.new(gx, 0.05, gz), Color3.fromRGB(88, 92, 100), Enum.Material.Concrete)
+	part(G, "BackWall", Vector3.new(GW, GH, 1.5), Vector3.new(gx, GH / 2, gz - GD / 2), wallC, Enum.Material.Brick)
+	part(G, "LeftWall", Vector3.new(1.5, GH, GD), Vector3.new(gx - GW / 2, GH / 2, gz), wallC, Enum.Material.Brick)
+	part(G, "RightWall", Vector3.new(1.5, GH, GD), Vector3.new(gx + GW / 2, GH / 2, gz), wallC, Enum.Material.Brick)
+	part(G, "Roof", Vector3.new(GW + 3, 1, GD + 3), Vector3.new(gx, GH + 0.5, gz), Color3.fromRGB(25, 27, 32), Enum.Material.Metal)
+	part(G, "FrontHeader", Vector3.new(GW, 4, 1.5), Vector3.new(gx, GH - 2, gz + GD / 2), wallC, Enum.Material.Brick)
+	local sgn = part(G, "Sign", Vector3.new(50, 5, 0.6), Vector3.new(gx, GH + 3.5, gz + GD / 2 + 0.6), Color3.fromRGB(15, 15, 18))
+	sign(sgn, Enum.NormalId.Front, "WRENCHWORKS GARAGE")
+	sign(sgn, Enum.NormalId.Back, "WRENCHWORKS GARAGE")
+	-- floor stripes + ceiling lights
+	for _, x in { gx - 38, gx - 1, gx + 38 } do
+		part(G, "FloorLine", Vector3.new(0.4, 0.04, GD - 6), Vector3.new(x, 0.31, gz), Color3.fromRGB(255, 200, 0), Enum.Material.SmoothPlastic, { CanCollide = false })
+	end
+	for _, x in { gx - 30, gx, gx + 30 } do
+		local lamp = part(G, "CeilingLight", Vector3.new(18, 0.4, 1.2), Vector3.new(x, GH - 0.3, gz), Color3.fromRGB(255, 250, 235), Enum.Material.Neon, { CanCollide = false })
+		local l = Instance.new("SurfaceLight")
+		l.Face = Enum.NormalId.Bottom
+		l.Range = 30
+		l.Brightness = 2.5
+		l.Angle = 120
+		l.Parent = lamp
+	end
+	-- turntable (left bay)
+	local tt = part(G, "Turntable", Vector3.new(0.15, 24, 24), Vector3.new(-128, 0.375, -80), Color3.fromRGB(50, 52, 58), Enum.Material.DiamondPlate, { Shape = Enum.PartType.Cylinder })
+	tt.CFrame = CFrame.new(-128, 0.375, -80) * CFrame.Angles(0, 0, math.rad(90))
+	local ring = part(G, "TurntableRing", Vector3.new(0.12, 24.6, 24.6), Vector3.new(-128, 0.33, -80), Color3.fromRGB(255, 138, 43), Enum.Material.Neon, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	ring.CFrame = CFrame.new(-128, 0.33, -80) * CFrame.Angles(0, 0, math.rad(90))
+	-- dyno bay (right bay): rollers sunk into the floor, a frame, a big cooling fan and the computer
+	local bay = Instance.new("Folder")
+	bay.Name = "DynoBay"
+	bay.Parent = m
+	part(bay, "DynoPit", Vector3.new(6, 0.1, 10), Vector3.new(-86, 0.27, -80), Color3.fromRGB(25, 25, 28), Enum.Material.Metal, { CanCollide = false })
+	for _, dx in { -0.75, 0.75 } do
+		local r = part(bay, "Roller", Vector3.new(9, 1.3, 1.3), Vector3.new(-86 + dx, -0.32, -80), Color3.fromRGB(175, 175, 182), Enum.Material.DiamondPlate, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+		r.CFrame = CFrame.new(-86 + dx, -0.32, -80) * CFrame.Angles(0, math.rad(90), 0)
+	end
+	for _, z in { -85.5, -74.5 } do
+		part(bay, "DynoRail", Vector3.new(14, 0.25, 0.6), Vector3.new(-82, 0.42, z), Color3.fromRGB(255, 200, 0), Enum.Material.Metal, { CanCollide = false })
+	end
+	part(bay, "FanBox", Vector3.new(1.5, 6, 6), Vector3.new(-66, 3.3, -80), Color3.fromRGB(30, 32, 36), Enum.Material.Metal)
+	local fan = part(bay, "FanGrill", Vector3.new(0.2, 5, 5), Vector3.new(-66.8, 3.3, -80), Color3.fromRGB(90, 92, 98), Enum.Material.DiamondPlate, { Shape = Enum.PartType.Cylinder, CanCollide = false })
+	fan.CFrame = CFrame.new(-66.8, 3.3, -80)
+	local cart = part(bay, "DynoComputer", Vector3.new(2.5, 3.5, 2), Vector3.new(-70, 2.05, -70), Color3.fromRGB(45, 48, 55), Enum.Material.Metal)
+	local scr = part(bay, "DynoScreen", Vector3.new(0.2, 2, 3), Vector3.new(-70, 4.6, -70), Color3.fromRGB(10, 10, 12), Enum.Material.SmoothPlastic)
+	scr.CFrame = CFrame.new(-70, 4.6, -70) * CFrame.Angles(0, math.rad(-120), 0)
+	sign(scr, Enum.NormalId.Front, "DYNO", Color3.fromRGB(5, 20, 10), Color3.fromRGB(60, 255, 120))
+	local _ = cart
+	-- shop decor along the back wall: tool chests, tire rack, workbench, posters
+	for i = 0, 3 do
+		part(G, "ToolChest", Vector3.new(5, 4.5, 2.5), Vector3.new(gx - 44 + i * 6, 2.55, gz - GD / 2 + 2.2), Color3.fromRGB(200, 30, 30), Enum.Material.Metal)
+		part(G, "ToolChestTop", Vector3.new(5, 2.2, 2.3), Vector3.new(gx - 44 + i * 6, 5.9, gz - GD / 2 + 2.1), Color3.fromRGB(170, 25, 25), Enum.Material.Metal)
+	end
+	for i = 0, 5 do
+		local t = part(G, "Tire", Vector3.new(1.3, 3.2, 3.2), Vector3.new(gx + 18 + i * 1.5, 1.9, gz - GD / 2 + 2.5), Color3.fromRGB(20, 20, 22), Enum.Material.SmoothPlastic, { Shape = Enum.PartType.Cylinder })
+		t.CFrame = CFrame.new(gx + 18 + i * 1.5, 1.9, gz - GD / 2 + 2.5)
+	end
+	part(G, "Workbench", Vector3.new(14, 0.4, 3), Vector3.new(gx + 38, 3.6, gz - GD / 2 + 2.5), Color3.fromRGB(120, 85, 50), Enum.Material.Wood)
+	for _, dx in { -6.5, 6.5 } do
+		part(G, "BenchLeg", Vector3.new(0.4, 3.3, 2.6), Vector3.new(gx + 38 + dx, 1.95, gz - GD / 2 + 2.5), Color3.fromRGB(60, 60, 66), Enum.Material.Metal)
+	end
+	part(G, "Pegboard", Vector3.new(14, 6, 0.3), Vector3.new(gx + 38, 8, gz - GD / 2 + 0.9), Color3.fromRGB(180, 150, 110), Enum.Material.Wood)
+	for i, txt in { "BOOST IS LIFE", "STREET TUNERS", "NO PREP NO PROBLEM" } do
+		local poster = part(G, "Poster", Vector3.new(7, 4.5, 0.2), Vector3.new(gx - 20 + (i - 1) * 12, 11, gz - GD / 2 + 0.85), Color3.fromRGB(15, 15, 18))
+		sign(poster, Enum.NormalId.Front, txt, Color3.fromRGB(20, 20, 24), if i == 2 then Color3.fromRGB(255, 138, 43) else Color3.fromRGB(240, 240, 240))
+	end
+	part(G, "Path", Vector3.new(20, 0.45, 70), Vector3.new(gx + 70, 0.02, -45), Color3.fromRGB(90, 90, 96), Enum.Material.Concrete)
 
 	local spawn = workspace:FindFirstChildOfClass("SpawnLocation") or Instance.new("SpawnLocation")
 	spawn.Size = Vector3.new(8, 1, 8)
-	spawn.Position = Vector3.new(gx + 60, 0.8, -40)
+	spawn.Position = Vector3.new(gx, 0.8, gz + GD / 2 + 14)
 	spawn.Anchored = true
 	spawn.Neutral = true
 	spawn.Duration = 0

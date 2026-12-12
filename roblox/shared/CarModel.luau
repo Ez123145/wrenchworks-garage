@@ -1,27 +1,43 @@
--- Builds a 3D car from a Street Tuners build: body style per car, paint + finish, and the parts you can see.
--- Used by the server (race cars) and the client (garage / dyno showroom). Car faces +X. Game by Ezra Strickland.
+-- WrenchWorks Street Tuners · 3D car builder (v2).
+-- Every body style has real wheel arches, a sloped windshield, roof and rear glass (or a truck bed).
+-- Every visible part is mounted to a named spot on the body (hood, deck, roof, bumper, sills), so nothing clips.
+-- Big tires and lift kits raise the body so the tires always fit in the arches.
+-- The model's pivot is the ground under the middle of the car: PivotTo(CFrame.new(x, groundY, z)) puts the tires ON the ground.
+-- Car faces +X. Game by Ezra Strickland.
 local CarModel = {}
 
--- L length, W width, H body height, cab {x offset, length, height}, hood: how long the front is
+-- L length, W width, H body (lower) height, fo/ro = front/rear axle distance from the ends,
+-- cowl = x of the windshield base (from center), ws = windshield run, roof = roof length, rr = rear glass run (0 = straight down),
+-- rh = cabin height, clear = ground clearance, bed = truck bed behind the cab, open = no roof
 local BODY = {
-	hatch = { L = 11, W = 5.4, H = 1.6, cab = { -0.8, 6.2, 1.6 }, ride = 0, tall = 0 },
-	coupe = { L = 12, W = 5.6, H = 1.5, cab = { -0.9, 4.8, 1.4 }, ride = 0, tall = 0 },
-	sedan = { L = 13, W = 5.7, H = 1.6, cab = { -0.6, 5.8, 1.5 }, ride = 0, tall = 0 },
-	muscle = { L = 13.5, W = 6.0, H = 1.7, cab = { -1.4, 5.0, 1.4 }, ride = 0, tall = 0 },
-	gasser = { L = 12.5, W = 5.6, H = 1.7, cab = { -1.4, 4.6, 1.5 }, ride = 1.3, tall = 0, noseUp = true },
-	gt = { L = 13, W = 6.0, H = 1.2, cab = { -0.4, 4.6, 1.2 }, ride = -0.2, tall = 0 },
-	roadster = { L = 11, W = 5.4, H = 1.3, cab = { -1.6, 2.6, 0.9 }, ride = -0.1, tall = 0, open = true },
-	wagon = { L = 13.5, W = 5.7, H = 1.6, cab = { -1.6, 8.0, 1.5 }, ride = 0, tall = 0 },
-	kei = { L = 9, W = 4.6, H = 1.5, cab = { 1.2, 3.0, 2.2 }, ride = 0.2, tall = 0, bed = true },
-	pickup = { L = 15, W = 6.0, H = 2.0, cab = { 1.6, 4.2, 2.0 }, ride = 0.8, tall = 0, bed = true },
-	suv = { L = 14, W = 6.0, H = 2.1, cab = { -1.0, 9.0, 2.0 }, ride = 0.8, tall = 0 },
-	van = { L = 14, W = 6.0, H = 2.6, cab = { -0.6, 11.0, 2.4 }, ride = 0.4, tall = 0 },
-	promod = { L = 14.5, W = 5.8, H = 1.4, cab = { -1.8, 4.2, 1.3 }, ride = -0.1, tall = 0 },
+	hatch = { L = 11.6, W = 5.6, H = 1.7, fo = 2.1, ro = 1.9, cowl = 1.5, ws = 2.0, roof = 3.8, rr = 0.7, rh = 1.6, clear = 0.55 },
+	coupe = { L = 12.4, W = 5.8, H = 1.5, fo = 2.3, ro = 2.3, cowl = 1.3, ws = 2.4, roof = 2.6, rr = 2.4, rh = 1.45, clear = 0.5 },
+	sedan = { L = 13.4, W = 5.9, H = 1.6, fo = 2.5, ro = 2.6, cowl = 1.6, ws = 2.2, roof = 3.6, rr = 1.8, rh = 1.55, clear = 0.55 },
+	muscle = { L = 14.0, W = 6.2, H = 1.8, fo = 2.6, ro = 2.8, cowl = 0.7, ws = 2.2, roof = 2.6, rr = 2.8, rh = 1.45, clear = 0.55 },
+	gasser = { L = 13.0, W = 5.8, H = 1.8, fo = 2.3, ro = 2.5, cowl = 0.5, ws = 1.4, roof = 3.0, rr = 1.2, rh = 1.6, clear = 1.3 },
+	gt = { L = 13.6, W = 6.2, H = 1.25, fo = 2.6, ro = 2.7, cowl = 1.2, ws = 2.7, roof = 2.2, rr = 3.0, rh = 1.25, clear = 0.4 },
+	roadster = { L = 11.6, W = 5.6, H = 1.45, fo = 2.2, ro = 2.0, cowl = 0.2, ws = 0.9, roof = 0, rr = 0, rh = 0.9, clear = 0.45, open = true },
+	wagon = { L = 14.0, W = 5.9, H = 1.7, fo = 2.5, ro = 2.4, cowl = 1.7, ws = 2.1, roof = 6.4, rr = 0.4, rh = 1.55, clear = 0.55 },
+	kei = { L = 9.6, W = 4.8, H = 1.6, fo = 1.3, ro = 1.4, cowl = 3.4, ws = 0.6, roof = 2.4, rr = 0, rh = 2.0, clear = 0.6, bed = true },
+	pickup = { L = 16.0, W = 6.3, H = 2.0, fo = 2.8, ro = 3.2, cowl = 2.4, ws = 1.6, roof = 3.2, rr = 0, rh = 2.0, clear = 0.9, bed = true },
+	suv = { L = 14.6, W = 6.3, H = 2.1, fo = 2.6, ro = 2.4, cowl = 2.0, ws = 1.8, roof = 7.8, rr = 0.3, rh = 2.1, clear = 0.9 },
+	van = { L = 14.6, W = 6.2, H = 2.4, fo = 2.0, ro = 2.0, cowl = 3.6, ws = 1.6, roof = 10.2, rr = 0, rh = 2.6, clear = 0.6 },
+	promod = { L = 15.2, W = 6.0, H = 1.4, fo = 3.2, ro = 2.2, cowl = 0.5, ws = 2.6, roof = 2.2, rr = 3.2, rh = 1.25, clear = 0.35 },
 }
 CarModel.BODY = BODY
 
-local function part(m, name, size, cf, color, material, shape)
-	local p = Instance.new("Part")
+local DARK = Color3.fromRGB(20, 20, 23)
+local TRIM = Color3.fromRGB(32, 32, 36)
+local CHROME = Color3.fromRGB(210, 210, 218)
+local GLASS = Color3.fromRGB(28, 40, 52)
+
+local function hex(h, fallback)
+	local ok, c = pcall(Color3.fromHex, h or "")
+	return if ok then c else (fallback or Color3.fromRGB(220, 60, 60))
+end
+
+local function mk(m, class, name, size, cf, color, material)
+	local p = Instance.new(class)
 	p.Name = name
 	p.Size = size
 	p.CFrame = cf
@@ -33,180 +49,327 @@ local function part(m, name, size, cf, color, material, shape)
 	p.CanTouch = false
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
-	if shape then p.Shape = shape end
 	p.Parent = m
 	return p
 end
-
-local function hex(h, fallback)
-	local ok, c = pcall(Color3.fromHex, h or "")
-	return if ok then c else (fallback or Color3.fromRGB(220, 60, 60))
+local function box(m, name, x0, x1, y0, y1, z0, z1, color, material)
+	if x1 - x0 < 0.02 or y1 - y0 < 0.02 or z1 - z0 < 0.02 then return nil end
+	return mk(m, "Part", name, Vector3.new(x1 - x0, y1 - y0, z1 - z0), CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), color, material)
+end
+-- a ramp along X. rising = true: low at x1 (front), high at x0 (back)  · used for windshields, rear glass, noses
+local function ramp(m, name, x0, x1, y0, y1, zw, risingToBack, color, material)
+	if x1 - x0 < 0.02 or y1 - y0 < 0.02 then return nil end
+	-- WedgePart: thin edge at its -Z, tall at +Z. Turn it so the thin edge points along +X (front) or -X (back).
+	local rot = if risingToBack then CFrame.Angles(0, -math.pi / 2, 0) else CFrame.Angles(0, math.pi / 2, 0)
+	return mk(m, "WedgePart", name, Vector3.new(zw, y1 - y0, x1 - x0), CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, 0) * rot, color, material)
+end
+local function cyl(m, name, x, y, z, dia, width, color, material)
+	-- a wheel-shaped cylinder whose round face looks sideways (axis along Z)
+	local p = mk(m, "Part", name, Vector3.new(width, dia, dia), CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(90), 0), color, material)
+	p.Shape = Enum.PartType.Cylinder
+	return p
 end
 
--- build: { car, parts = {slot=id}, paint = {c, finish, wrap, wrapC}, air }
--- bodyOf: the CARS table's body field
 function CarModel.build(build, bodyName, label)
 	local P = function(slot) return (build.parts and build.parts[slot]) or "stock" end
 	local B = BODY[bodyName] or BODY.coupe
 	local m = Instance.new("Model")
 	m.Name = label or "Car"
 	pcall(function() m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent end)
+
 	local paint = build.paint or {}
 	local col = hex(paint.c)
-	local dark = Color3.fromRGB(22, 22, 25)
-	local chrome = Color3.fromRGB(205, 205, 212)
-	local glassCol = Color3.fromRGB(25, 35, 45)
 	local fin = paint.finish or "gloss"
-	local mat = if fin == "matte" then Enum.Material.SmoothPlastic elseif fin == "metal" or fin == "candy" or fin == "chrome" then Enum.Material.Metal else Enum.Material.SmoothPlastic
-	local refl = if fin == "matte" then 0 elseif fin == "chrome" then 0.6 elseif fin == "gloss" then 0.08 else 0.15
+	local mat = if fin == "metal" or fin == "candy" or fin == "chrome" or fin == "pearl" or fin == "shift" then Enum.Material.Metal else Enum.Material.SmoothPlastic
+	local refl = if fin == "matte" then 0 elseif fin == "chrome" then 0.55 elseif fin == "gloss" then 0.06 else 0.12
+	local tintId = P("tint")
+	local glassT = if tintId == "limo" or tintId == "mirror" then 0.02 elseif tintId == "dark" then 0.12 elseif tintId == "light" then 0.25 else 0.35
+	local glassCol = if tintId == "mirror" then Color3.fromRGB(150, 160, 175) else GLASS
 
-	-- ride height: lift kits up, springs/coilovers/air down
-	local susp = P("susp")
-	local ride = B.ride + (if susp == "lift4" then 1.2 elseif susp == "lift8" then 2.4 elseif susp == "springs" then -0.25 elseif susp == "coil" then -0.35 elseif susp == "air" then (if build.air then -0.8 else -0.2) elseif susp == "drag" then 0.2 else 0)
-	-- wheels
+	-- wheels and tires
 	local ws = P("wsize")
-	local wheelD = 2.3 + (if ws == "p1" then 0.15 elseif ws == "p2" then 0.3 elseif ws == "p4" then 0.55 elseif ws == "p6" then 0.8 else 0)
 	local tires = P("tires")
 	local chunky = tires == "at" or tires == "mt"
-	if chunky then wheelD += 0.45 end
-	local rearD, rearW, frontW = wheelD, 1.1, 1.0
+	local dia = 2.3 + (if ws == "p1" then 0.15 elseif ws == "p2" then 0.3 elseif ws == "p4" then 0.55 elseif ws == "p6" then 0.8 else 0) + (if chunky then 0.45 else 0)
+	local fD, rD, fW, rW = dia, dia, 1.0, 1.05
 	if tires == "drag" or tires == "slick" or tires == "pro" or tires == "mayhem275" then
-		rearD += 0.5
-		rearW = 1.7
+		rD += 0.45
+		rW = 1.55
 	end
 	if bodyName == "promod" then
-		frontW = 0.6
-		rearD += 0.6
-		rearW = 1.9
+		fD, fW = dia - 0.2, 0.6
+		rD, rW = dia + 0.9, 1.9
 	end
-	local flare = P("flares")
-	local extraW = if flare == "wide" then 0.7 elseif flare == "flares" then 0.35 else 0
-	local W = B.W + extraW
-	local axleY = wheelD / 2
-	local bodyY = axleY + 0.6 + B.H / 2 + ride
-	local halfL = B.L / 2
+	local maxD = math.max(fD, rD)
 
-	local body = part(m, "Body", Vector3.new(B.L, B.H, W), CFrame.new(0, bodyY, 0) * (if B.noseUp then CFrame.Angles(0, 0, math.rad(2.5)) else CFrame.new()), col, mat)
-	body.Reflectance = refl
-	m.PrimaryPart = body
-	-- cabin + glass
-	local tint = P("tint")
-	local glassT = if tint == "limo" or tint == "mirror" then 0 elseif tint == "dark" then 0.05 else 0.25
-	local cab = B.cab
-	if not B.open then
-		local cabY = bodyY + B.H / 2 + cab[3] / 2
-		local roofCol = if P("roof") == "carbon" then Color3.fromRGB(30, 30, 34) else col
-		part(m, "Cabin", Vector3.new(cab[2], cab[3], W - 0.5), CFrame.new(cab[1], cabY, 0), roofCol, mat).Reflectance = refl
-		local gw = part(m, "Windshield", Vector3.new(0.25, cab[3] * 0.85, W - 0.8), CFrame.new(cab[1] + cab[2] / 2 + 0.05, cabY, 0), glassCol, Enum.Material.Glass)
-		gw.Transparency = glassT
-		for _, z in { (W - 0.5) / 2 + 0.03, -(W - 0.5) / 2 - 0.03 } do
-			local sg = part(m, "SideGlass", Vector3.new(cab[2] * 0.8, cab[3] * 0.6, 0.06), CFrame.new(cab[1], cabY + 0.1, z), glassCol, Enum.Material.Glass)
-			sg.Transparency = glassT
+	-- ride height: suspension parts and big tires
+	local susp = P("susp")
+	local clear = B.clear + (if susp == "lift4" then 1.1 elseif susp == "lift8" then 2.2 elseif susp == "springs" then -0.15 elseif susp == "coil" then -0.2
+		elseif susp == "air" then (if build.air then -0.35 else 0) elseif susp == "drag" then 0.2 elseif susp == "level" then 0.4 else 0)
+	clear = math.max(0.25, clear)
+	local y0 = clear
+	local yB = y0 + B.H
+	-- tires must fit under the arches: arch top = tire top + gap. If the body is too low for the tires, raise it.
+	local gap = 0.18
+	local need = maxD + gap + 0.35 -- leave at least 0.35 of body above the arch
+	if yB < need then
+		y0 += need - yB
+		yB = need
+	end
+	local yAf, yAr = fD + gap, rD + gap
+
+	local L, W = B.L, B.W
+	local halfL, hw = L / 2, W / 2
+	local xf = halfL - B.fo -- front axle
+	local xr = -halfL + B.ro -- rear axle
+	local aF, aR = fD / 2 + 0.25, rD / 2 + 0.25 -- arch half-lengths
+	local flare = P("flares")
+	local flareOut = if flare == "wide" then 0.55 elseif flare == "flares" then 0.3 else 0
+	local trackF = hw - fW / 2 + 0.05 + flareOut
+	local trackR = hw - rW / 2 + 0.05 + flareOut + (if rW > 1.3 then 0.15 else 0)
+
+	-- cabin positions
+	local cowl = B.cowl
+	local wsEnd = cowl - B.ws -- top of windshield
+	local roofEnd = wsEnd - B.roof
+	local rearEnd = roofEnd - B.rr -- where the rear glass meets the deck
+	local cabBack = if B.rr > 0 then rearEnd else roofEnd
+	local yTop = yB + B.rh
+	local bedFloor = y0 + 0.55
+
+	-- lower body, split into pieces around the wheel arches
+	local cuts = { -halfL, xr - aR, xr + aR, xf - aF, xf + aF, halfL }
+	for i = 1, #cuts - 1 do
+		local x0, x1 = cuts[i], cuts[i + 1]
+		local bottom = if i == 2 then yAr elseif i == 4 then yAf else y0
+		-- truck beds: behind the cab the body is a hollow box (floor + side walls)
+		local pieces = { { x0, x1 } }
+		if B.bed and x0 < cabBack and x1 > cabBack then pieces = { { x0, cabBack, true }, { cabBack, x1 } }
+		elseif B.bed and x1 <= cabBack then pieces = { { x0, x1, true } } end
+		for _, pc in pieces do
+			local a, b, inBed = pc[1], pc[2], pc[3]
+			if inBed then
+				box(m, "Body", a, b, bottom, math.max(bottom, bedFloor), -hw, hw, col, mat)
+				for _, s in { -1, 1 } do
+					box(m, "BedSide", a, b, math.max(bottom, bedFloor), yB, if s < 0 then -hw else hw - 0.3, if s < 0 then -hw + 0.3 else hw, col, mat)
+				end
+			else
+				local p = box(m, "Body", a, b, bottom, yB, -hw, hw, col, mat)
+				if p then p.Reflectance = refl end
+			end
 		end
-	else
-		part(m, "Windshield", Vector3.new(0.2, 1.0, W - 1.0), CFrame.new(cab[1] + cab[2] / 2, bodyY + B.H / 2 + 0.5, 0) * CFrame.Angles(0, 0, math.rad(-25)), glassCol, Enum.Material.Glass).Transparency = 0.3
-		part(m, "Seats", Vector3.new(1.4, 1.0, W - 1.6), CFrame.new(cab[1] - 0.6, bodyY + B.H / 2 + 0.3, 0), dark)
+	end
+	-- dark wheel wells so you can't see through the arches
+	for _, a in { { xf, aF, yAf }, { xr, aR, yAr } } do
+		box(m, "WheelWell", a[1] - a[2] + 0.05, a[1] + a[2] - 0.05, y0 + 0.1, a[3], -hw + 0.9, hw - 0.9, DARK)
 	end
 	if B.bed then
-		local bedL = halfL - (cab[1] + cab[2] / 2) - 0.3
-		local bedX = -halfL + (halfL + (cab[1] - cab[2] / 2)) / 2
-		local bl = (cab[1] - cab[2] / 2) + halfL
-		for _, z in { W / 2 - 0.15, -W / 2 + 0.15 } do
-			part(m, "BedSide", Vector3.new(bl, 0.8, 0.3), CFrame.new(bedX, bodyY + B.H / 2 + 0.4, z), col, mat)
-		end
-		part(m, "Tailgate", Vector3.new(0.3, 0.8, W), CFrame.new(-halfL + 0.15, bodyY + B.H / 2 + 0.4, 0), col, mat)
-		local _ = bedL
+		box(m, "BedFloor", -halfL + 0.3, cabBack, bedFloor - 0.05, bedFloor, -hw + 0.3, hw - 0.3, TRIM)
+		box(m, "Tailgate", -halfL, -halfL + 0.3, bedFloor, yB, -hw + 0.3, hw - 0.3, col, mat)
 	end
+	-- bumpers
+	box(m, "FrontBumper", halfL - 0.05, halfL + 0.25, y0, y0 + 0.55, -hw + 0.2, hw - 0.2, TRIM)
+	box(m, "RearBumper", -halfL - 0.25, -halfL + 0.05, y0, y0 + 0.55, -hw + 0.2, hw - 0.2, TRIM)
+	box(m, "Grille", halfL, halfL + 0.06, y0 + 0.65, yB - 0.45, -hw + 1.4, hw - 1.4, DARK)
+
+	-- cabin: windshield, roof, rear glass, side glass
+	local cw = W - 0.7
+	local roofCol = if P("roof") == "carbon" then Color3.fromRGB(28, 28, 32) else col
+	if B.open then
+		local w = ramp(m, "Windshield", wsEnd, cowl, yB, yB + B.rh, cw, true, glassCol, Enum.Material.Glass)
+		if w then w.Transparency = 0.3 end
+		box(m, "Seats", cowl - 3.4, cowl - 1.2, yB - 0.2, yB + 0.7, -hw + 0.8, hw - 0.8, DARK)
+		box(m, "Rollbar", cowl - 3.6, cowl - 3.3, yB, yB + 1.3, -hw + 0.9, hw - 0.9, if P("cage") ~= "stock" then CHROME else TRIM, Enum.Material.Metal)
+	else
+		local w = ramp(m, "Windshield", wsEnd, cowl, yB, yTop, cw, true, glassCol, Enum.Material.Glass)
+		if w then w.Transparency = glassT end
+		box(m, "Roof", roofEnd, wsEnd, yTop - 0.22, yTop, -cw / 2, cw / 2, roofCol, mat).Reflectance = refl
+		local core = box(m, "SideGlass", roofEnd, wsEnd, yB, yTop - 0.22, -cw / 2, cw / 2, glassCol, Enum.Material.Glass)
+		if core then core.Transparency = glassT end
+		-- pillars in paint color so the cabin has shape
+		box(m, "BPillar", roofEnd + (wsEnd - roofEnd) * 0.45, roofEnd + (wsEnd - roofEnd) * 0.45 + 0.25, yB, yTop - 0.2, -cw / 2 - 0.02, cw / 2 + 0.02, roofCol, mat)
+		if B.rr > 0 then
+			local r = ramp(m, "RearGlass", rearEnd, roofEnd, yB, yTop, cw, false, glassCol, Enum.Material.Glass)
+			if r then r.Transparency = glassT end
+		else
+			box(m, "BackWall", roofEnd - 0.2, roofEnd, yB, yTop, -cw / 2, cw / 2, roofCol, mat)
+		end
+	end
+	local deckX0, deckX1 = -halfL, (if B.open then cowl - 3.6 else cabBack) -- trunk / deck area
+	local deckLen = deckX1 - deckX0
+
 	-- lights
 	local led = P("lights") == "led"
-	for _, z in { W / 2 - 1.0, -(W / 2 - 1.0) } do
-		part(m, "Headlight", Vector3.new(0.2, 0.45, 1.1), CFrame.new(halfL + 0.05, bodyY + 0.15, z), if led then Color3.fromRGB(220, 240, 255) else Color3.fromRGB(255, 245, 210), Enum.Material.Neon)
-		part(m, "Taillight", Vector3.new(0.2, 0.4, 1.3), CFrame.new(-halfL - 0.05, bodyY + 0.2, z), Color3.fromRGB(255, 30, 30), Enum.Material.Neon)
+	local lensSmoke = P("lens") == "smoked"
+	for _, s in { -1, 1 } do
+		box(m, "Headlight", halfL - 0.02, halfL + 0.12, yB - 0.55, yB - 0.15, s * (hw - 1.45), s * (hw - 0.35), if led then Color3.fromRGB(220, 240, 255) else Color3.fromRGB(255, 244, 205), Enum.Material.Neon)
+		if P("halo") == "halo" then
+			box(m, "Halo", halfL + 0.12, halfL + 0.16, yB - 0.6, yB - 0.1, s * (hw - 1.5), s * (hw - 0.3), Color3.fromRGB(200, 230, 255), Enum.Material.Neon)
+		end
+		local tl = box(m, "Taillight", -halfL - 0.12, -halfL + 0.02, yB - 0.5, yB - 0.15, s * (hw - 1.45), s * (hw - 0.35), Color3.fromRGB(255, 30, 30), Enum.Material.Neon)
+		if tl and lensSmoke then tl.Color = Color3.fromRGB(120, 15, 15) end
 	end
+
 	-- wheels
 	local rimId = P("wheels")
-	local rimCol = if rimId == "chrome" or rimId == "spinner" then Color3.fromRGB(235, 235, 240) elseif rimId == "forged" or rimId == "drag" then Color3.fromRGB(60, 60, 66) elseif rimId == "beadlock" then Color3.fromRGB(30, 30, 30) else chrome
-	local fx, rx = halfL - 2.4, -halfL + 2.6
-	for _, w in { { fx, wheelD, frontW, 1 }, { rx, rearD, rearW, -1 } } do
-		for _, side in { 1, -1 } do
-			local d, wd = w[2], w[3]
-			local z = side * (W / 2 - 0.2 + (wd - 1.0) / 2)
-			local cf = CFrame.new(w[1], d / 2, z) * CFrame.Angles(0, math.rad(90), 0)
-			part(m, "Tire", Vector3.new(wd, d, d), cf, dark, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-			part(m, "Rim", Vector3.new(wd + 0.05, d * (if chunky then 0.5 else 0.6), d * (if chunky then 0.5 else 0.6)), cf, rimCol, Enum.Material.Metal, Enum.PartType.Cylinder)
+	local rimCol = if rimId == "chrome" or rimId == "spinner" then Color3.fromRGB(238, 238, 244) elseif rimId == "forged" or rimId == "drag" or rimId == "beadlock" then Color3.fromRGB(55, 55, 60)
+		elseif rimId == "deep" then Color3.fromRGB(200, 170, 90) elseif rimId == "mesh" then Color3.fromRGB(190, 190, 196) else CHROME
+	local rimK = if chunky then 0.52 elseif rimId == "deep" or rimId == "forged" then 0.68 else 0.62
+	for _, w in { { xf, fD, fW, trackF }, { xr, rD, rW, trackR } } do
+		for _, s in { -1, 1 } do
+			local x, d, wd, tz = w[1], w[2], w[3], w[4]
+			cyl(m, "Tire", x, d / 2, s * tz, d, wd, DARK)
+			cyl(m, "Rim", x, d / 2, s * (tz + 0.02), d * rimK, wd, rimCol, Enum.Material.Metal)
+			cyl(m, "Hub", x, d / 2, s * (tz + wd / 2 + 0.02), d * 0.2, 0.08, TRIM)
+			-- spokes so you can see the wheels turn
+			local sz = s * (tz + wd / 2 + 0.01)
+			for k = 0, 2 do
+				local sp = mk(m, "Part", "Spoke", Vector3.new(d * rimK * 0.95, 0.12, 0.06), CFrame.new(x, d / 2, sz) * CFrame.Angles(0, 0, math.rad(k * 60)), if chunky then TRIM else rimCol, Enum.Material.Metal)
+				sp:SetAttribute("Axle", if x == xr then "rear" else "front")
+			end
+			if P("brakes") == "bbk" then
+				cyl(m, "Caliper", x + d * 0.18, d / 2 + d * 0.12, s * (tz - wd / 2 + 0.05), d * 0.22, 0.12, Color3.fromRGB(220, 30, 30))
+			end
 		end
 	end
-	-- hood
+	-- fender flares over the arches
+	if flareOut > 0 then
+		for _, a in { { xf, aF, yAf }, { xr, aR, yAr } } do
+			for _, s in { -1, 1 } do
+				box(m, "Flare", a[1] - a[2] - 0.15, a[1] + a[2] + 0.15, a[3] - 0.05, a[3] + 0.3, if s < 0 then -hw - flareOut else hw, if s < 0 then -hw else hw + flareOut, if flare == "wide" then col else TRIM, mat)
+			end
+		end
+	end
+
+	-- hood: scoops, vents, blowers (sit ON the hood)
+	local hoodX = (halfL + cowl) / 2
+	local hoodLen = halfL - cowl
 	local hood = P("hood")
-	local hoodX = halfL - 2.6
-	local topY = bodyY + B.H / 2
-	if hood == "scoop" then
-		part(m, "HoodScoop", Vector3.new(2.6, 0.45, 2.0), CFrame.new(hoodX, topY + 0.22, 0), col, mat)
+	local sup = P("super")
+	local bigBlower = hood == "blower" or sup == "roots" or sup == "twinroots" or sup == "goliath" or sup == "bigscrew"
+	if bigBlower then
+		box(m, "BlowerCase", hoodX - 1.1, hoodX + 1.1, yB, yB + 1.0, -0.9, 0.9, CHROME, Enum.Material.Metal)
+		box(m, "BlowerScoop", hoodX - 0.7, hoodX + 0.9, yB + 1.0, yB + 1.75, -1.0, 1.0, DARK)
+		box(m, "ScoopMouth", hoodX + 0.9, hoodX + 0.95, yB + 1.1, yB + 1.65, -0.8, 0.8, Color3.fromRGB(10, 10, 10))
+	elseif hood == "scoop" then
+		ramp(m, "HoodScoop", hoodX - 1.4, hoodX + 1.0, yB, yB + 0.5, 1.8, false, col, mat)
 	elseif hood == "vent" then
-		part(m, "HoodVent", Vector3.new(1.6, 0.08, 2.6), CFrame.new(hoodX, topY + 0.04, 0), dark)
-	elseif hood == "blower" or P("super") == "roots" or P("super") == "twinroots" or P("super") == "goliath" then
-		part(m, "Blower", Vector3.new(2.4, 1.1, 2.0), CFrame.new(hoodX, topY + 0.55, 0), chrome, Enum.Material.Metal)
-		part(m, "BlowerScoop", Vector3.new(1.4, 0.9, 2.2), CFrame.new(hoodX + 0.3, topY + 1.5, 0), dark)
+		for i = -1, 1 do
+			box(m, "HoodVent", hoodX - 0.8, hoodX + 0.8, yB, yB + 0.06, i * 0.7 - 0.25, i * 0.7 + 0.25, DARK)
+		end
 	end
-	if P("hoodmat") == "carbon" then
-		part(m, "CarbonHood", Vector3.new(3.4, 0.06, W - 0.6), CFrame.new(hoodX - 0.2, topY + 0.03, 0), Color3.fromRGB(30, 30, 34))
+	if P("hoodmat") == "carbon" and not bigBlower then
+		box(m, "CarbonHood", cowl + 0.1, halfL - 0.1, yB, yB + 0.03, -hw + 0.3, hw - 0.3, Color3.fromRGB(26, 26, 30))
 	end
-	if P("super") == "roofblower" then
-		part(m, "RoofBlower", Vector3.new(2.0, 1.2, 1.8), CFrame.new(cab[1], topY + cab[3] + 0.6, 0), chrome, Enum.Material.Metal)
+	if P("pins") == "pins" then
+		for _, s in { -1, 1 } do
+			box(m, "HoodPin", halfL - 0.7, halfL - 0.5, yB, yB + 0.08, s * 1.6 - 0.1, s * 1.6 + 0.1, CHROME, Enum.Material.Metal)
+		end
 	end
+	if sup == "roofblower" and not B.open then
+		box(m, "RoofBlower", (roofEnd + wsEnd) / 2 - 1.0, (roofEnd + wsEnd) / 2 + 1.0, yTop, yTop + 1.1, -0.85, 0.85, CHROME, Enum.Material.Metal)
+	end
+	local pw = P("power")
+	if pw ~= "stock" and not bigBlower and hood ~= "scoop" then
+		-- turbos show as a shiny snail poking out of the hood on the side
+		cyl(m, "Turbo", hoodX + 0.3, yB + 0.25, hw - 1.3, 0.8, 0.5, CHROME, Enum.Material.Metal)
+		if pw == "twin" or pw == "quad" or pw == "raven" or pw == "fireball" or pw == "eviltwin" then
+			cyl(m, "Turbo2", hoodX + 0.3, yB + 0.25, -hw + 1.3, 0.8, 0.5, CHROME, Enum.Material.Metal)
+		end
+	end
+
 	-- front / sides / rear aero
 	local front = P("front")
 	if front == "lip" or front == "splitter" then
-		part(m, "Splitter", Vector3.new(if front == "splitter" then 1.2 else 0.6, 0.12, W), CFrame.new(halfL + 0.2, bodyY - B.H / 2 - 0.05, 0), dark)
+		box(m, "Splitter", halfL - 0.3, halfL + (if front == "splitter" then 0.9 else 0.45), y0 - 0.12, y0, -hw + 0.2, hw - 0.2, DARK)
 	elseif front == "bullbar" then
-		part(m, "BullBar", Vector3.new(0.4, 1.4, W - 1.2), CFrame.new(halfL + 0.5, bodyY, 0), dark, Enum.Material.Metal)
+		box(m, "BullBar", halfL + 0.25, halfL + 0.55, y0 + 0.2, yB - 0.1, -hw + 1.1, hw - 1.1, DARK, Enum.Material.Metal)
 	end
-	if P("skirts") ~= "stock" then
-		for _, z in { W / 2 + 0.1, -W / 2 - 0.1 } do
-			part(m, "Skirt", Vector3.new(B.L - 6, 0.35, 0.25), CFrame.new(0, bodyY - B.H / 2 - 0.05, z), if P("skirts") == "steps" then chrome else col, mat)
+	local sk = P("skirts")
+	if sk ~= "stock" then
+		for _, s in { -1, 1 } do
+			box(m, "SideSkirt", xr + aR, xf - aF, y0 - 0.08, y0 + 0.3, if s < 0 then -hw - 0.15 else hw, if s < 0 then -hw else hw + 0.15, if sk == "steps" then CHROME else col, if sk == "steps" then Enum.Material.DiamondPlate else mat)
 		end
 	end
 	if P("rear") == "diffuser" then
-		part(m, "Diffuser", Vector3.new(0.8, 0.4, W - 1.4), CFrame.new(-halfL - 0.2, bodyY - B.H / 2, 0), dark)
+		for i = -2, 2 do
+			box(m, "DiffuserFin", -halfL - 0.5, -halfL, y0 - 0.1, y0 + 0.35, i * 0.7 - 0.05, i * 0.7 + 0.05, DARK)
+		end
+		box(m, "Diffuser", -halfL - 0.5, -halfL, y0 - 0.12, y0, -hw + 0.9, hw - 0.9, DARK)
 	end
+	-- wing: on the trunk lid, or on the roof edge for hatches / wagons / vans with no trunk
 	local wing = P("wing")
 	if wing ~= "stock" then
-		local h = if wing == "duck" or wing == "lip" then 0.2 elseif wing == "gt" then 1.1 elseif wing == "swan" then 1.4 else 1.8
-		local wl = if wing == "drag" then 1.8 else 1.3
+		local onRoof = deckLen < 1.6 and not B.open and not B.bed
+		local baseY = if onRoof then yTop else yB
+		local wx = if onRoof then roofEnd + 0.4 else deckX0 + math.min(0.9, deckLen * 0.4)
 		if wing == "duck" or wing == "lip" then
-			part(m, "Spoiler", Vector3.new(0.6, 0.25, W - 0.6), CFrame.new(-halfL + 0.3, topY + 0.15, 0), col, mat)
+			ramp(m, "Spoiler", wx - 0.35, wx + 0.45, baseY, baseY + (if wing == "duck" then 0.35 else 0.22), W - 0.8, true, col, mat)
 		else
-			for _, z in { W / 2 - 1.2, -(W / 2 - 1.2) } do
-				part(m, "WingPost", Vector3.new(0.25, h, 0.25), CFrame.new(-halfL + 0.9, topY + h / 2, z), dark)
+			local h = if wing == "gt" then 1.0 elseif wing == "swan" then 1.3 else 1.7
+			if onRoof then h *= 0.45 end
+			local chord = if wing == "drag" then 1.7 else 1.2
+			for _, s in { -1, 1 } do
+				box(m, "WingPost", wx - 0.15, wx + 0.15, baseY, baseY + h, s * 1.4 - 0.1, s * 1.4 + 0.1, DARK)
 			end
-			part(m, "Wing", Vector3.new(wl, 0.15, W + 0.3), CFrame.new(-halfL + 0.8, topY + h, 0), dark)
+			box(m, "Wing", wx - chord / 2, wx + chord / 2, baseY + h, baseY + h + 0.16, -hw - 0.1, hw + 0.1, if P("roof") == "carbon" then Color3.fromRGB(28, 28, 32) else DARK)
+			for _, s in { -1, 1 } do
+				box(m, "Endplate", wx - chord / 2, wx + chord / 2, baseY + h - 0.3, baseY + h + 0.35, if s < 0 then -hw - 0.18 else hw + 0.1, if s < 0 then -hw - 0.1 else hw + 0.18, DARK)
+			end
 		end
 	end
 	if P("wbar") == "wheelie" then
-		for _, z in { 1.2, -1.2 } do
-			part(m, "WheelieBar", Vector3.new(4.5, 0.2, 0.2), CFrame.new(-halfL - 2.0, 0.7, z) * CFrame.Angles(0, 0, math.rad(6)), chrome, Enum.Material.Metal)
-			part(m, "WheelieWheel", Vector3.new(0.3, 0.6, 0.6), CFrame.new(-halfL - 4.2, 0.3, z) * CFrame.Angles(0, math.rad(90), 0), dark, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+		for _, s in { -1, 1 } do
+			box(m, "WheelieBar", -halfL - 3.6, -halfL, 0.45, 0.6, s * 1.2 - 0.08, s * 1.2 + 0.08, CHROME, Enum.Material.Metal)
+			cyl(m, "WheelieWheel", -halfL - 3.6, 0.3, s * 1.2, 0.6, 0.25, DARK)
 		end
 	end
 	if P("chute") ~= "stock" then
-		part(m, "Chute", Vector3.new(0.9, 0.9, 1.2), CFrame.new(-halfL - 0.4, topY - 0.1, 0), Color3.fromRGB(230, 40, 40))
+		box(m, "ChutePack", -halfL - 0.7, -halfL - 0.25, y0 + 0.6, y0 + 1.4, -0.5, 0.5, Color3.fromRGB(220, 35, 35))
 	end
 	local rack = P("rack")
-	if rack == "rack" or rack == "both" then
-		part(m, "RoofRack", Vector3.new(cab[2] * 0.7, 0.2, W - 1.0), CFrame.new(cab[1], topY + cab[3] + 0.15, 0), dark, Enum.Material.Metal)
+	if not B.open then
+		if rack == "rack" or rack == "both" then
+			box(m, "RoofRack", roofEnd + 0.3, wsEnd - 0.3, yTop + 0.05, yTop + 0.22, -cw / 2 + 0.2, cw / 2 - 0.2, TRIM, Enum.Material.Metal)
+		end
+		if rack == "lightbar" or rack == "both" then
+			box(m, "LightBar", wsEnd - 0.6, wsEnd - 0.2, yTop + 0.22, yTop + 0.55, -cw / 2 + 0.3, cw / 2 - 0.3, Color3.fromRGB(255, 250, 230), Enum.Material.Neon)
+		end
+		if rack == "scoop" then
+			box(m, "RoofScoop", wsEnd - 1.6, wsEnd - 0.3, yTop, yTop + 0.4, -0.6, 0.6, col, mat)
+		end
 	end
-	if rack == "lightbar" or rack == "both" then
-		part(m, "LightBar", Vector3.new(0.4, 0.35, W - 1.2), CFrame.new(cab[1] + cab[2] / 2 - 0.4, topY + cab[3] + 0.35, 0), Color3.fromRGB(255, 250, 230), Enum.Material.Neon)
+	-- inside the cabin (seen through the glass)
+	if not B.open then
+		local cage = P("cage")
+		if cage ~= "stock" then
+			box(m, "CageHoop", roofEnd + 0.3, roofEnd + 0.45, yB, yTop - 0.25, -cw / 2 + 0.2, cw / 2 - 0.2, CHROME, Enum.Material.Metal)
+			if cage == "cage" then
+				box(m, "CageBar", roofEnd + 0.3, wsEnd - 0.4, yTop - 0.4, yTop - 0.25, -0.08, 0.08, CHROME, Enum.Material.Metal)
+			end
+		end
+		if P("seats") ~= "stock" then
+			for _, s in { -1, 1 } do
+				box(m, "BucketSeat", roofEnd + 0.8, roofEnd + 1.6, yB - 0.2, yB + 1.0, s * 1.2 - 0.5, s * 1.2 + 0.5, if P("seats") == "carbon" then TRIM else Color3.fromRGB(180, 30, 30))
+			end
+		end
 	end
-	if P("cage") == "cage" and not B.open then
-		part(m, "Cage", Vector3.new(0.15, cab[3] * 0.8, W - 1.0), CFrame.new(cab[1] - 0.5, topY + cab[3] / 2, 0), Color3.fromRGB(240, 240, 240), Enum.Material.Metal)
+	-- nitrous bottle: in the bed for trucks, otherwise in the back of the cabin
+	if P("nos") ~= "stock" then
+		local nx = if B.bed then (-halfL + cabBack) / 2 else roofEnd + 0.6
+		local ny = if B.bed then bedFloor + 0.3 else yB + 0.3
+		local b = mk(m, "Part", "NosBottle", Vector3.new(1.8, 0.55, 0.55), CFrame.new(nx, ny, 0), Color3.fromRGB(40, 90, 230), Enum.Material.Metal)
+		b.Shape = Enum.PartType.Cylinder
 	end
-	-- exhaust: count of tips by exhaust part, with nitrous fire + tire smoke
+
+	-- exhaust tips under the rear bumper (+ nitrous fire and tire smoke)
 	local exh = P("exhaust")
-	local tips = if exh == "dual" or exh == "straight" then { 1.3, -1.3 } else { 1.3 }
+	local tipsZ = if exh == "dual" or exh == "straight" then { hw - 1.2, -(hw - 1.2) } else { hw - 1.2 }
+	local tipD = if exh == "straight" then 0.5 elseif exh == "stock" then 0.32 else 0.42
 	local fire
-	for _, z in tips do
-		local tip = part(m, "Exhaust", Vector3.new(0.6, if exh == "straight" then 0.45 else 0.35, if exh == "straight" then 0.45 else 0.35), CFrame.new(-halfL - 0.25, bodyY - B.H / 2 + 0.1, z), chrome, Enum.Material.Metal)
+	for _, z in tipsZ do
+		local tip = mk(m, "Part", "Exhaust", Vector3.new(0.7, tipD, tipD), CFrame.new(-halfL - 0.15, y0 + 0.15, z) * CFrame.Angles(0, 0, 0), CHROME, Enum.Material.Metal)
+		tip.Shape = Enum.PartType.Cylinder
 		if not fire then
 			fire = Instance.new("Fire")
 			fire.Name = "NosFire"
@@ -218,10 +381,7 @@ function CarModel.build(build, bodyName, label)
 			fire.Parent = tip
 		end
 	end
-	if P("nos") ~= "stock" then
-		part(m, "NosBottle", Vector3.new(2.0, 0.6, 0.6), CFrame.new(cab[1] - 0.4, topY + 0.35, W / 2 - 1.2), Color3.fromRGB(40, 90, 230), Enum.Material.Metal, Enum.PartType.Cylinder)
-	end
-	local sp = part(m, "SmokeEmitter", Vector3.new(0.2, 0.2, W), CFrame.new(rx, 0.3, 0), dark)
+	local sp = box(m, "SmokeEmitter", xr - 0.1, xr + 0.1, 0.1, 0.3, -hw, hw, DARK)
 	sp.Transparency = 1
 	local smoke = Instance.new("Smoke")
 	smoke.Name = "TireSmoke"
@@ -233,19 +393,23 @@ function CarModel.build(build, bodyName, label)
 	smoke.Parent = sp
 	-- underglow
 	if P("glow") ~= "stock" then
-		local gl = part(m, "Underglow", Vector3.new(B.L - 2, 0.1, W - 1), CFrame.new(0, bodyY - B.H / 2 - 0.1, 0), Color3.fromRGB(0, 200, 255), Enum.Material.Neon)
+		local gl = box(m, "Underglow", -halfL + 1.5, halfL - 1.5, math.max(0.08, y0 - 0.25), math.max(0.12, y0 - 0.2), -hw + 0.8, hw - 0.8, if P("glow") == "rgb" then Color3.fromRGB(190, 60, 255) else Color3.fromRGB(0, 200, 255), Enum.Material.Neon)
 		local l = Instance.new("PointLight")
 		l.Color = gl.Color
-		l.Range = 10
+		l.Range = 12
 		l.Brightness = 2
 		l.Parent = gl
 	end
-	-- the pivot sits on the ground at the middle of the car
-	m.WorldPivot = CFrame.new(0, 0, 0)
+
+	-- PrimaryPart + pivot on the ground under the middle of the car
+	local body = m:FindFirstChild("Body")
+	m.PrimaryPart = body
+	body.PivotOffset = body.CFrame:Inverse() * CFrame.new(0, 0, 0)
+
 	if label then
 		local bb = Instance.new("BillboardGui")
 		bb.Size = UDim2.fromOffset(200, 40)
-		bb.StudsOffset = Vector3.new(0, 4.5, 0)
+		bb.StudsOffset = Vector3.new(0, yTop + 2 - body.Position.Y, 0)
 		bb.AlwaysOnTop = true
 		bb.MaxDistance = 250
 		local t = Instance.new("TextLabel")
@@ -259,6 +423,9 @@ function CarModel.build(build, bodyName, label)
 		t.Parent = bb
 		bb.Parent = body
 	end
+	m:SetAttribute("RearAxleX", xr)
+	m:SetAttribute("RearTireD", rD)
+	m:SetAttribute("Length", L)
 	return m
 end
 

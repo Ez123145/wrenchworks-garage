@@ -85,16 +85,34 @@ function Garage.init()
 		Profile.push(p)
 	end, 0.15)
 
+	-- tuning is free, like the web game: final drive, tire pressure, boost, each gear ratio, air ride
 	Net.on("Tune", function(p, what, value)
 		local b = Profile.cur(p)
-		if not b then return end
-		if what == "tp" and typeof(value) == "number" then
+		if not b or typeof(what) ~= "string" or p:GetAttribute("Racing") then return end
+		local num = typeof(value) == "number" and value == value
+		if what == "tp" and num then
 			b.tp = math.clamp(math.round(value), 14, 40)
+		elseif what == "fdK" and num then
+			b.fdK = math.clamp(math.round(value * 100) / 100, 0.85, 1.2)
+		elseif what == "boostK" and num then
+			b.boostK = math.clamp(math.round(value * 100) / 100, 0.7, 1.3)
+		elseif string.match(what, "^g%d+$") and num then
+			local i = tonumber(string.sub(what, 2))
+			local n = #(D.CARS[b.car].gears or {})
+			if i >= 1 and i <= n then
+				b.gearK = b.gearK or {}
+				for j = 1, n do b.gearK[j] = b.gearK[j] or 1 end
+				b.gearK[i] = math.clamp(math.round(value * 100) / 100, 0.8, 1.2)
+			end
 		elseif what == "air" then
 			b.air = not b.air
+		elseif what == "reset" then
+			b.fdK, b.tp, b.boostK, b.gearK = nil, 32, nil, nil
+		else
+			return
 		end
 		Profile.push(p)
-	end, 0.1)
+	end, 0.06)
 end
 
 return Garage
