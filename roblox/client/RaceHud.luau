@@ -158,7 +158,10 @@ local function onStart(d)
 		setTree(1, nm, nil)
 		setTree(2, nm, nil)
 	end
-	say(if cur.flash then "No tree! Hold GAS, then GO when the flashlight flashes" else "Hold GAS to rev into the green zone", Color3.new(1, 1, 1), 2.5)
+	say("🔥 BURNOUT BOX! Hold GAS to heat your tires", Color3.fromRGB(255, 170, 60), 4)
+	task.delay(4.6, function()
+		if cur then say(if cur.flash then "No tree! Hold GAS, then GO when the flashlight flashes" else "Staged. Hold GAS to rev into the green zone", Color3.new(1, 1, 1), 2.5) end
+	end)
 	setWalk(false)
 	bind()
 end
@@ -180,7 +183,7 @@ local function onTick(d)
 			n.zone.Size = UDim2.fromScale(0, 1)
 		end
 	end
-	n.rpm.Text = string.format("%d rpm%s%s%s", math.floor(d.rpm), if d.slip > 0.1 then "  · <font color='#ffd02b'>WHEELSPIN</font>" else "", if d.limiter then "  · <font color='#e64646'>LIMITER!</font>" else "", if d.nos then "  · 💨 NOS" else "")
+	n.rpm.Text = string.format("%d rpm%s%s%s%s", math.floor(d.rpm), if d.burn then "  · <font color='#ff8a2b'>🔥 BURNOUT · tires " .. math.floor((d.heat or 0) * 100) .. "% hot</font>" else "", if d.slip > 0.1 then "  · <font color='#ffd02b'>WHEELSPIN</font>" else "", if d.limiter then "  · <font color='#e64646'>LIMITER!</font>" else "", if d.nos then "  · 💨 NOS" else "")
 	n.gear.Text = if d.launched then tostring(d.gear) else "N"
 	n.mph.Text = string.format("%d mph", math.floor(d.mph))
 	local w = n.prog.AbsoluteSize.X / Ui.root.UIScale.Scale

@@ -10,7 +10,7 @@ local KB = {}
 -- body = { asset id, flip (front is the other way), extra names to delete }
 KB.KITS = {
 	muscle = { 3469030735 },
-	promod = { 16772668451, flip = true, minBright = 0.2 },
+	promod = { 16772668451, minBright = 0.2 },
 	gasser = { 5432218872, paintBig = true },
 	pickup = { 18431383784 },
 	hatch = { 157445433, minBright = 0.12 },
@@ -113,7 +113,7 @@ function KB.make(name, cfg)
 			nr += 1
 		end
 	end
-	local flip = nr > 0 and red > 0
+	local flip = not (nr > 0 and red > 0) -- (checked in a race: this way the cars face +X, the way they drive)
 	if cfg.flip ~= nil then flip = cfg.flip end
 	if flip then
 		m:PivotTo(CFrame.new(center) * CFrame.Angles(0, math.pi, 0) * CFrame.new(-center) * m:GetPivot())

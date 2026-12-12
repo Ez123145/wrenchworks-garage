@@ -57,14 +57,16 @@ local function place(r)
 	local fire = r.model:FindFirstChild("NosFire", true)
 	if fire then fire.Enabled = r.c.nosOn and r.c.nosLeft > 0 end
 	local smoke = r.model:FindFirstChild("TireSmoke", true)
-	if smoke then smoke.Enabled = r.c.slip > 0.1 end
+	if smoke then smoke.Enabled = r.c.slip > 0.1 or r.burning == true end
 end
 
 -- opts: dist (eighth/quarter/half), tree (sport/pro/flash), mu (track grip), night, req (what the player asked for), opp (AI spec)
 local function startRace(a, b, mode, opts)
 	opts = opts or {}
 	nextId += 1
-	local t0 = now()
+	local BURN = 4.5 -- burnout box first: hold GAS to heat the tires
+	local burnEnd = now() + BURN
+	local t0 = burnEnd
 	local stage = 2.5 + rng:NextNumber() * 1.2
 	local tree
 	if opts.tree == "pro" then
@@ -76,6 +78,7 @@ local function startRace(a, b, mode, opts)
 	else
 		tree = { kind = "sport", stage = t0 + 1.2, a1 = t0 + stage, a2 = t0 + stage + 0.5, a3 = t0 + stage + 1.0, green = t0 + stage + 1.5 }
 	end
+	tree.burnEnd = burnEnd
 	local race = { id = nextId, mode = mode, lanes = { a, b }, done = false, lastTick = 0, tree = tree, opts = opts,
 		dist = DIST[opts.dist or "quarter"] or DIST.quarter, distKey = opts.dist or "quarter" }
 	for i, r in race.lanes do
@@ -190,7 +193,25 @@ local function step(dt)
 		local allDone = true
 		for _, r in race.lanes do
 			local c = r.c
-			if not c.launched then
+			if t < race.tree.burnEnd then
+				-- burnout box: spin the tires to heat them (more grip at the hit)
+				local burn = (r.gas or (r.kind == "ai" and t > race.tree.burnEnd - 3.2 and t < race.tree.burnEnd - 0.8)) and not r.solo
+				r.burning = burn
+				r.heat = math.min(1, (r.heat or 0) + (if burn then dt * 0.4 else 0))
+				c.rpm = math.clamp(c.rpm + (if burn then r.st.red * 0.9 else -r.st.red * 0.75) * dt, 900, r.st.red * 0.85)
+				if r.model then
+					-- the car creeps forward a little out of the box
+					r.burnX = math.min(1.2, (r.burnX or 0) + (if burn then dt * 0.25 else 0))
+				end
+			elseif r.burning ~= nil and not r.heatDone then
+				r.burning = false
+				r.heatDone = true
+				c.gripK = (c.gripK or 1) * (1 + 0.1 * (r.heat or 0))
+				c.rpm = 900
+			end
+			if t < race.tree.burnEnd then
+				-- nothing else to do during the burnout
+			elseif not c.launched then
 				-- revving at the line
 				local held = r.gas or (r.kind == "ai" and t >= race.tree.a1)
 				if r.kind == "ai" then
@@ -225,7 +246,7 @@ local function step(dt)
 				if r.player and r.player.Parent then
 					local o = race.lanes[3 - i]
 					Net.fire(r.player, "RaceEvent", { type = "tick", rpm = r.c.rpm, gear = r.c.gear, mph = r.c.v * 2.237, slip = r.c.slip,
-						limiter = r.c.limiter > 0.05, nos = r.c.nosOn and r.c.nosLeft > 0, x = r.c.x, oppX = if o.solo then -1 else o.c.x, done = r.c.done, launched = r.c.launched })
+						limiter = r.c.limiter > 0.05, burn = r.burning == true, heat = r.heat or 0, nos = r.c.nosOn and r.c.nosLeft > 0, x = r.c.x, oppX = if o.solo then -1 else o.c.x, done = r.c.done, launched = r.c.launched })
 				end
 			end
 		end
