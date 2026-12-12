@@ -114,12 +114,24 @@ local function build()
 	n.launch = button({ Text = "LAUNCH", Size = UDim2.fromOffset(170, 110), Position = UDim2.new(1, -190, 1, -250), BackgroundColor3 = C.green, TextSize = 28, Parent = h })
 	n.shift = button({ Text = "SHIFT ▲", Size = UDim2.fromOffset(170, 110), Position = UDim2.new(1, -190, 1, -250), BackgroundColor3 = C.accent, TextColor3 = Color3.fromRGB(20, 20, 20), TextSize = 28, Visible = false, Parent = h })
 	n.nos = button({ Text = "💨 NOS", Size = UDim2.fromOffset(170, 70), Position = UDim2.new(1, -190, 1, -130), BackgroundColor3 = Color3.fromRGB(40, 90, 230), TextSize = 24, Visible = false, Parent = h })
-	-- results
-	local res = panel({ Size = UDim2.fromOffset(600, 430), Position = UDim2.new(0.5, -300, 0.5, -215), BackgroundTransparency = 0, Visible = false, Parent = h })
+	-- results: Street Tuners style card with a paper timeslip, stats, tips and buttons
+	local res = panel({ Size = UDim2.fromOffset(820, 500), Position = UDim2.new(0.5, -410, 0.5, -250), BackgroundTransparency = 0.02, Visible = false, ZIndex = 5, Parent = h })
 	n.res = res
-	n.resTitle = label({ Text = "", TextSize = 44, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 12), Parent = res })
-	n.resBody = label({ Text = "", TextSize = 16, Font = Enum.Font.RobotoMono, Size = UDim2.new(1, -40, 0, 170), Position = UDim2.fromOffset(20, 74), TextYAlignment = Enum.TextYAlignment.Top, Parent = res })
-	n.resNotes = label({ Text = "", TextSize = 15, Size = UDim2.new(1, -40, 0, 120), Position = UDim2.fromOffset(20, 248), TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.gold, Parent = res })
+	n.resTitle = label({ Text = "", TextSize = 38, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 46), Position = UDim2.fromOffset(0, 12), ZIndex = 6, Parent = res })
+	n.resWhy = label({ Text = "", TextSize = 16, TextColor3 = Color3.fromRGB(203, 213, 223), TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 58), ZIndex = 6, Parent = res })
+	-- the paper timeslip
+	local slip = make("Frame", { Size = UDim2.fromOffset(330, 330), Position = UDim2.fromOffset(24, 92), BackgroundColor3 = Color3.fromRGB(251, 250, 243), Rotation = -1, BorderSizePixel = 0, ZIndex = 6, Parent = res }, { Ui.corner(4) })
+	n.slipHead = label({ Text = "<b>WRENCHWORKS RACEWAY</b>", TextSize = 16, Font = Enum.Font.RobotoMono, TextColor3 = Color3.fromRGB(17, 17, 17), TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 8), ZIndex = 7, Parent = slip })
+	n.slipSub = label({ Text = "", TextSize = 11, Font = Enum.Font.RobotoMono, TextColor3 = Color3.fromRGB(60, 60, 60), TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 16), Position = UDim2.fromOffset(0, 30), ZIndex = 7, Parent = slip })
+	n.slipBody = label({ Text = "", TextSize = 13, Font = Enum.Font.RobotoMono, TextColor3 = Color3.fromRGB(17, 17, 17), TextYAlignment = Enum.TextYAlignment.Top, Size = UDim2.new(1, -24, 1, -84), Position = UDim2.fromOffset(12, 52), ZIndex = 7, Parent = slip })
+	n.slipWin = label({ Text = "", TextSize = 14, Font = Enum.Font.RobotoMono, TextColor3 = Color3.fromRGB(17, 17, 17), TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -30), ZIndex = 7, Parent = slip })
+	-- right side: launch / shifts / staging, money, notes, tips
+	n.resBody = label({ Text = "", TextSize = 16, Size = UDim2.fromOffset(410, 80), Position = UDim2.fromOffset(386, 96), TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 6, Parent = res })
+	n.resCash = label({ Text = "", TextSize = 24, Font = Enum.Font.GothamBlack, TextColor3 = Color3.fromRGB(125, 255, 155), Size = UDim2.fromOffset(410, 32), Position = UDim2.fromOffset(386, 180), ZIndex = 6, Parent = res })
+	n.resNotes = label({ Text = "", TextSize = 15, Size = UDim2.fromOffset(410, 90), Position = UDim2.fromOffset(386, 216), TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.gold, ZIndex = 6, Parent = res })
+	n.resTips = label({ Text = "", TextSize = 14, Size = UDim2.fromOffset(410, 110), Position = UDim2.fromOffset(386, 310), TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = Color3.fromRGB(203, 213, 223), ZIndex = 6, Parent = res })
+	n.resBtns = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -40, 0, 50), Position = UDim2.new(0, 20, 1, -64), ZIndex = 6, Parent = res }, {
+		make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }) })
 	n.title = label({ Text = "", TextSize = 18, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.gold, Size = UDim2.fromOffset(700, 24), Position = UDim2.new(0.5, -350, 0, 132), TextStrokeTransparency = 0.5, Parent = h })
 	n.resCash = label({ Text = "", TextSize = 26, Font = Enum.Font.GothamBlack, TextColor3 = C.green, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.new(0, 0, 1, -50), Parent = res })
 	n.finding = label({ Text = "🔎 Finding a racer…", TextSize = 30, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Visible = false, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromScale(0, 0.45), TextStrokeTransparency = 0.4, Parent = Ui.root })
@@ -291,23 +303,79 @@ local function fmt(v)
 	return if v == nil then "--" else string.format("%.3f", v)
 end
 
+local SPLIT_ROWS = { { "60", "60 FT" }, { "330", "330 FT" }, { "8th", "1/8 ET", "eighth" }, { "8thmph", "1/8 MPH" }, { "1000", "1000 FT" }, { "4th", "1/4 ET", "quarter" }, { "4thmph", "1/4 MPH" }, { "half", "1/2 ET", "half" }, { "halfmph", "1/2 MPH" } }
+local DIST_M = { eighth = 201.17, quarter = 402.34, half = 804.67 }
+local SPLIT_M = { ["60"] = 18.29, ["330"] = 100.58, ["8th"] = 201.17, ["8thmph"] = 201.17, ["1000"] = 304.8, ["4th"] = 402.34, ["4thmph"] = 402.34, half = 804.67, halfmph = 804.67 }
+
 local function onResults(d)
 	if cur then cur.saidDone = true end
 	n.hint.Text, n.hintSub.Text = "", ""
 	n.res.Visible = true
-	n.shift.Visible, n.nos.Visible, n.launch.Visible, n.gas.Visible = false, false, false, false
-	n.resTitle.Text = if d.solo then (if d.me.red then "RED LIGHT" else string.format("%.3f s", d.me.et or 0)) elseif d.tie then "TIE!" elseif d.win then "YOU WIN!" else "YOU LOSE"
-	n.resTitle.TextColor3 = if d.solo then C_AMBER elseif d.win then C_GREEN elseif d.tie then C_AMBER else C_RED
-	local function line(r)
-		if r.red then return string.format("%-12s RED LIGHT", r.name:sub(1, 12)) end
-		return string.format("%-12s RT %s  ET %s  %s mph", r.name:sub(1, 12), fmt(r.rt), fmt(r.et), if r.trap then tostring(math.floor(r.trap)) else "--")
+	n.shift.Visible, n.nos.Visible, n.launch.Visible, n.gas.Visible, n.burn.Visible, n.deep.Visible = false, false, false, false, false, false
+	local me, op = d.me, d.opp
+	local title
+	if d.solo then
+		title = if me.red then "🔴 RED LIGHT" else "⏱ TEST & TUNE"
+	elseif d.tie then
+		title = "🤝 TIE!"
+	elseif d.win then
+		title = "🏆 YOU WIN!"
+	else
+		title = "😤 YOU LOST"
 	end
+	n.resTitle.Text = title
+	n.resTitle.TextColor3 = if d.win and not me.red then C_GREEN else Color3.fromRGB(255, 138, 43)
+	n.resWhy.Text = d.why or ""
+	-- timeslip
+	local treeName = ({ sport = "Sportsman", pro = "Pro tree", flash = "Flashlight" })[d.tree] or ""
+	n.slipSub.Text = string.format("%s · %s · %d°F", ({ eighth = "1/8 MILE", quarter = "1/4 MILE", half = "1/2 MILE" })[d.dist] or "", treeName, d.amb or 85)
+	local maxM = DIST_M[d.dist] or 402.34
+	local function cell(x, key)
+		if x.red and key == "rt" then return "RED" end
+		local v = if key == "rt" then x.rt else (x.sp or {})[key]
+		if v == nil then return "—" end
+		return if string.find(key, "mph") then string.format("%.2f", v) else string.format("%.3f", v)
+	end
+	local function pad(t, w) t = tostring(t) return string.rep(" ", math.max(0, w - utf8.len(t))) .. t end
+	local oname = if d.solo then "" else string.sub(op.name, 1, 9)
+	local lines = { string.format("%-8s%9s%s", "", "YOU", if d.solo then "" else pad(oname, 11)) }
+	table.insert(lines, string.format("%-8s%s%s", "R/T", pad(cell(me, "rt"), 9), if d.solo then "" else pad(cell(op, "rt"), 11)))
+	for _, row in SPLIT_ROWS do
+		if SPLIT_M[row[1]] <= maxM + 0.01 then
+			table.insert(lines, string.format("%-8s%s%s", row[2], pad(cell(me, row[1]), 9), if d.solo then "" else pad(cell(op, row[1]), 11)))
+		end
+	end
+	local tzIcon = ({ green = "GREEN", yellow = "YELLOW", red = "RED" })[me.tz or ""] or ""
+	table.insert(lines, string.format("%-8s%s", "TIRES", pad((me.tl and (me.tl .. "°F ") or "—") .. tzIcon, 13)))
+	n.slipBody.Text = table.concat(lines, "\n")
+	n.slipWin.Text = if d.solo then "" else "<b>WINNER: " .. (if d.tie then "TIE" elseif d.win then "YOU" else string.upper(op.name)) .. "</b>"
+	-- stats
 	local sh = d.shifts
+	local L = ({ perfect = "Perfect", good = "Good", bog = "Bogged", spin = "Wheelspin" })[me.launch or ""] or "—"
+	n.resBody.Text = string.format("<font color='#8fa0b1'>Launch</font>   <b>%s</b>\n<font color='#8fa0b1'>Shifts</font>   <b>%d perfect · %d good · %d missed</b>\n<font color='#8fa0b1'>Staging</font>  <b>%s</b>",
+		L, sh.perfect, sh.good, sh.early + sh.late, if me.deep then "Deep" else "Shallow")
+	n.resCash.Text = (if d.cash > 0 then "+" .. Ui.money(d.cash) .. " · " else "") .. "+" .. d.rep .. " rep"
 	n.resNotes.Text = table.concat(d.notes or {}, "\n")
-	n.resBody.Text = line(d.me) .. (if d.solo then string.format("\n60 ft: %s", fmt(d.me.t60)) else "\n" .. line(d.opp)) .. "\n\nLaunch: " .. string.upper(d.me.launch or "--") .. string.format("\nShifts: %d perfect · %d good · %d early · %d late", sh.perfect, sh.good, sh.early, sh.late)
-		.. (if d.me.tz then string.format("\nTires at launch: %s (%d°F, best about %d°F)", string.upper(d.me.tz), d.me.tl or 0, d.me.tOpt or 0) else "")
-		.. "\n\n<font color='#96a0ac'>RT = reaction time · ET = time down the track</font>"
-	n.resCash.Text = (if d.cash > 0 then "+" .. Ui.money(d.cash) .. "   " else "") .. "+" .. d.rep .. " rep"
+	local tips = {}
+	for i, t in d.tips or {} do
+		if i > 3 then break end
+		table.insert(tips, "💡 " .. t)
+	end
+	n.resTips.Text = table.concat(tips, "\n")
+	-- buttons
+	for _, c in n.resBtns:GetChildren() do
+		if c:IsA("GuiButton") then c:Destroy() end
+	end
+	for i, b in d.buttons or {} do
+		local go = b.kind ~= "nav"
+		button({ Text = b.label, Size = UDim2.fromOffset(if #b.label > 12 then 170 else 140, 46), LayoutOrder = i, TextSize = 16, ZIndex = 7,
+			BackgroundColor3 = if go then C.green else (if b.id == "garage" then Color3.fromRGB(60, 65, 75) else C.panel2), Parent = n.resBtns }, function()
+			Remotes.ResultAction:FireServer(b.id)
+			if b.kind == "nav" then
+				RaceHud.afterEnd = b.id
+			end
+		end)
+	end
 end
 
 local function onEnd()
@@ -321,6 +389,9 @@ local function onEnd()
 		setTree(2, nm, nil)
 	end
 	App.setRacing(false)
+	local where = RaceHud.afterEnd
+	RaceHud.afterEnd = nil
+	if where == "garage" then App.go("garage") elseif where == "menu" then App.go("race") end
 end
 
 local function render(dt)

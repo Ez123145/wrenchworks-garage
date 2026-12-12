@@ -52,6 +52,9 @@ local function tireGrip(tt, opt)
 	return math.max(0.66, 0.8 - (d - TZ_Y) / 220)
 end
 -- where the front tires sit (meters from the start line): burnout box, pre-stage beam, stage beam, deep stage
+-- timeslip splits: key, meters, show mph
+local SPLITS = { { "60", 18.29 }, { "330", 100.58 }, { "8th", 201.17, true }, { "1000", 304.8 }, { "4th", 402.34, true }, { "half", 804.67, true } }
+local pending = {} -- player -> { race, actions = { id = { req = ... } } } while the results screen is up
 local BOX_X, ROLL_PRE, ROLL_STAGE, ROLL_DEEP = -7, -0.38, -0.2, -0.08
 
 local function makeRacer(kind, build, name, st)
@@ -119,6 +122,47 @@ local function startRace(a, b, mode, opts)
 	return race
 end
 
+local function endFor(race, p)
+	-- this player leaves the results screen; clean up the race once nobody is looking at it
+	pending[p] = nil
+	if playerRace[p] == race then playerRace[p] = nil end
+	if p.Parent then
+		p:SetAttribute("Racing", false)
+		Net.fire(p, "RaceEvent", { type = "end" })
+	end
+	for _, r in race.lanes do
+		if r.player and pending[r.player] and pending[r.player].race == race then return end
+	end
+	if race.cleaned then return end
+	race.cleaned = true
+	for _, r in race.lanes do
+		if r.model then r.model:Destroy() end
+	end
+	races[race.id] = nil
+end
+
+local function tipsFor(r, o, win)
+	local t = {}
+	if win and not r.red then return t end
+	if r.red then
+		table.insert(t, "You left before the green. Leave as the last amber lights up.")
+	elseif r.rt and r.rt > 0.2 then
+		table.insert(t, string.format("Slow reaction (%.3f). Try launching just as the last amber comes on.", r.rt))
+	end
+	if r.tireZone and r.tireZone ~= "green" and r.tireAtLaunch then
+		local opt = r.st.tOpt
+		table.insert(t, if r.tireAtLaunch < opt then string.format("Your tires were cold (%d°F, best is about %d°F). Do a longer burnout.", r.tireAtLaunch, opt)
+			else string.format("Your tires were too hot (%d°F, best is about %d°F). Do a shorter burnout.", r.tireAtLaunch, opt))
+	end
+	if r.launchQ and r.launchQ ~= "perfect" then table.insert(t, "Keep the needle in the green zone before you launch.") end
+	if r.shifts.good + r.shifts.early + r.shifts.late > 0 then table.insert(t, "Shift when the bar turns green for a PERFECT shift every gear.") end
+	if not win and o.trap and r.trap and o.trap > r.trap + 1 then
+		table.insert(t, 1, string.format("Their car is faster (%d vs %d mph). You need more power. Visit the garage.", math.floor(o.trap), math.floor(r.trap)))
+	end
+	if #t == 0 then table.insert(t, "More power, stickier tires or less weight will help. Visit the garage.") end
+	return t
+end
+
 local function finishRace(race)
 	race.done = true
 	local function total(r)
@@ -128,35 +172,72 @@ local function finishRace(race)
 	local ta, tb = total(race.lanes[1]), total(race.lanes[2])
 	if race.lanes[2].solo then tb = math.huge - 1 end
 	local winner = if ta < tb then race.lanes[1] elseif tb < ta then race.lanes[2] else nil
-	local again
+	local req = race.opts.req or { mode = race.mode }
+	local mode = if type(req) == "table" then req.mode else req
 	for i, r in race.lanes do
 		local p = r.player
 		if p and p.Parent then
 			local o = race.lanes[3 - i]
 			local win = winner == r
+			local beforeCrew, beforeLadder
+			local d = Profile.get(p)
+			if d then beforeCrew, beforeLadder = table.clone(d.crews), d.ladder end
 			local res = Career.reward(p, race, r, o, win)
 			local function info(x)
 				return { name = x.name, car = D.CARS[x.build.car].name, et = x.et, trap = x.trap, rt = x.rt, red = x.red or false, launch = x.launchQ, t60 = x.c.ft60,
-					tz = x.tireZone, tl = x.tireAtLaunch, tOpt = x.st.tOpt }
+					tz = x.tireZone, tl = x.tireAtLaunch, tOpt = x.st.tOpt, sp = x.sp or {}, deep = x.stg == 3 }
 			end
-			Net.fire(p, "RaceEvent", { type = "results", win = win, tie = winner == nil, solo = o.solo or false, cash = res.cash, rep = res.rep, notes = res.notes,
-				me = info(r), opp = info(o), shifts = r.shifts, dist = race.distKey })
-			if res.again then again = { p = p, req = res.again } end
-		end
-	end
-	task.delay(6, function()
-		for _, r in race.lanes do
-			if r.model then r.model:Destroy() end
-			if r.player then
-				playerRace[r.player] = nil
-				if r.player.Parent then
-					r.player:SetAttribute("Racing", false)
-					Net.fire(r.player, "RaceEvent", { type = "end" })
+			-- why you won or lost
+			local why
+			if r.red and o.red then why = "You both red-lit."
+			elseif r.red then why = "You red-lit (left before the green)."
+			elseif o.red and not o.solo then why = o.name .. " red-lit. You win!"
+			elseif o.solo then why = nil
+			elseif r.et and o.et and r.rt and o.rt then
+				local gap = math.abs(((r.rt or 0) + r.et) - ((o.rt or 0) + o.et))
+				why = string.format("%s by %.3f s", if win then "You won" else "You lost", gap)
+			end
+			-- buttons for the results screen
+			local acts, list = {}, {}
+			local function add(id, label, kind, data)
+				acts[id] = { kind = kind, data = data }
+				table.insert(list, { id = id, label = label, kind = kind })
+			end
+			if res.again then
+				add("next", if res.again.mode == "tour" then "NEXT ROUND ▶" else "NEXT RACE ▶", "go", { req = res.again })
+			elseif mode ~= "pvp" and mode ~= "sb" then
+				if type(req) == "table" and req.mode == "crew" and win and d and (d.crews[(tonumber(req.c) or 0) + 1] or 0) > (beforeCrew[(tonumber(req.c) or 0) + 1] or 0) then
+					local ci, ri = tonumber(req.c), tonumber(req.r)
+					if D.CREWS[ci + 1] and ri + 1 < #D.CREWS[ci + 1].racers then
+						add("next", "NEXT RACE ▶", "go", { req = { mode = "crew", c = ci, r = ri + 1 } })
+					end
+				elseif type(req) == "table" and req.mode == "ladder" and win and d and d.ladder < beforeLadder and d.ladder > 1 then
+					add("next", "NEXT CALLOUT ▶", "go", { req = { mode = "ladder", p = d.ladder - 1 } })
+				end
+				local again = if mode == "quick" then "NEW OPPONENT" elseif mode == "tour" then "NEW TOURNAMENT" else "RACE AGAIN"
+				add("again", again, "go", { req = req })
+				if not o.solo and o.spec and (mode == "quick" or mode == "street") then
+					add("rematch", "🔁 REMATCH", "rematch", { spec = o.spec, opts = race.opts })
 				end
 			end
+			add("menu", "RACE MENU", "nav", { screen = "race" })
+			add("garage", "GARAGE", "nav", { screen = "garage" })
+			pending[p] = { race = race, acts = acts }
+			Net.fire(p, "RaceEvent", { type = "results", win = win, tie = winner == nil, solo = o.solo or false, cash = res.cash, rep = res.rep, notes = res.notes,
+				me = info(r), opp = info(o), shifts = r.shifts, dist = race.distKey, why = why, tips = tipsFor(r, o, win), buttons = list,
+				tree = race.tree.kind, amb = math.floor(race.amb), title = race.opts.title, mode = mode })
 		end
-		races[race.id] = nil
-		if again and again.p.Parent then Race.request(again.p, again.req) end
+	end
+	-- nobody looking (AI only / players left)? clean up after a while
+	task.delay(120, function()
+		for _, r in race.lanes do
+			if r.player and pending[r.player] and pending[r.player].race == race then endFor(race, r.player) end
+		end
+		if not race.cleaned then
+			race.cleaned = true
+			for _, r in race.lanes do if r.model then r.model:Destroy() end end
+			races[race.id] = nil
+		end
 	end)
 end
 
@@ -273,6 +354,13 @@ local function step(dt)
 				for _ = 1, n do
 					Street.step(c, dt / n)
 					if c.ft60 == nil and c.x >= 18.29 then c.ft60 = c.t end
+					r.sp = r.sp or {}
+					for _, sk in SPLITS do
+						if r.sp[sk[1]] == nil and c.x >= sk[2] then
+							r.sp[sk[1]] = c.t
+							if sk[3] then r.sp[sk[1] .. "mph"] = c.v * 2.237 end
+						end
+					end
 					if c.x >= race.dist then
 						c.done = true
 						r.et = c.t
@@ -404,6 +492,17 @@ function Race.request(p, req)
 	end
 end
 
+-- race the exact same opponent again (same car, same build)
+function Race.rematch(p, spec, opts)
+	if playerRace[p] or p:GetAttribute("Racing") or not Profile.cur(p) then return end
+	local me = playerRacer(p)
+	if not me then return end
+	local opp = makeRacer("ai", spec.build, spec.name, spec.st)
+	opp.spec = spec
+	local o2 = table.clone(opts)
+	startRace(me, opp, (opts.req and opts.req.mode) or "quick", o2)
+end
+
 function Race.init()
 	carFolder = workspace:FindFirstChild("RaceCars") or Instance.new("Folder")
 	carFolder.Name = "RaceCars"
@@ -491,7 +590,26 @@ function Race.init()
 		end
 	end, 0.3)
 
+	-- results screen buttons: NEXT RACE / RACE AGAIN / REMATCH / RACE MENU / GARAGE
+	Net.on("ResultAction", function(p, id)
+		local pd = pending[p]
+		if not pd or type(id) ~= "string" then return end
+		local a = pd.acts[id]
+		if not a then return end
+		endFor(pd.race, p)
+		if a.kind == "go" then
+			Race.request(p, a.data.req)
+		elseif a.kind == "rematch" then
+			Race.rematch(p, a.data.spec, a.data.opts)
+		end
+	end, 0.3)
+
 	Players.PlayerRemoving:Connect(function(p)
+		if pending[p] then
+			local race = pending[p].race
+			pending[p] = nil
+			task.defer(function() if race and not race.cleaned then endFor(race, p) end end)
+		end
 		if queuePlayer == p then queuePlayer = nil end
 		local race = playerRace[p]
 		if race then
