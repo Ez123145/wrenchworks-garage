@@ -175,6 +175,17 @@ function KB.make(name, cfg)
 	local track = if cFL then cFL.Z else Wd / 2 - 0.6
 	local wheelW = if sFL then math.min(sFL.Z, 1.4) else 1
 	for _, p in wheels do p:Destroy() end
+	-- anything left inside the wheel spots (unnamed old tires/rims) goes too
+	for _, p in partsOf(m) do
+		local lp = p.Position - base
+		local big = math.max(p.Size.X, p.Size.Y, p.Size.Z)
+		for _, ax in { xf, xr } do
+			if math.abs(lp.X - ax) < wd * 0.55 and lp.Y < wd * 0.85 and math.abs(lp.Z) > track - 1.0 and big < wd * 1.3 then
+				p:Destroy()
+				break
+			end
+		end
+	end
 	-- measure the shape along the middle with raycasts
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Include
