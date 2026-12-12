@@ -1,0 +1,18 @@
+{"files":[
+ {"path":"ReplicatedStorage.Shared","class":"Folder"},
+ {"path":"ReplicatedStorage.Shared.Config","class":"ModuleScript","file":"shared/Config.luau"},
+ {"path":"ReplicatedStorage.Shared.Physics","class":"ModuleScript","file":"shared/Physics.luau"},
+ {"path":"ServerScriptService.Server","class":"Script","file":"server/Server.server.luau"},
+ {"path":"ServerScriptService.Server.Systems","class":"Folder"},
+ {"path":"ServerScriptService.Server.Systems.Net","class":"ModuleScript","file":"server/Net.luau"},
+ {"path":"ServerScriptService.Server.Systems.PlayerData","class":"ModuleScript","file":"server/PlayerData.luau"},
+ {"path":"ServerScriptService.Server.Systems.Shop","class":"ModuleScript","file":"server/Shop.luau"},
+ {"path":"ServerScriptService.Server.Systems.CarBuilder","class":"ModuleScript","file":"server/CarBuilder.luau"},
+ {"path":"ServerScriptService.Server.Systems.RaceManager","class":"ModuleScript","file":"server/RaceManager.luau"},
+ {"path":"StarterPlayer.StarterPlayerScripts.Client","class":"LocalScript","file":"client/Client.client.luau"},
+ {"path":"StarterPlayer.StarterPlayerScripts.Client.Controllers","class":"Folder"},
+ {"path":"StarterPlayer.StarterPlayerScripts.Client.Controllers.UI","class":"ModuleScript","file":"client/UI.luau"},
+ {"path":"StarterPlayer.StarterPlayerScripts.Client.Controllers.Race","class":"ModuleScript","file":"client/Race.luau"},
+ {"path":"ServerStorage.WWTools","class":"Folder"},
+ {"path":"ServerStorage.WWTools.MapBuilder","class":"ModuleScript","file":"tools/MapBuilder.luau"}
+]}
