@@ -95,26 +95,62 @@ local function refreshTop()
 	nodes.carName.Text = if car then "Driving: <b>" .. D.CARS[car.car].name .. "</b>" else ""
 end
 
+---------------------------------------------------------------- 3D car previews on cards
+local CarModel = require(Shared:WaitForChild("CarModel"))
+local RunService = game:GetService("RunService")
+local spinning = {}
+RunService.RenderStepped:Connect(function(dt)
+	for vp, info in spinning do
+		if not vp.Parent then
+			spinning[vp] = nil
+		else
+			info.a += dt * 0.6
+			info.model:PivotTo(CFrame.Angles(0, info.a, 0))
+		end
+	end
+end)
+
+-- a little 3D window that shows a car turning slowly
+local function carPreview(parent, build, size, pos, z)
+	local vp = make("ViewportFrame", { Size = size, Position = pos, BackgroundColor3 = Color3.fromRGB(34, 38, 48), BorderSizePixel = 0,
+		Ambient = Color3.fromRGB(150, 150, 160), LightColor = Color3.fromRGB(255, 250, 240), LightDirection = Vector3.new(-1, -1.5, -0.6), ZIndex = z or 1, Parent = parent }, { Ui.corner(10) })
+	local ok, m = pcall(CarModel.build, build, D.CARS[build.car].body)
+	if not ok then return vp end
+	for _, d in m:GetDescendants() do
+		if d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Light") then d:Destroy() end
+	end
+	m:PivotTo(CFrame.new())
+	m.Parent = vp
+	local cam = Instance.new("Camera")
+	cam.FieldOfView = 40
+	local len = m:GetAttribute("Length") or 13
+	local dist = len * 1.75
+	cam.CFrame = CFrame.lookAt(Vector3.new(dist * 0.62, dist * 0.32, dist * 0.78), Vector3.new(0, 2.0, 0))
+	cam.Parent = vp
+	vp.CurrentCamera = cam
+	spinning[vp] = { model = m, a = math.rad(-30) }
+	return vp
+end
+
 ---------------------------------------------------------------- start screen
 local function startScreen()
 	local f = make("Frame", { BackgroundColor3 = C.bg, BackgroundTransparency = 0.05, Size = UDim2.fromScale(1, 1), ZIndex = 20, Parent = Ui.root })
 	nodes.start = f
-	label({ Text = "<font color='#ff8a2b'>STREET</font> TUNERS", Font = Enum.Font.GothamBlack, TextSize = 54, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 70), Position = UDim2.fromOffset(0, 70), ZIndex = 21, Parent = f })
-	label({ Text = "Pick your first car. You can buy more at the dealer later.", TextSize = 20, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 140), ZIndex = 21, Parent = f })
+	label({ Text = "<font color='#ff8a2b'>STREET</font> TUNERS", Font = Enum.Font.GothamBlack, TextSize = 54, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 70), Position = UDim2.fromOffset(0, 60), ZIndex = 21, Parent = f })
+	label({ Text = "Pick your first car. You can buy more at the dealer later.", TextSize = 20, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 30), Position = UDim2.fromOffset(0, 128), ZIndex = 21, Parent = f })
 	for i, key in D.STARTERS do
 		local c = D.CARS[key]
 		local s = Street.perfSummary(Street.newBuild(key))
-		local card = panel({ Size = UDim2.fromOffset(320, 330), Position = UDim2.new(0.5, -500 + (i - 1) * 340, 0, 200), BackgroundColor3 = C.panel, ZIndex = 21, Parent = f })
+		local card = panel({ Size = UDim2.fromOffset(320, 480), Position = UDim2.new(0.5, -500 + (i - 1) * 340, 0, 180), BackgroundColor3 = C.panel, ZIndex = 21, Parent = f })
 		Ui.pad(16).Parent = card
-		label({ Text = c.name, Font = Enum.Font.GothamBlack, TextSize = 26, Size = UDim2.new(1, 0, 0, 34), ZIndex = 22, Parent = card })
-		label({ Text = c.desc, TextSize = 15, TextColor3 = C.muted, Font = Enum.Font.Gotham, Size = UDim2.new(1, 0, 0, 60), Position = UDim2.fromOffset(0, 40), ZIndex = 22, Parent = card })
+		carPreview(card, Street.newBuild(key), UDim2.new(1, 0, 0, 170), UDim2.fromOffset(0, 0), 22)
+		label({ Text = c.name, Font = Enum.Font.GothamBlack, TextSize = 26, Size = UDim2.new(1, 0, 0, 34), Position = UDim2.fromOffset(0, 180), ZIndex = 22, Parent = card })
+		label({ Text = c.desc, TextSize = 15, TextColor3 = C.muted, Font = Enum.Font.Gotham, Size = UDim2.new(1, 0, 0, 44), Position = UDim2.fromOffset(0, 216), ZIndex = 22, Parent = card })
 		label({ Text = string.format("%d hp · %d lb · %s\n¼ mile: <b>%.2f s</b> @ %d mph\nClass <b>%s</b>", s.hp, s.wt, c.drive, s.et, s.trap, s.class), TextSize = 17,
-			Size = UDim2.new(1, 0, 0, 90), Position = UDim2.fromOffset(0, 110), ZIndex = 22, Parent = card })
+			Size = UDim2.new(1, 0, 0, 80), Position = UDim2.fromOffset(0, 266), ZIndex = 22, Parent = card })
 		button({ Text = "PICK THIS CAR", Size = UDim2.new(1, 0, 0, 54), Position = UDim2.new(0, 0, 1, -54), BackgroundColor3 = C.accent, TextColor3 = Color3.fromRGB(20, 20, 20), TextSize = 20, ZIndex = 22, Parent = card }, function()
 			Remotes.Pick:FireServer(key)
 		end)
-		local carSwatch = make("Frame", { Size = UDim2.new(1, 0, 0, 6), Position = UDim2.fromOffset(0, 210), BackgroundColor3 = Color3.fromHex(c.color), BorderSizePixel = 0, ZIndex = 22, Parent = card }, { Ui.corner(3) })
-		local _ = carSwatch
 	end
 	label({ Text = "Game by Ezra Strickland", TextSize = 14, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 20), Position = UDim2.new(0, 0, 1, -40), ZIndex = 21, Parent = f })
 end
@@ -431,7 +467,7 @@ function SCREENS.dealer(page)
 	local lvl = level()
 	local box = panel({ Size = UDim2.new(1, 0, 1, -10), Parent = page })
 	local list = Ui.scroll({ Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), Parent = box })
-	make("UIGridLayout", { CellSize = UDim2.fromOffset(250, 170), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
+	make("UIGridLayout", { CellSize = UDim2.fromOffset(250, 290), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
 	for i, key in D.CAR_ORDER do
 		local c = D.CARS[key]
 		local T = Street.carTier(key)
@@ -441,9 +477,11 @@ function SCREENS.dealer(page)
 		local locked = lvl < T.rep and not owned
 		local card = panel({ BackgroundColor3 = if active then Color3.fromRGB(45, 38, 22) else C.panel2, LayoutOrder = i, Parent = list })
 		Ui.pad(10).Parent = card
-		label({ Text = c.name, Font = Enum.Font.GothamBlack, TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Parent = card })
-		label({ Text = "<font color='" .. T.col .. "'>" .. T.name .. "</font> · " .. c.drive .. (if c.ev then " · ⚡ EV" else ""), TextSize = 13, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 24), Parent = card })
-		label({ Text = string.format("%d hp · %d lb\n¼ mile %.2f s", s.hp, s.wt, s.et), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 46), Parent = card })
+		-- show your own build (with your parts and paint) if you own it
+		carPreview(card, if owned then d.cars[key] else Street.newBuild(key), UDim2.new(1, 0, 0, 120), UDim2.fromOffset(0, 0))
+		label({ Text = c.name, Font = Enum.Font.GothamBlack, TextSize = 17, Size = UDim2.new(1, 0, 0, 22), Position = UDim2.fromOffset(0, 126), Parent = card })
+		label({ Text = "<font color='" .. T.col .. "'>" .. T.name .. "</font> · " .. c.drive .. (if c.ev then " · ⚡ EV" else ""), TextSize = 13, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 150), Parent = card })
+		label({ Text = string.format("%d hp · %d lb\n¼ mile %.2f s", s.hp, s.wt, s.et), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 172), Parent = card })
 		local txt = if active then "✔ DRIVING" elseif owned then "DRIVE" elseif locked then "🔒 Rep " .. T.rep else "BUY " .. Ui.money(carPrice(key))
 		button({ Text = txt, Size = UDim2.new(1, 0, 0, 42), Position = UDim2.new(0, 0, 1, -42), TextSize = 15,
 			BackgroundColor3 = if active then C.panel elseif owned then C.blue elseif locked then C.panel elseif d.cash >= carPrice(key) then C.green else Color3.fromRGB(110, 50, 50), Parent = card }, function()
