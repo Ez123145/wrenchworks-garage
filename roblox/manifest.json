@@ -105,6 +105,31 @@
    "path": "ServerStorage.WWTools.Gallery",
    "class": "ModuleScript",
    "file": "tools/Gallery.luau"
+  },
+  {
+   "path": "ServerScriptService.Server.Systems.Opponents",
+   "class": "ModuleScript",
+   "file": "server/Opponents.luau"
+  },
+  {
+   "path": "ServerScriptService.Server.Systems.Career",
+   "class": "ModuleScript",
+   "file": "server/Career.luau"
+  },
+  {
+   "path": "ServerScriptService.Server.Systems.Events",
+   "class": "ModuleScript",
+   "file": "server/Events.luau"
+  },
+  {
+   "path": "ServerScriptService.Server.Systems.Show",
+   "class": "ModuleScript",
+   "file": "server/Show.luau"
+  },
+  {
+   "path": "StarterPlayer.StarterPlayerScripts.Client.Controllers.CareerUi",
+   "class": "ModuleScript",
+   "file": "client/CareerUi.luau"
   }
  ]
 }

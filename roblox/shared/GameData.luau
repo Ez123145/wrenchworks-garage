@@ -2262,4 +2262,467 @@ D.SWAP_SUPPORT = {
 	{"tune", "Engine tune"},
 }
 
+D.TROPHIES = {
+	{"broke", "Too much boost", "Break a part from pushing your car too hard."},
+	{"event1", "Event champion", "Win all 3 races in a weekly event."},
+	{"season1", "Season champion", "Beat your rival in the season finale."},
+	{"first", "First wheels", "Pick your first car."},
+	{"firstmod", "Bolted on", "Install your first part."},
+	{"win1", "Off the line", "Win your first race."},
+	{"win10", "Street legend", "Win 10 races."},
+	{"perfect", "Perfect shift", "Hit a perfect shift."},
+	{"perfect25", "Shift master", "Hit 25 perfect shifts."},
+	{"launch", "Hooked up", "Get a perfect launch."},
+	{"nos", "Spray it", "Use nitrous in a race."},
+	{"hp500", "500 club", "Build a car with 500 hp."},
+	{"hp1000", "1000 hp monster", "Build a car with 1000 hp."},
+	{"sub12", "Twelve-second car", "Run under 12 seconds."},
+	{"sub10", "Ten-second car", "Run under 10 seconds."},
+	{"sub8", "Eight-second rocket", "Run under 8 seconds."},
+	{"crew1", "Rookie crusher", "Beat the Parking Lot Rookies boss."},
+	{"crew3", "Big block busted", "Beat the Big Block Brotherhood boss."},
+	{"crew5", "King of the streets", "Beat the Neon Syndicate boss."},
+	{"show1", "Best in show", "Win a car show."},
+	{"show5", "Show regular", "Enter 5 car shows."},
+	{"lifted", "Sky high", "Put an 8 inch lift on a truck."},
+	{"slammed", "Slammed", "Air out on bags at a show."},
+	{"garage3", "Collector", "Own 3 cars."},
+	{"ev", "Plugged in", "Buy the Volt Sedan."},
+	{"tour", "Tournament champ", "Win a 3-round tournament."},
+	{"ghost", "Beat yourself", "Beat your own ghost in a test run."},
+	{"streak7", "Regular", "Play 7 days in a row."},
+	{"gt", "Hypercar", "Buy the Hyper GT."},
+	{"style100", "Showstopper", "Reach 100 style points."},
+	{"rich", "Big bank", "Have $50,000 at once."},
+	{"rt000", "Perfect light", "Cut a .000-.009 reaction time."},
+	{"rt050", "Sharp eye", "React in under .050."},
+	{"redlight", "Too eager", "Red light by leaving before green."},
+	{"deep", "Deep staged", "Deep stage and win."},
+	{"wheelie", "Wheels up", "Pull a big wheelie off the line."},
+	{"bracket", "Dead on", "Win a bracket race within .02 of your dial-in."},
+	{"list5", "Top five", "Climb to #5 on The List."},
+	{"list1", "Number one", "Beat #1 on The List."},
+	{"chute", "Pull the chute", "Pop a parachute at the finish."},
+	{"promod", "Pro Mod", "Buy the Pro Mod."},
+	{"halfmile", "Half-mile hero", "Win a half-mile race."},
+	{"collector5", "Car collector", "Own five cars at once."},
+	{"new32", "Fresh metal", "Buy the Kei truck, Roadster, Rally Hatch or Gasser."},
+	{"keiwin", "Tiny but mighty", "Win a race in the Kei Mini Truck."},
+	{"junk", "Junkyard dog", "Buy a used part at the junkyard."},
+	{"awards2", "Award winner", "Win two special awards at one show."},
+	{"sheet85", "Judges' favorite", "Score 85 or more out of 100 on a score sheet."},
+	{"crew10", "Legend of the strip", "???  Keep racing to find out."},
+	{"shadow5", "Shadow hunter", "Beat Shadow 5 times in a row."},
+	{"legends", "Raised on the street", "Beat every Street Legend. They sometimes show up in Heads-up races..."},
+	{"code1", "In the know", "Enter a secret code in Settings. Real racers know the lingo."},
+	{"historian", "Historian of the strip", "Unlock every 📼 Legend File."},
+	{"oghunter", "OG Hunter", "Beat Mayhem Nova, the rarest Street Legend."},
+}
+
+D.CREW_CARS = {
+	{"kei", "hatch", "van", "hatch", "coupe"},
+	{"coupe", "hatch", "coupe", "sedan", "sedan"},
+	{"pickup", "suv", "pickup", "suv", "pickup"},
+	{"muscle", "wagon", "muscle", "sedan", "muscle"},
+	{"sedan", "muscle", "coupe", "gt", "gt"},
+	{"gasser", "muscle", "gasser", "muscle", "gasser"},
+	{"ev", "ev", "rally", "ev", "ev"},
+	{"gt", "rally", "gt", "gt", "gt"},
+	{"gasser", "muscle", "gasser", "muscle", "promod"},
+	{"promod", "promod", "promod", "promod", "promod"},
+}
+
+D.RAR = {
+	common = { n = "Common", i = "⚪", c = "#c3ccd6", w = 30, m = 3, t = 4 },
+	rare = { n = "Rare", i = "🔵", c = "#2bd9ff", w = 28, m = 4, t = 6 },
+	epic = { n = "Epic", i = "🟣", c = "#b28cff", w = 20, m = 6, t = 8 },
+	legendary = { n = "Legendary", i = "🟡", c = "#ffd02b", w = 14, m = 9, t = 9 },
+	mythic = { n = "Mythic", i = "🔴", c = "#ff3355", w = 6, m = 15, t = 10 },
+	og = { n = "OG", i = "☠️", c = "#f2f2f2", w = 2, m = 25, t = 10 },
+}
+
+D.RAR_ORDER = {"common", "rare", "epic", "legendary", "mythic", "og"}
+
+D.CODES = {"405", "SLEEPER", "MADEINAMERICA", "CASHDAYS", "FLASHTHELIGHT", "SENDIT", "NOPREP", "BURNDOWN", "RAVEN", "HAYBALE", "PINKSLIPS", "FIREBALL"}
+
+D.EVENTS = {
+	{ id = "sleeper", icon = "🕶️", name = "Sleeper Week", rule = "300 hp or less. Look slow, go fast.", dist = "quarter", tree = "sport", paint = "#3d4b3a" },
+	{ id = "eighth", icon = "⚡", name = "Eighth-Mile Madness", rule = "Any car, ⅛ mile, pro tree. Reaction time is everything.", dist = "eighth", tree = "pro", paint = "#ffe600" },
+	{ id = "power", icon = "💥", name = "Big Power Week", rule = "600 hp or more. Bring the horsepower.", dist = "quarter", tree = "pro", paint = "#ff3b1f" },
+	{ id = "feather", icon = "🪶", name = "Featherweight Fest", rule = "2,700 lb or lighter. Every pound counts.", dist = "eighth", tree = "sport", paint = "#9fe8ff" },
+	{ id = "small", icon = "🔩", name = "Small Engine Shootout", rule = "4 cylinders or fewer (rotaries count).", dist = "quarter", tree = "sport", paint = "#00c2a8" },
+	{ id = "na", icon = "🌬️", name = "All Motor Week", rule = "No turbo, no supercharger, no nitrous.", dist = "quarter", tree = "pro", paint = "#c0c6cc" },
+	{ id = "half", icon = "🛣️", name = "Half-Mile Heroes", rule = "Any car, ½ mile. Top speed wins.", dist = "half", tree = "sport", paint = "#2340ff" },
+	{ id = "street", icon = "🚦", name = "Street Class", rule = "Class B or slower (rating 650 or less).", dist = "quarter", tree = "sport", paint = "#ff2bd6" },
+}
+
+D.EV_PAY = {
+	{350, 30},
+	{600, 50},
+	{1000, 90},
+}
+
+D.RIVALS = {
+	{
+		name = "Diesel Dan",
+		crew = "the Smoke Stack crew",
+		lines = {"Heard you've been beating up on the rookies. Cute. Come race a real driver.", "Lucky launch. My car was running rich. Next time I'm bringing the big turbo.", "This is it. The whole crew is watching. Lose and you never come back to this lot."},
+		win = {"Fine. FINE. You got me this time.", "...the crew is never letting me forget this.", "Okay. You're the real deal. Respect."},
+		lose = {"Ha! Go back to the parking lot.", "Told you. Not even close.", "Season's mine. Better luck next one."},
+	},
+	{
+		name = "Vera \"Valve\" Cruz",
+		crew = "Night Shift",
+		lines = {"You think wins at the junkyard make you fast? I've seen faster shopping carts.", "You got a good light. Don't get used to it.", "Finale night. Bring everything, because I am."},
+		win = {"Huh. Okay. You can drive.", "I'll be back with more boost.", "Fine. You earned the crown this season."},
+		lose = {"Shopping cart. Like I said.", "Too slow, rookie.", "Season goes to Night Shift. Again."},
+	},
+	{
+		name = "Big Moe",
+		crew = "the Iron Lot",
+		lines = {"New kid keeps winning on MY street? We need to talk. At the line.", "Rematch. My mechanic stayed up all night on this thing.", "Last race of the season. Winner owns this town."},
+		win = {"Moe doesn't lose. Moe... lost.", "I need a new mechanic.", "Town's yours. For now."},
+		lose = {"That's what I thought.", "Better luck never.", "Iron Lot runs this town."},
+	},
+	{
+		name = "Kenji \"Shift\" Mori",
+		crew = "Redline Club",
+		lines = {"Your shifts are sloppy. Let me show you how it's done.", "You got lucky on the tree. Again, and this time I won't miss a gear.", "Finale. Perfect shifts only."},
+		win = {"...Clean run. I respect that.", "Hm. I'll practice.", "Well raced. Champion."},
+		lose = {"Sloppy shifts lose races.", "Practice more.", "Redline Club takes the season."},
+	},
+}
+
+D.TIERS = {
+	{ pts = 100, cash = 500, txt = "$500" },
+	{ pts = 250, paint = "s", txt = "Season paint" },
+	{ pts = 450, cash = 1500, txt = "$1,500" },
+	{ pts = 700, title = "Contender", txt = "Title: Contender" },
+	{ pts = 1000, cash = 3000, paint = "l", title = "Legend", txt = "$3,000 + Legend paint + title" },
+}
+
+D.SHOWS = {
+	{
+		id = "clean",
+		name = "Clean Builds Classic",
+		desc = "Judges love great paint, nice wheels and a tidy build.",
+		bias = { paint = 1.4, wheels = 1.2 },
+	},
+	{
+		id = "stance",
+		name = "Low & Slow Stance Meet",
+		theme = "stance",
+		desc = "The lower the better. Air ride, big wheels and widebody kits win here.",
+		bias = { stance = 2 },
+	},
+	{
+		id = "lifted",
+		name = "Lifted & Loud Truck Jam",
+		theme = "lifted",
+		desc = "Big lifts, monster tires, light bars and loud exhausts.",
+		bias = { lift = 2, sound = 1.4 },
+	},
+	{
+		id = "neon",
+		name = "Neon Nights",
+		theme = "neon",
+		desc = "Underglow, light bars, halo lights and bass. Lights out, glow on.",
+		bias = { lights = 2, bass = 1.5 },
+	},
+	{
+		id = "muscle",
+		name = "Muscle Monday",
+		theme = "muscle",
+		desc = "Big power, blowers, scoops and stripes.",
+		bias = { power = 1.8, sound = 1.3 },
+	},
+	{
+		id = "jdm",
+		name = "Tuner Takeover",
+		theme = "jdm",
+		desc = "Wings, splitters, liveries and turbos.",
+		bias = { aero = 1.8, paint = 1.2 },
+	},
+	{
+		id = "rookie",
+		name = "Cars & Coffee (beginners)",
+		rookie = true,
+		desc = "A chill Saturday meet for new builders. Everyone here has a stock-ish car, so a few cool parts and a wash can win it.",
+		bias = {  },
+	},
+	{
+		id = "classic",
+		name = "Vintage Drag Day",
+		theme = "classic",
+		cars = {"gasser", "muscle"},
+		desc = "Old school iron: gassers and muscle cars with scoops, big power and shiny paint.",
+		bias = { power = 1.5, paint = 1.3, sound = 1.2 },
+	},
+	{
+		id = "tiny",
+		name = "Tiny Car Meet",
+		theme = "tiny",
+		cars = {"kei", "hatch", "roadster"},
+		desc = "Small cars, big personality. Fun paint, cool wheels and clever builds win.",
+		bias = { paint = 1.4, wheels = 1.4, lights = 1.1 },
+	},
+	{
+		id = "any",
+		name = "Anything Goes Showdown",
+		desc = "Biggest show of the week. Everything counts and the prizes are bigger.",
+		bias = {  },
+		big = true,
+	},
+}
+
+D.JUDGES = {
+	{ n = "Paint Pete", e = "🎨", k = "ext", lbl = "Exterior & paint" },
+	{ n = "Stance Stacy", e = "📏", k = "whl", lbl = "Wheels & stance" },
+	{ n = "Wrench Wanda", e = "🔧", k = "eng", lbl = "Engine bay" },
+	{ n = "DJ Dre", e = "🔊", k = "int", lbl = "Interior, audio & lights" },
+	{ n = "Horsepower Hank", e = "🔥", k = "imp", lbl = "Overall impact" },
+}
+
+D.DETAIL = {
+	{ id = "none", name = "Show up as is", price = 0, desc = "Free. Dirt costs you points." },
+	{ id = "wash", name = "Wash & wax", price = 150, desc = "Clean paint and glass." },
+	{ id = "full", name = "Full show detail", price = 450, desc = "Clay bar, polish, tire shine, engine bay wipe-down. Best possible clean score." },
+}
+
+D.WX = {
+	{ id = "sun", icon = "☀️", name = "Sunny", mu = 1, t = 0, desc = "Normal grip." },
+	{ id = "hot", icon = "🔥", name = "Heat wave", mu = 0.95, t = 14, desc = "Greasy track and hot air. A little less grip and power.", pw = 0.97 },
+	{ id = "cool", icon = "🌤️", name = "Cool and dry", mu = 1.02, t = -12, desc = "Cool, dense air makes more power. Cold tires need a longer burnout.", pw = 1.03 },
+	{ id = "humid", icon = "💧", name = "Humid", mu = 0.98, t = 4, desc = "Wet air robs a little power.", pw = 0.98 },
+	{ id = "damp", icon = "🌧️", name = "Damp track", mu = 0.84, t = -8, desc = "Light rain earlier. Much less grip, so feather the launch." },
+	{ id = "wind", icon = "💨", name = "Headwind", mu = 1, t = -2, desc = "A headwind slows the top end.", drag = 1.08 },
+	{ id = "tail", icon = "🍃", name = "Tailwind", mu = 1, t = 0, desc = "A tailwind helps the top end.", drag = 0.93 },
+	{
+		id = "rain",
+		icon = "⛈️",
+		name = "Rain",
+		mu = 0.7,
+		t = -10,
+		desc = "Pouring rain! Way less grip, so ease into the gas at the launch. Wins pay 25% more.",
+		rain = true,
+		bonus = 1.25,
+	},
+}
+
+D.NOPREP = {
+	id = "noprep",
+	name = "No-prep street",
+	mu = 0.74,
+	temp = {68, 92},
+	desc = "Dirty, unprepped asphalt. Too much power at the launch just spins the tires.",
+}
+
+D.NIGHTST = {
+	id = "nightst",
+	name = "Midnight street",
+	mu = 0.86,
+	temp = {56, 72},
+	night = true,
+	desc = "Dark industrial road. No tree, just a flashlight. Cold pavement, so get heat in the tires.",
+}
+
+D.BREAKS = {
+	{ id = "gasket", name = "head gasket", k = 0.78, cost = 900 },
+	{ id = "rod", name = "connecting rod", k = 0.55, cost = 2400 },
+	{ id = "trans", name = "transmission", k = 0.7, cost = 1400 },
+	{ id = "turbo", name = "turbo", k = 0.72, cost = 1600, need = "tb" },
+}
+
+D.STRIPES = {
+	{ id = "none", name = "No stripes" },
+	{ id = "rally", name = "Rally stripes", price = 450, info = "Two stripes over the hood, roof and trunk." },
+	{ id = "single", name = "Wide center stripe", price = 350, info = "One fat stripe down the middle." },
+	{ id = "pin", name = "Pinstripes", price = 200, info = "Two thin lines. Clean and classy." },
+}
+
+D.DECALS = {
+	{ id = "none", name = "No stickers" },
+	{ id = "ww", name = "WRENCHWORKS", price = 150, bg = "#111111", fg = "#ff8a2b" },
+	{ id = "st", name = "STREET TUNERS", price = 150, bg = "#ff8a2b", fg = "#111111" },
+	{ id = "boost", name = "BOOSTED", price = 150, bg = "#2bd9ff", fg = "#0b0f14" },
+	{ id = "send", name = "SEND IT", price = 150, bg = "#e23b3b", fg = "#ffffff" },
+	{ id = "nolift", name = "NO LIFT", price = 150, bg = "#ffd02b", fg = "#111111" },
+	{ id = "v8", name = "V8 POWER", price = 150, bg = "#ffffff", fg = "#c8262b" },
+	{ id = "garage", name = "GARAGE BUILT", price = 150, bg = "#1f2d4d", fg = "#ffffff" },
+}
+
+D.BANNERS = {
+	{ id = "none", name = "No banner" },
+	{ id = "ww", name = "WRENCHWORKS", price = 120 },
+	{ id = "st", name = "STREET TUNERS", price = 120 },
+	{ id = "tuned", name = "TUNED", price = 120 },
+	{ id = "num", name = "Your race number", price = 120 },
+}
+
+D.STREAK_PAY = {0, 250, 400, 600, 800, 1000, 1300, 2500}
+
+D.LEG_LOOK = {
+	chief = {
+		fin = "gloss",
+		sticker = {"THE RAVEN", "#111111", "#ffffff"},
+		num = "1",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", susp = "drag" },
+	},
+	nova = {
+		fin = "matte",
+		sticker = {"MAYHEM NOVA", "#111111", "#e23b3b"},
+		num = "2",
+		parts = { hood = "blower", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", susp = "drag" },
+	},
+	hay = {
+		fin = "matte",
+		num = "10",
+		parts = { hood = "stock", wheels = "stock", tires = "stock", wbar = "stock", chute = "stock", exhaust = "straight", rack = "stock" },
+	},
+	dave = {
+		fin = "metal",
+		sticker = {"GOLIATH JR.", "#c9a227", "#111111"},
+		num = "3",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", susp = "drag" },
+	},
+	bubba = {
+		fin = "gloss",
+		wrap = "stripes",
+		wrapC = "#ffffff",
+		sticker = {"MADE IN AMERICA", "#1f2d4d", "#ffffff"},
+		num = "76",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute" },
+	},
+	shay = {
+		fin = "candy",
+		wrap = "lightning",
+		wrapC = "#111111",
+		sticker = {"AFTERSHAKE", "#111111", "#ff6fae"},
+		num = "7",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", wing = "drag", chute = "chute" },
+	},
+	doc = {
+		fin = "gloss",
+		num = "",
+		parts = { hood = "vent", wheels = "drag", tires = "drag", wbar = "stock", chute = "stock" },
+	},
+	hearse = {
+		fin = "matte",
+		sticker = {"D.O.A.", "#111111", "#9be15d"},
+		num = "13",
+		parts = { hood = "blower", wheels = "drag", tires = "slick", chute = "chute" },
+	},
+	shocker = {
+		fin = "metal",
+		wrap = "lightning",
+		wrapC = "#ffffff",
+		sticker = {"ZAP", "#ffd02b", "#111111"},
+		num = "4",
+		parts = { hood = "scoop", wheels = "drag", tires = "drag", wbar = "wheelie", chute = "chute", susp = "drag" },
+	},
+	fireball = {
+		fin = "gloss",
+		wrap = "flames",
+		wrapC = "#ffd02b",
+		sticker = {"FIREBALL", "#111111", "#ff8a2b"},
+		num = "5",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", exhaust = "straight", susp = "drag" },
+	},
+	chuck = {
+		fin = "gloss",
+		sticker = {"BOOBY TRAP", "#111111", "#9be15d"},
+		num = "6",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute" },
+	},
+	madmack = {
+		fin = "pearl",
+		sticker = {"MAD MACK", "#ffd02b", "#111111"},
+		num = "57",
+		parts = { hood = "blower", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", wing = "drag" },
+	},
+	sick = {
+		fin = "gloss",
+		stripe = "single",
+		stripeC = "#ffffff",
+		sticker = {"SICK MINUTE", "#111111", "#e23b3b"},
+		num = "8",
+		parts = { hood = "scoop", wheels = "drag", tires = "drag", wbar = "stock", chute = "stock" },
+	},
+	roadpizza = {
+		fin = "matte",
+		sticker = {"GENERAL HAVOC", "#ffd02b", "#111111"},
+		num = "00",
+		parts = { hood = "vent", wheels = "stock", tires = "stock", wbar = "stock", chute = "stock", exhaust = "straight" },
+	},
+	jawn = {
+		fin = "candy",
+		wrap = "livery",
+		wrapC = "#ffffff",
+		sticker = {"TORQUE", "#ffffff", "#d14ad8"},
+		num = "16",
+		parts = { hood = "blower", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", wing = "drag" },
+	},
+	pappy = {
+		fin = "gloss",
+		sticker = {"SWAMP MOUSE", "#556b2f", "#ffffff"},
+		num = "1",
+		parts = { hood = "blower", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", wing = "drag" },
+	},
+	chacha = {
+		fin = "candy",
+		sticker = {"LADY LIGHTNING", "#ffffff", "#ff3fa4"},
+		num = "1",
+		parts = { hood = "blower", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", wing = "drag" },
+	},
+	stevie = {
+		fin = "pearl",
+		wrap = "livery",
+		wrapC = "#111111",
+		sticker = {"FASTER", "#111111", "#14b8c4"},
+		num = "2",
+		parts = { hood = "scoop", wheels = "drag", tires = "slick", wbar = "wheelie", chute = "chute", wing = "drag" },
+	},
+	wes = {
+		fin = "gloss",
+		wrap = "drift",
+		wrapC = "#ffffff",
+		sticker = {"CHAMP", "#ffffff", "#2f6fd6"},
+		num = "16",
+		parts = { front = "splitter", wheels = "mesh", tires = "drag", wing = "gt", exhaust = "straight", susp = "springs" },
+	},
+}
+
+D.SB_BUD = {
+	{1000, "$1,000"},
+	{2500, "$2,500"},
+	{5000, "$5,000"},
+	{10000, "$10,000"},
+	{15000, "$15,000"},
+	{30000, "$30,000"},
+	{60000, "$60,000"},
+	{120000, "$120,000"},
+	{250000, "$250,000"},
+}
+
+D.SB_TIME = {
+	{60, "1 min"},
+	{120, "2 min"},
+	{180, "3 min"},
+	{300, "5 min"},
+	{600, "10 min"},
+	{0, "No limit"},
+}
+
+D.SB_RULE = {
+	{"same", "Same car for both"},
+	{"own", "Each picks own car"},
+	{"swap", "Pick each other's car"},
+}
+
+D.SB_PRIZE = {
+	{"fixed", "Winner gets $500"},
+	{"margin", "$250 per 0.1 s you win by"},
+	{"bet", "Bet: winner takes all"},
+}
+
 return D

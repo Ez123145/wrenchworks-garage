@@ -8,14 +8,14 @@ local Street = require(Shared:WaitForChild("Street"))
 local CarModel = require(Shared:WaitForChild("CarModel"))
 local Net = require(script.Parent.Net)
 local Profile = require(script.Parent.Profile)
+local Career = require(script.Parent.Career)
 local D = Street.D
 
 local Race = {}
-local QUARTER = 402.34
+local DIST = { eighth = 201.17, quarter = 402.34, half = 804.67 }
 local STUDS = 3.57
 local LANE_Z = { -8, 8 }
 local TRACK_Y = 0.2
-local OPP_NAMES = { "Jax", "Rosa", "Tre", "Mia", "Cole", "Zane", "Luz", "Dex", "Ivy", "Kip", "Remy", "Nash", "Bree", "Ozzy", "Fern", "Gus" }
 
 local races, playerRace = {}, {}
 local queuePlayer = nil
@@ -39,43 +39,8 @@ local function shiftZones(sp, red)
 	return { y0 = sp - red * 0.1, g0 = g0, g1 = g1, y1 = math.max(g1, math.min(red - 15, sp + red * 0.06)) }
 end
 
--- a random build like the web game's randomBuild (only parts that fit, up to a parts level)
-local function randomBuild(lvl)
-	local car = D.CAR_ORDER[rng:NextInteger(1, 7)]
-	local b = Street.newBuild(car)
-	b.paint.c = D.PAINTS[rng:NextInteger(1, #D.PAINTS)]
-	b.paint.finish = ({ "gloss", "metal", "pearl", "matte", "candy" })[rng:NextInteger(1, 5)]
-	for _, s in D.SLOTS do
-		local ok = {}
-		for _, o in s.opts do
-			if not o.leg and (not o.lvl or o.lvl <= lvl) and Street.partOk(b, s.id, o, false) == "" then
-				table.insert(ok, o)
-			end
-		end
-		if #ok > 0 and rng:NextNumber() >= 0.35 then
-			local o = ok[rng:NextInteger(1, #ok)]
-			if o.id ~= "stock" then b.parts[s.id] = o.id end
-		end
-	end
-	return b
-end
-
-local function pickBuild(lvl, target)
-	local best
-	for i = 0, 35 do
-		local b = randomBuild(math.min(10, lvl + math.floor(i / 6)))
-		local st = Street.computeStats(b)
-		local r = Street.simulate(st, { skill = 0.95 })
-		local d = math.abs(r.et - target)
-		if not best or d < best.d then best = { b = b, d = d, st = st, r = r } end
-		if d < 0.12 then break end
-		if i % 6 == 5 then task.wait() end
-	end
-	return best
-end
-
-local function makeRacer(kind, build, name)
-	local st = Street.computeStats(build)
+local function makeRacer(kind, build, name, st)
+	st = st or Street.computeStats(build)
 	Street.calibrate(st)
 	local c = Street.makeRunner(st)
 	c.rpm = 900
@@ -95,17 +60,32 @@ local function place(r)
 	if smoke then smoke.Enabled = r.c.slip > 0.1 end
 end
 
-local function startRace(a, b, mode)
+-- opts: dist (eighth/quarter/half), tree (sport/pro/flash), mu (track grip), night, req (what the player asked for), opp (AI spec)
+local function startRace(a, b, mode, opts)
+	opts = opts or {}
 	nextId += 1
 	local t0 = now()
 	local stage = 2.5 + rng:NextNumber() * 1.2
-	local race = { id = nextId, mode = mode, lanes = { a, b }, done = false, lastTick = 0,
-		tree = { stage = t0 + 1.2, a1 = t0 + stage, a2 = t0 + stage + 0.5, a3 = t0 + stage + 1.0, green = t0 + stage + 1.5 } }
+	local tree
+	if opts.tree == "pro" then
+		local s = t0 + stage + 0.5
+		tree = { kind = "pro", stage = t0 + 1.2, a1 = s, a2 = s, a3 = s, green = s + 0.4 }
+	elseif opts.tree == "flash" then
+		local g = t0 + 2.6 + rng:NextNumber() * 2.6
+		tree = { kind = "flash", stage = t0 + 1.2, a1 = g + 999, a2 = g + 999, a3 = g + 999, green = g }
+	else
+		tree = { kind = "sport", stage = t0 + 1.2, a1 = t0 + stage, a2 = t0 + stage + 0.5, a3 = t0 + stage + 1.0, green = t0 + stage + 1.5 }
+	end
+	local race = { id = nextId, mode = mode, lanes = { a, b }, done = false, lastTick = 0, tree = tree, opts = opts,
+		dist = DIST[opts.dist or "quarter"] or DIST.quarter, distKey = opts.dist or "quarter" }
 	for i, r in race.lanes do
 		r.lane = i
-		r.model = CarModel.build(r.build, D.CARS[r.build.car].body, r.name)
-		place(r)
-		r.model.Parent = carFolder
+		if opts.mu then r.c.gripK = opts.mu end
+		if not r.solo then
+			r.model = CarModel.build(r.build, D.CARS[r.build.car].body, r.name)
+			place(r)
+			r.model.Parent = carFolder
+		end
 		if r.kind == "ai" then
 			r.launchAt = race.tree.green + (if rng:NextNumber() < 0.025 then -0.04 else 0.12 + rng:NextNumber() * 0.12)
 		end
@@ -133,36 +113,21 @@ local function finishRace(race)
 		return (r.rt or 0) + r.et
 	end
 	local ta, tb = total(race.lanes[1]), total(race.lanes[2])
+	if race.lanes[2].solo then tb = math.huge - 1 end
 	local winner = if ta < tb then race.lanes[1] elseif tb < ta then race.lanes[2] else nil
+	local again
 	for i, r in race.lanes do
 		local p = r.player
 		if p and p.Parent then
 			local o = race.lanes[3 - i]
-			local d = Profile.get(p)
 			local win = winner == r
-			local cash, rep = 0, 8
-			if d then
-				local lvl = Profile.level(p)
-				d.races += 1
-				if win then
-					d.wins += 1
-					cash = 150 + lvl * 50
-					rep = 15 + lvl * 4
-					if race.mode == "pvp" then cash = math.floor(cash * 1.5) end
-					Profile.earn(p, cash)
-				else
-					d.losses += 1
-				end
-				Profile.addRep(p, rep)
-				d.stats.perfect += r.shifts.perfect
-				if r.et and not r.red and (d.best == 0 or r.et < d.best) then d.best = math.round(r.et * 1000) / 1000 end
-				if r.rt and r.rt >= 0 and not r.red and (d.bestRt == 0 or r.rt < d.bestRt) then d.bestRt = math.round(r.rt * 1000) / 1000 end
-				Profile.push(p)
-			end
+			local res = Career.reward(p, race, r, o, win)
 			local function info(x)
-				return { name = x.name, car = D.CARS[x.build.car].name, et = x.et, trap = x.trap, rt = x.rt, red = x.red or false, launch = x.launchQ }
+				return { name = x.name, car = D.CARS[x.build.car].name, et = x.et, trap = x.trap, rt = x.rt, red = x.red or false, launch = x.launchQ, t60 = x.c.ft60 }
 			end
-			Net.fire(p, "RaceEvent", { type = "results", win = win, tie = winner == nil, cash = cash, rep = rep, me = info(r), opp = info(o), shifts = r.shifts })
+			Net.fire(p, "RaceEvent", { type = "results", win = win, tie = winner == nil, solo = o.solo or false, cash = res.cash, rep = res.rep, notes = res.notes,
+				me = info(r), opp = info(o), shifts = r.shifts, dist = race.distKey })
+			if res.again then again = { p = p, req = res.again } end
 		end
 	end
 	task.delay(6, function()
@@ -177,6 +142,7 @@ local function finishRace(race)
 			end
 		end
 		races[race.id] = nil
+		if again and again.p.Parent then Race.request(again.p, again.req) end
 	end)
 end
 
@@ -232,16 +198,17 @@ local function step(dt)
 				else
 					c.rpm = math.clamp(c.rpm + (if held then r.st.red * 0.55 else -r.st.red * 0.75) * dt, 900, r.st.red)
 				end
-				if r.kind == "ai" and t >= r.launchAt then doLaunch(race, r, r.launchAt) end
+				if r.kind == "ai" and not r.solo and t >= r.launchAt then doLaunch(race, r, r.launchAt) end
 			elseif not c.done then
 				if r.kind == "ai" then
-					if c.shiftT <= 0 and c.gear < #r.st.gears and c.rpm >= r.sp[c.gear] * (1 - 0.05 * 0.12) then doShift(r) end
+					if c.shiftT <= 0 and c.gear < #r.st.gears and c.rpm >= r.sp[c.gear] * (1 - (1 - (r.spec and r.spec.skill or 0.95)) * 0.6) then doShift(r) end
 					if r.st.nos > 0 and c.gear >= 2 and c.t > 1.2 then c.nosOn = true end
 				end
 				local n = math.max(1, math.ceil(dt * 240))
 				for _ = 1, n do
 					Street.step(c, dt / n)
-					if c.x >= QUARTER then
+					if c.ft60 == nil and c.x >= 18.29 then c.ft60 = c.t end
+					if c.x >= race.dist then
 						c.done = true
 						r.et = c.t
 						r.trap = c.v * 2.237
@@ -249,8 +216,8 @@ local function step(dt)
 					end
 				end
 			end
-			place(r)
-			if not (c.done or r.gone) then allDone = false end
+			if not r.solo then place(r) end
+			if not (c.done or r.gone or r.solo) then allDone = false end
 		end
 		if t - race.lastTick > 1 / 15 then
 			race.lastTick = t
@@ -258,7 +225,7 @@ local function step(dt)
 				if r.player and r.player.Parent then
 					local o = race.lanes[3 - i]
 					Net.fire(r.player, "RaceEvent", { type = "tick", rpm = r.c.rpm, gear = r.c.gear, mph = r.c.v * 2.237, slip = r.c.slip,
-						limiter = r.c.limiter > 0.05, nos = r.c.nosOn and r.c.nosLeft > 0, x = r.c.x, oppX = o.c.x, done = r.c.done, launched = r.c.launched })
+						limiter = r.c.limiter > 0.05, nos = r.c.nosOn and r.c.nosLeft > 0, x = r.c.x, oppX = if o.solo then -1 else o.c.x, done = r.c.done, launched = r.c.launched })
 				end
 			end
 		end
@@ -278,9 +245,66 @@ end
 local function playerRacer(p)
 	local b = Profile.cur(p)
 	if not b then return nil end
-	local r = makeRacer("player", deepCopy(b), p.DisplayName)
+	b = deepCopy(b)
+	local r = makeRacer("player", b, p.DisplayName, Career.playerStats(p, b))
 	r.player = p
 	return r
+end
+
+-- req: "quick" / "pvp" / "cancel", or a table { mode = "crew", c, r } / { mode = "ladder", p } / { mode = "street", m } /
+-- { mode = "test" } / { mode = "tour" } / { mode = "daily" } / { mode = "legend", id }. Career builds the opponent.
+function Race.request(p, req)
+	local mode = if type(req) == "table" then req.mode else req
+	if mode == "cancel" then
+		if queuePlayer == p then
+			queuePlayer = nil
+			Net.fire(p, "QueueStatus", { waiting = false })
+		end
+		return
+	end
+	if playerRace[p] or p:GetAttribute("Racing") or not Profile.cur(p) then return end
+	if mode == "pvp" then
+		if queuePlayer and queuePlayer ~= p and queuePlayer.Parent and not playerRace[queuePlayer] then
+			local other = playerRacer(queuePlayer)
+			Net.fire(queuePlayer, "QueueStatus", { waiting = false })
+			queuePlayer = nil
+			if other then startRace(other, playerRacer(p), "pvp", { dist = "quarter", tree = "sport", req = { mode = "pvp" } }) end
+		else
+			queuePlayer = p
+			Net.fire(p, "QueueStatus", { waiting = true })
+		end
+		return
+	end
+	if type(req) ~= "table" then req = { mode = mode } end
+	p:SetAttribute("Racing", true)
+	Net.fire(p, "RaceEvent", { type = "finding" })
+	local ok, err = pcall(function()
+		local me = playerRacer(p)
+		local spec, opts = Career.makeOpp(p, req, me.st)
+		if not p.Parent then return end
+		if not spec then
+			p:SetAttribute("Racing", false)
+			Net.fire(p, "RaceEvent", { type = "end" })
+			return
+		end
+		opts.req = req
+		local opp
+		if spec.solo then
+			opp = makeRacer("ai", me.build, "Clock", me.st)
+			opp.solo = true
+			opp.c.done = true
+			opp.launchAt = math.huge
+		else
+			opp = makeRacer("ai", spec.build, spec.name, spec.st)
+		end
+		opp.spec = spec
+		startRace(me, opp, req.mode, opts)
+	end)
+	if not ok then
+		warn("[Race] could not start:", err)
+		p:SetAttribute("Racing", false)
+		Net.fire(p, "RaceEvent", { type = "end" })
+	end
 end
 
 function Race.init()
@@ -288,43 +312,8 @@ function Race.init()
 	carFolder.Name = "RaceCars"
 	carFolder.Parent = workspace
 
-	Net.on("RequestRace", function(p, mode)
-		if mode == "cancel" then
-			if queuePlayer == p then
-				queuePlayer = nil
-				Net.fire(p, "QueueStatus", { waiting = false })
-			end
-			return
-		end
-		if playerRace[p] or p:GetAttribute("Racing") or not Profile.cur(p) then return end
-		if mode == "quick" then
-			p:SetAttribute("Racing", true)
-			Net.fire(p, "RaceEvent", { type = "finding" })
-			local ok, err = pcall(function()
-				local me = playerRacer(p)
-				local my = Street.simulate(me.st, { skill = 1 })
-				local lvl = math.clamp(Profile.level(p) + rng:NextInteger(-1, 2), 0, 10)
-				local best = pickBuild(lvl, my.et - 0.12 + (rng:NextNumber() * 0.5 - 0.25))
-				if not p.Parent then return end
-				local opp = makeRacer("ai", best.b, OPP_NAMES[rng:NextInteger(1, #OPP_NAMES)])
-				startRace(me, opp, "quick")
-			end)
-			if not ok then
-				warn("[Race] could not start:", err)
-				p:SetAttribute("Racing", false)
-				Net.fire(p, "RaceEvent", { type = "end" })
-			end
-		elseif mode == "pvp" then
-			if queuePlayer and queuePlayer ~= p and queuePlayer.Parent and not playerRace[queuePlayer] then
-				local other = playerRacer(queuePlayer)
-				Net.fire(queuePlayer, "QueueStatus", { waiting = false })
-				queuePlayer = nil
-				if other then startRace(other, playerRacer(p), "pvp") end
-			else
-				queuePlayer = p
-				Net.fire(p, "QueueStatus", { waiting = true })
-			end
-		end
+	Net.on("RequestRace", function(p, req)
+		Race.request(p, req)
 	end, 0.5)
 
 	Net.on("Gas", function(p, held)

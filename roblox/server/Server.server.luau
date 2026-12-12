@@ -1,6 +1,6 @@
 -- WrenchWorks Street Tuners (Roblox) · server entry point. Game by Ezra Strickland.
 local Systems = script:WaitForChild("Systems")
-local ORDER = { "Net", "Profile", "Garage", "Dealer", "Race" }
+local ORDER = { "Net", "Profile", "Opponents", "Career", "Garage", "Dealer", "Race", "Events", "Show" }
 
 local loaded = {}
 for _, name in ORDER do

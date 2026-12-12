@@ -12,7 +12,11 @@ local store = nil
 
 local function fresh()
 	return { v = 1, cash = 0, rep = 0, active = nil, cars = {}, wins = 0, losses = 0, races = 0, best = 0, bestRt = 0,
-		stats = { perfect = 0, nos = 0, earned = 0 }, trophies = {} }
+		stats = { perfect = 0, nos = 0, earned = 0 }, trophies = {},
+		crews = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, ladder = 11, rm = {}, surprise = false, bests = {}, slips = {},
+		legends = {}, legFound = {}, legParts = {}, legendNext = false, titles = {}, title = "", codes = {}, xPaints = {},
+		daily = { d = "", done = false, target = 0 }, tour = nil, streak = { day = "", n = 0 },
+		ev = {}, season = { n = 0, pts = 0, claimed = {} }, shows = 0, showWins = 0 }
 end
 
 function Profile.get(p)
@@ -29,6 +33,15 @@ function Profile.cur(p)
 	return d and d.active and d.cars[d.active]
 end
 
+function Profile.trophy(p, id)
+	local d = profiles[p]
+	if not d or d.trophies[id] then return end
+	d.trophies[id] = os.time()
+	for _, t in Street.D.TROPHIES do
+		if t[1] == id then Profile.toast(p, "🏆 Trophy: " .. t[2]) end
+	end
+end
+
 function Profile.toast(p, text)
 	Net.fire(p, "Toast", text)
 end
@@ -43,6 +56,7 @@ function Profile.push(p)
 		ls.Rep.Value = Street.levelOf(d.rep)
 		ls.Wins.Value = d.wins
 	end
+	for _, car in d.cars do car.legParts = d.legParts end
 	Net.fire(p, "Profile", d)
 end
 
@@ -96,6 +110,20 @@ local function load(p)
 		if d[k] == nil then d[k] = v end
 	end
 	profiles[p] = d
+	if d.title ~= "" then p:SetAttribute("Title", d.title) end
+	-- daily login streak (pays more each day in a row)
+	local day = os.date("!%Y-%m-%d")
+	if d.streak.day ~= day then
+		local y = os.date("!%Y-%m-%d", os.time() - 86400)
+		d.streak.n = if d.streak.day == y then d.streak.n + 1 else 1
+		d.streak.day = day
+		local pay = Street.D.STREAK_PAY[math.min(d.streak.n, 7) + 1] or 0
+		if pay > 0 and d.active then
+			d.cash += pay
+			task.delay(4, function() Profile.toast(p, "🔥 " .. d.streak.n .. " day streak! +$" .. pay) end)
+		end
+		if d.streak.n >= 7 then d.trophies.streak7 = d.trophies.streak7 or os.time() end
+	end
 	local ls = Instance.new("Folder")
 	ls.Name = "leaderstats"
 	for _, n in { "Cash", "Rep", "Wins" } do

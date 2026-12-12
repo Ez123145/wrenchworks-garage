@@ -223,6 +223,7 @@ function Street.computeStats(build, noCap)
 	st.style = math.max(0, math.round(S.sty))
 	st.sound = math.min(1, S.snd)
 	st.lift, st.low = S.lift, S.low
+	st.bass = S.bass or 0
 	st.wbar = optOf(build, "wbar").id == "wheelie"
 	st.chute = optOf(build, "chute").id ~= "stock"
 	st.tireId = optOf(build, "tires").id

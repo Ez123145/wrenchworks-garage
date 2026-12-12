@@ -41,15 +41,15 @@ function MapBuilder.build()
 	m.Name = "DragStrip"
 
 	local QUARTER = 1436 -- 402 m in studs
-	local X0, X1 = -140, 2300
+	local X0, X1 = -140, 3300
 	local L = X1 - X0
 	local CX = (X0 + X1) / 2
 
 	-- ground
 	local base = workspace:FindFirstChild("Baseplate")
 	if base then
-		base.Size = Vector3.new(3200, 16, 900)
-		base.Position = Vector3.new(1050, -8, 0)
+		base.Size = Vector3.new(4200, 16, 900)
+		base.Position = Vector3.new(1550, -8, 0)
 		base.Color = Color3.fromRGB(76, 120, 60)
 		base.Material = Enum.Material.Grass
 		local tex = base:FindFirstChildOfClass("Texture")
@@ -83,7 +83,9 @@ function MapBuilder.build()
 		sign(beam, Enum.NormalId.Right, text)
 	end
 	gantry(-30, "WRENCHWORKS DRAGWAY")
-	gantry(QUARTER, "FINISH")
+	gantry(QUARTER, "1/4 MILE FINISH")
+	gantry(2872, "1/2 MILE FINISH")
+	gantry(718, "1/8 MILE FINISH")
 	-- 1/8 mile marker
 	for _, z in { -21, 21 } do
 		local s = part(m, "EighthMark", Vector3.new(0.5, 4, 4), Vector3.new(718, 5, z), Color3.fromRGB(15, 15, 18))

@@ -72,10 +72,12 @@ local function build()
 	n.shift = button({ Text = "SHIFT ▲", Size = UDim2.fromOffset(170, 110), Position = UDim2.new(1, -190, 1, -250), BackgroundColor3 = C.accent, TextColor3 = Color3.fromRGB(20, 20, 20), TextSize = 28, Visible = false, Parent = h })
 	n.nos = button({ Text = "💨 NOS", Size = UDim2.fromOffset(170, 70), Position = UDim2.new(1, -190, 1, -130), BackgroundColor3 = Color3.fromRGB(40, 90, 230), TextSize = 24, Visible = false, Parent = h })
 	-- results
-	local res = panel({ Size = UDim2.fromOffset(520, 330), Position = UDim2.new(0.5, -260, 0.5, -165), BackgroundTransparency = 0, Visible = false, Parent = h })
+	local res = panel({ Size = UDim2.fromOffset(600, 430), Position = UDim2.new(0.5, -300, 0.5, -215), BackgroundTransparency = 0, Visible = false, Parent = h })
 	n.res = res
 	n.resTitle = label({ Text = "", TextSize = 44, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 56), Position = UDim2.fromOffset(0, 12), Parent = res })
-	n.resBody = label({ Text = "", TextSize = 16, Font = Enum.Font.RobotoMono, Size = UDim2.new(1, -40, 0, 190), Position = UDim2.fromOffset(20, 74), TextYAlignment = Enum.TextYAlignment.Top, Parent = res })
+	n.resBody = label({ Text = "", TextSize = 16, Font = Enum.Font.RobotoMono, Size = UDim2.new(1, -40, 0, 170), Position = UDim2.fromOffset(20, 74), TextYAlignment = Enum.TextYAlignment.Top, Parent = res })
+	n.resNotes = label({ Text = "", TextSize = 15, Size = UDim2.new(1, -40, 0, 120), Position = UDim2.fromOffset(20, 248), TextYAlignment = Enum.TextYAlignment.Top, TextColor3 = C.gold, Parent = res })
+	n.title = label({ Text = "", TextSize = 18, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.gold, Size = UDim2.fromOffset(700, 24), Position = UDim2.new(0.5, -350, 0, 132), TextStrokeTransparency = 0.5, Parent = h })
 	n.resCash = label({ Text = "", TextSize = 26, Font = Enum.Font.GothamBlack, TextColor3 = C.green, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.new(0, 0, 1, -50), Parent = res })
 	n.finding = label({ Text = "🔎 Finding a racer…", TextSize = 30, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Visible = false, Size = UDim2.new(1, 0, 0, 50), Position = UDim2.fromScale(0, 0.45), TextStrokeTransparency = 0.4, Parent = Ui.root })
 end
@@ -135,12 +137,19 @@ end
 
 local function onStart(d)
 	n.finding.Visible = false
-	cur = { lane = d.lane, model = d.model, tree = d.tree, red = d.red, band = d.band, sp = d.sp, launched = false, nosOk = d.nos, gear = 1 }
+	cur = { lane = d.lane, model = d.model, tree = d.tree, red = d.red, band = d.band, sp = d.sp, launched = false, nosOk = d.nos, gear = 1, dist = d.dist or QUARTER, solo = d.solo, flash = d.tree.kind == "flash" }
+	n.title.Text = (d.title or "") .. "  ·  " .. (({ eighth = "⅛ MILE", quarter = "¼ MILE", half = "½ MILE" })[d.distName] or "")
+	n.oppDot.Visible = not d.solo
+	local Lighting = game:GetService("Lighting")
+	if d.night then
+		cur.oldClock = Lighting.ClockTime
+		Lighting.ClockTime = 0.5
+	end
 	App.setRacing(true)
 	n.hud.Visible = true
 	n.res.Visible = false
 	n.launch.Visible, n.shift.Visible, n.nos.Visible, n.gas.Visible = true, false, false, true
-	n.vs.Text = "YOU  vs  <b>" .. d.oppName .. "</b>  <font color='#96a0ac'>(" .. d.oppCar .. ")</font>" .. (if d.mode == "pvp" then "  · PLAYER" else "")
+	n.vs.Text = if d.solo then "YOU  vs  <b>THE CLOCK</b>" else "YOU  vs  <b>" .. d.oppName .. "</b>  <font color='#96a0ac'>(" .. d.oppCar .. ")</font>" .. (if d.mode == "pvp" then "  · PLAYER" else "")
 	n.band.Position = UDim2.fromScale(d.band[1] / d.red, 0)
 	n.band.Size = UDim2.fromScale((d.band[2] - d.band[1]) / d.red, 1)
 	n.zone.Size = UDim2.fromScale(0, 1)
@@ -149,7 +158,7 @@ local function onStart(d)
 		setTree(1, nm, nil)
 		setTree(2, nm, nil)
 	end
-	say("Hold GAS to rev into the green zone", Color3.new(1, 1, 1), 2.5)
+	say(if cur.flash then "No tree! Hold GAS, then GO when the flashlight flashes" else "Hold GAS to rev into the green zone", Color3.new(1, 1, 1), 2.5)
 	setWalk(false)
 	bind()
 end
@@ -175,8 +184,8 @@ local function onTick(d)
 	n.gear.Text = if d.launched then tostring(d.gear) else "N"
 	n.mph.Text = string.format("%d mph", math.floor(d.mph))
 	local w = n.prog.AbsoluteSize.X / Ui.root.UIScale.Scale
-	n.meDot.Position = UDim2.fromOffset(math.clamp(d.x / QUARTER, 0, 1) * w - 8, -3)
-	n.oppDot.Position = UDim2.fromOffset(math.clamp(d.oppX / QUARTER, 0, 1) * w - 6, -1)
+	n.meDot.Position = UDim2.fromOffset(math.clamp(d.x / cur.dist, 0, 1) * w - 8, -3)
+	n.oppDot.Position = UDim2.fromOffset(math.clamp(d.oppX / cur.dist, 0, 1) * w - 6, -1)
 	if d.done and not cur.saidDone then
 		cur.saidDone = true
 		n.shift.Visible, n.nos.Visible = false, false
@@ -190,19 +199,21 @@ end
 local function onResults(d)
 	n.res.Visible = true
 	n.shift.Visible, n.nos.Visible, n.launch.Visible, n.gas.Visible = false, false, false, false
-	n.resTitle.Text = if d.tie then "TIE!" elseif d.win then "YOU WIN!" else "YOU LOSE"
-	n.resTitle.TextColor3 = if d.win then C_GREEN elseif d.tie then C_AMBER else C_RED
+	n.resTitle.Text = if d.solo then (if d.me.red then "RED LIGHT" else string.format("%.3f s", d.me.et or 0)) elseif d.tie then "TIE!" elseif d.win then "YOU WIN!" else "YOU LOSE"
+	n.resTitle.TextColor3 = if d.solo then C_AMBER elseif d.win then C_GREEN elseif d.tie then C_AMBER else C_RED
 	local function line(r)
 		if r.red then return string.format("%-12s RED LIGHT", r.name:sub(1, 12)) end
 		return string.format("%-12s RT %s  ET %s  %s mph", r.name:sub(1, 12), fmt(r.rt), fmt(r.et), if r.trap then tostring(math.floor(r.trap)) else "--")
 	end
 	local sh = d.shifts
-	n.resBody.Text = line(d.me) .. "\n" .. line(d.opp) .. "\n\nLaunch: " .. string.upper(d.me.launch or "--") .. string.format("\nShifts: %d perfect · %d good · %d early · %d late", sh.perfect, sh.good, sh.early, sh.late)
+	n.resNotes.Text = table.concat(d.notes or {}, "\n")
+	n.resBody.Text = line(d.me) .. (if d.solo then string.format("\n60 ft: %s", fmt(d.me.t60)) else "\n" .. line(d.opp)) .. "\n\nLaunch: " .. string.upper(d.me.launch or "--") .. string.format("\nShifts: %d perfect · %d good · %d early · %d late", sh.perfect, sh.good, sh.early, sh.late)
 		.. "\n\n<font color='#96a0ac'>RT = reaction time · ET = time down the track</font>"
 	n.resCash.Text = (if d.cash > 0 then "+" .. Ui.money(d.cash) .. "   " else "") .. "+" .. d.rep .. " rep"
 end
 
 local function onEnd()
+	if cur and cur.oldClock then game:GetService("Lighting").ClockTime = cur.oldClock end
 	cur = nil
 	unbind()
 	setWalk(true)
@@ -223,9 +234,13 @@ local function render(dt)
 		A1 = if t >= tr.a1 and t < tr.green then C_AMBER else nil,
 		A2 = if t >= tr.a2 and t < tr.green then C_AMBER else nil,
 		A3 = if t >= tr.a3 and t < tr.green then C_AMBER else nil,
-		G = if t >= tr.green and not cur.redLight then C_GREEN else nil,
+		G = if t >= tr.green and not cur.redLight then (if cur.flash then Color3.new(1, 1, 1) else C_GREEN) else nil,
 		R = if cur.redLight then C_RED else nil,
 	}
+	if cur.flash and not cur.flashed and t >= tr.green then
+		cur.flashed = true
+		say("🔦 GO!", Color3.new(1, 1, 1), 0.7)
+	end
 	if not cur.treeDone then
 		for _, nm in { "Stage", "A1", "A2", "A3", "G", "R" } do
 			n.lights[nm].BackgroundColor3 = lit[nm] or OFF

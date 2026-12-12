@@ -3,7 +3,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 
 local Net = {}
-local NAMES = { "Profile", "Toast", "Pick", "BuyPart", "Paint", "Tune", "BuyCar", "SwitchCar", "RequestRace", "RaceEvent", "Gas", "Launch", "Shift", "Nitrous", "QueueStatus" }
+local NAMES = { "Profile", "Toast", "Pick", "BuyPart", "Paint", "Tune", "BuyCar", "SwitchCar", "RequestRace", "RaceEvent", "Gas", "Launch", "Shift", "Nitrous", "QueueStatus", "Peek", "PeekResult", "Code", "SetTitle", "Event", "Show", "SpeedBuild" }
 local remotes = {}
 local last = {}
 

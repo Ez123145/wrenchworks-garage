@@ -240,6 +240,16 @@ local function paintPanel(list, b)
 		local sw = button({ Text = "", BackgroundColor3 = Color3.fromHex(hex), Parent = grid }, function() Remotes.Paint:FireServer("c", hex) end)
 		if b.paint.c == hex then make("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3, Parent = sw }) end
 	end
+	local xp = App.profile and App.profile.xPaints or {}
+	if #xp > 0 then
+		section("⭐ Unlocked colors", 2.5)
+		local g2 = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, -10, 0, 46 * math.ceil(#xp / 9)), LayoutOrder = 3, Parent = list })
+		make("UIGridLayout", { CellSize = UDim2.fromOffset(40, 40), CellPadding = UDim2.fromOffset(6, 6), Parent = g2 })
+		for _, hx in xp do
+			local sw = button({ Text = "", BackgroundColor3 = Color3.fromHex(hx), Parent = g2 }, function() Remotes.Paint:FireServer("c", hx) end)
+			if b.paint.c == hx then make("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 3, Parent = sw }) end
+		end
+	end
 	for i, grp in { { "finish", "Finish", D.FINISH }, { "wrap", "Graphics", D.WRAPS } } do
 		section(grp[2], 2 + i * 2)
 		for j, x in grp[3] do
@@ -467,7 +477,7 @@ function SCREENS.dealer(page)
 	local lvl = level()
 	local box = panel({ Size = UDim2.new(1, 0, 1, -10), Parent = page })
 	local list = Ui.scroll({ Size = UDim2.new(1, -16, 1, -16), Position = UDim2.fromOffset(8, 8), Parent = box })
-	make("UIGridLayout", { CellSize = UDim2.fromOffset(250, 290), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
+	make("UIGridLayout", { CellSize = UDim2.fromOffset(250, 316), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder, Parent = list })
 	for i, key in D.CAR_ORDER do
 		local c = D.CARS[key]
 		local T = Street.carTier(key)
@@ -483,6 +493,11 @@ function SCREENS.dealer(page)
 		label({ Text = "<font color='" .. T.col .. "'>" .. T.name .. "</font> · " .. c.drive .. (if c.ev then " · ⚡ EV" else ""), TextSize = 13, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 150), Parent = card })
 		label({ Text = string.format("%d hp · %d lb\n¼ mile %.2f s", s.hp, s.wt, s.et), TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 36), Position = UDim2.fromOffset(0, 172), Parent = card })
 		local txt = if active then "✔ DRIVING" elseif owned then "DRIVE" elseif locked then "🔒 Rep " .. T.rep else "BUY " .. Ui.money(carPrice(key))
+		if not owned and not locked and d.active and d.cars[d.active] then
+			button({ Text = "🤝 TRADE IN YOUR " .. D.CARS[d.active].name:upper(), Size = UDim2.new(1, 0, 0, 26), Position = UDim2.new(0, 0, 1, -72), TextSize = 11, BackgroundColor3 = C.panel, Parent = card }, function()
+				Remotes.BuyCar:FireServer(key, true)
+			end)
+		end
 		button({ Text = txt, Size = UDim2.new(1, 0, 0, 42), Position = UDim2.new(0, 0, 1, -42), TextSize = 15,
 			BackgroundColor3 = if active then C.panel elseif owned then C.blue elseif locked then C.panel elseif d.cash >= carPrice(key) then C.green else Color3.fromRGB(110, 50, 50), Parent = card }, function()
 			if active or locked then return end
@@ -517,8 +532,11 @@ function SCREENS.settings(page)
 		Showroom.setActive(not App.walk)
 		App.render()
 	end)
-	label({ Text = "Street Tuners for Roblox · Phase 1\nGame by Ezra Strickland", TextSize = 15, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 2, Parent = p })
+	if App.settingsExtras then App.settingsExtras(p, 10) end
+	label({ Text = "Street Tuners for Roblox\nGame by Ezra Strickland", TextSize = 15, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 44), LayoutOrder = 99, Parent = p })
 end
+
+App.SCREENS = SCREENS
 
 ---------------------------------------------------------------- navigation
 function App.go(name)
@@ -572,6 +590,7 @@ function App.init(showroom)
 	Remotes.Profile.OnClientEvent:Connect(function(d)
 		local first = App.profile == nil
 		App.profile = d
+		if App.onProfile then App.onProfile(d) end
 		if first and next(d.cars) == nil then startScreen() end
 		if not App.racing then App.render() end
 	end)

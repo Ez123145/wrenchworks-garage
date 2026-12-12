@@ -29,7 +29,9 @@ function Garage.init()
 		local d = Profile.get(p)
 		if not d or next(d.cars) ~= nil or typeof(key) ~= "string" or not table.find(D.STARTERS, key) then return end
 		d.cars[key] = Garage.newCar(key)
+		d.cars[key].free = true
 		d.active = key
+		Profile.trophy(p, "first")
 		Profile.toast(p, "🔑 Your " .. D.CARS[key].name .. " is in the garage!")
 		Profile.push(p)
 	end, 0.5)
@@ -45,6 +47,8 @@ function Garage.init()
 		end
 		if not opt then return end
 		if id ~= "stock" then
+			local d = Profile.get(p)
+			b.legParts = d and d.legParts or {}
 			local why = Street.partOk(b, slot, opt, false)
 			if why ~= "" then return Profile.toast(p, why) end
 			if opt.lvl and opt.lvl > Profile.level(p) and not owns(b, slot, id) then
@@ -52,10 +56,15 @@ function Garage.init()
 			end
 			if not owns(b, slot, id) then
 				if not Profile.spend(p, opt.price or 0) then return end
+				Profile.trophy(p, "firstmod")
 				b.owned[slot] = b.owned[slot] or {}
 				table.insert(b.owned[slot], id)
 			end
 			b.parts[slot] = id
+			local st = Street.computeStats(b)
+			if st.hp >= 500 then Profile.trophy(p, "hp500") end
+			if st.hp >= 1000 then Profile.trophy(p, "hp1000") end
+			if id == "lift8" then Profile.trophy(p, "lifted") end
 		else
 			b.parts[slot] = nil
 		end
@@ -66,7 +75,8 @@ function Garage.init()
 		local b = Profile.cur(p)
 		if not b or typeof(field) ~= "string" or typeof(value) ~= "string" then return end
 		if field == "c" or field == "wrapC" then
-			if not table.find(D.PAINTS, value) then return end
+			local d = Profile.get(p)
+			if not table.find(D.PAINTS, value) and not (d and table.find(d.xPaints, value)) then return end
 			b.paint[field] = value
 		elseif field == "finish" or field == "wrap" then
 			local list = if field == "finish" then D.FINISH else D.WRAPS
