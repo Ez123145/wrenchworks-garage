@@ -24,6 +24,10 @@ local function level()
 end
 local function cur()
 	local d = App.profile
+	if d and d.sb and d.sb.build then
+		d.sb.build.legParts = d.legParts
+		return d.sb.build
+	end
 	return d and d.active and d.cars[d.active]
 end
 local function owns(b, slot, id)
@@ -93,6 +97,10 @@ local function refreshTop()
 	nodes.repBar.Size = UDim2.fromScale(if b then math.clamp((d.rep - a) / (b - a), 0, 1) else 1, 1)
 	local car = cur()
 	nodes.carName.Text = if car then "Driving: <b>" .. D.CARS[car.car].name .. "</b>" else ""
+	if d.sb then
+		nodes.cash.Text = "⏱ " .. Ui.money(d.sb.left)
+		nodes.carName.Text = "<font color='#ffd02b'>SPEED BUILD</font> · budget left"
+	end
 end
 
 ---------------------------------------------------------------- 3D car previews on cards

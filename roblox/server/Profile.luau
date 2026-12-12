@@ -30,6 +30,7 @@ end
 
 function Profile.cur(p)
 	local d = profiles[p]
+	if d and d.sb and d.sb.build then return d.sb.build end
 	return d and d.active and d.cars[d.active]
 end
 

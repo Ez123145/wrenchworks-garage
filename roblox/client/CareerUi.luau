@@ -408,6 +408,42 @@ function CareerUi.trophies(page)
 end
 
 ---------------------------------------------------------------- online
+-- Speed Build: build the fastest car you can on a budget and a timer, then race a builder who had the same rules
+local function speedBuildCard(parent, order)
+	local d = App.profile
+	local c = panel({ Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order, BackgroundColor3 = C.panel2, Parent = parent })
+	Ui.pad(12).Parent = c
+	Ui.list(8).Parent = c
+	label({ Text = "⏱ SPEED BUILD", Font = Enum.Font.GothamBlack, TextSize = 20, Size = UDim2.new(1, 0, 0, 26), Parent = c })
+	if d.sb then
+		local left = if d.sb.endT > 0 then math.max(0, d.sb.endT - os.time()) else nil
+		label({ Text = "Building a stock <b>" .. D.CARS[d.sb.car].name .. "</b> · <font color='#7dff9b'>" .. Ui.money(d.sb.left) .. " left</font> of " .. Ui.money(d.sb.budget)
+			.. (if left then string.format(" · <font color='#ffd02b'>%d:%02d left</font>", left // 60, left % 60) else " · no time limit")
+			.. "\nGo to 🔧 Garage and buy parts with your budget, then come back and tap DONE.", TextSize = 14, Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 1, Parent = c })
+		local row = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 46), LayoutOrder = 2, Parent = c }, { Ui.list(8, true) })
+		button({ Text = "🔧 GARAGE", Size = UDim2.fromOffset(150, 44), Parent = row }, function() App.go("garage") end)
+		button({ Text = "✅ DONE · RACE", Size = UDim2.fromOffset(200, 44), BackgroundColor3 = C.green, Parent = row }, function() race({ mode = "sb" }) end)
+		button({ Text = "Quit", Size = UDim2.fromOffset(90, 44), BackgroundColor3 = C.panel, Parent = row }, function() Remotes.SpeedBuild:FireServer("cancel") end)
+		return
+	end
+	label({ Text = "Your car starts stock. Spend the budget on parts before the timer runs out, then race a builder who had the same car and the same money. Win $500. Your real car and cash aren't touched.",
+		TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1, Parent = c })
+	CareerUi.sbBud = CareerUi.sbBud or 3
+	CareerUi.sbTime = CareerUi.sbTime or 3
+	local g1 = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = c })
+	make("UIGridLayout", { CellSize = UDim2.fromOffset(96, 32), CellPadding = UDim2.fromOffset(5, 5), SortOrder = Enum.SortOrder.LayoutOrder, Parent = g1 })
+	for i, bd in D.SB_BUD do
+		chip(g1, bd[2], CareerUi.sbBud == i, function() CareerUi.sbBud = i App.render() end).LayoutOrder = i
+	end
+	local g2 = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34), LayoutOrder = 3, Parent = c }, { Ui.list(5, true) })
+	for i, t in D.SB_TIME do
+		chip(g2, t[2], CareerUi.sbTime == i, function() CareerUi.sbTime = i App.render() end, 88)
+	end
+	button({ Text = "START SPEED BUILD ▶", Size = UDim2.fromOffset(260, 46), BackgroundColor3 = C.accent, TextColor3 = DARK, LayoutOrder = 4, Parent = c }, function()
+		Remotes.SpeedBuild:FireServer("start", CareerUi.sbBud, CareerUi.sbTime)
+	end)
+end
+
 function CareerUi.online(page)
 	local p = panel({ Size = UDim2.fromOffset(640, 0), AutomaticSize = Enum.AutomaticSize.Y, Parent = page })
 	Ui.pad(16).Parent = p
@@ -424,6 +460,7 @@ function CareerUi.online(page)
 		race(if App.waiting then "cancel" else "pvp")
 	end)
 	label({ Text = "Both players tap RACE A PLAYER to match up. Pays 1.5× cash.", TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 51, Parent = p })
+	speedBuildCard(p, 60)
 end
 
 ---------------------------------------------------------------- settings extras: secret codes and titles

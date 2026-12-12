@@ -55,7 +55,12 @@ function Garage.init()
 				return Profile.toast(p, "🔒 Reach Rep level " .. opt.lvl .. " to unlock this part.")
 			end
 			if not owns(b, slot, id) then
-				if not Profile.spend(p, opt.price or 0) then return end
+				local dd = Profile.get(p)
+				if dd and dd.sb then
+					if dd.sb.endT > 0 and os.time() > dd.sb.endT then return Profile.toast(p, "⏱ Time's up! Tap DONE to race.") end
+					if dd.sb.left < (opt.price or 0) then return Profile.toast(p, "Over budget! You have $" .. dd.sb.left .. " left.") end
+					dd.sb.left -= opt.price or 0
+				elseif not Profile.spend(p, opt.price or 0) then return end
 				Profile.trophy(p, "firstmod")
 				b.owned[slot] = b.owned[slot] or {}
 				table.insert(b.owned[slot], id)

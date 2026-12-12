@@ -183,6 +183,32 @@ function Career.makeOpp(p, req, myst)
 		return { solo = true, name = "Clock", daily = target }, { dist = "quarter", tree = "sport", title = "📅 DAILY · BEAT " .. string.format("%.2f", target) .. "s" }
 	elseif mode == "event" or mode == "rival" then
 		return Events.makeOpp(p, req, myst)
+	elseif mode == "sb" then
+		local sb = d.sb
+		if not sb then return deny("Start a speed build first.") end
+		-- the AI builds the same car with the same budget, as well as it can
+		local best
+		for i = 1, 24 do
+			local b = Opp.randomBuild(rng:NextInteger(1, 1e6), nil, sb.car, 10)
+			local cost = 0
+			for slot, id in b.parts do
+				local o = Street.optOf(b, slot)
+				local pre = (D.CARS[sb.car].preset or {})[slot]
+				if pre ~= id then cost += o.price or 0 end
+			end
+			if cost <= sb.budget then
+				local st = Street.computeStats(b)
+				local et = Street.simulate(st, { skill = 0.97 }).et
+				if not best or et < best.et then best = { b = b, st = st, et = et } end
+			end
+			if i % 6 == 0 then task.wait() end
+		end
+		if not best then
+			local b = Street.newBuild(sb.car)
+			best = { b = b, st = Street.computeStats(b) }
+		end
+		return { name = "Speed Builder " .. Opp.NAMES[rng:NextInteger(1, #Opp.NAMES)], build = best.b, st = best.st, skill = 0.96, rtMean = 0.12, redP = 0.02, cash = 0, rep = 0, sbRace = true },
+			{ dist = "quarter", tree = "sport", title = "⏱ SPEED BUILD · " .. D.CARS[sb.car].name:upper() .. " · $" .. sb.budget .. " BUDGET" }
 	elseif mode == "legend" then
 		local L = LEG_BY[req.id]
 		if not L or not d.legFound[L.id] then return deny("You haven't met that Street Legend yet.") end
@@ -340,6 +366,17 @@ function Career.reward(p, race, r, o, win)
 		end
 		if red then note("🔴 Red light: you left before the green.") end
 	end
+	if spec.sbRace then
+		if win then
+			res.cash += 500
+			res.rep += 50
+			Profile.earn(p, 500)
+			note("⏱ You won the speed build! +$500")
+		else
+			note("⏱ Their build was faster this time. Try a different plan!")
+		end
+		d.sb = nil
+	end
 	pcall(Events.afterRace, p, req, spec, res, win, red, r.et)
 	local car = d.active and d.cars[d.active]
 	if car then
@@ -395,6 +432,23 @@ end
 function Career.init()
 	Net.on("Peek", Career.peek, 0.05)
 	Net.on("Code", Career.code, 1)
+	Net.on("SpeedBuild", function(p, what, a, b)
+		local d = Profile.get(p)
+		if not d or p:GetAttribute("Racing") then return end
+		if what == "start" then
+			local bud = D.SB_BUD[tonumber(a) or 0]
+			local tm = D.SB_TIME[tonumber(b) or 0]
+			local car = d.active and d.cars[d.active]
+			if not bud or not tm or not car then return end
+			local nb = require(script.Parent.Garage).newCar(car.car)
+			nb.paint = table.clone(car.paint)
+			d.sb = { car = car.car, budget = bud[1], left = bud[1], endT = if tm[1] > 0 then os.time() + tm[1] else 0, build = nb }
+			Profile.toast(p, "⏱ Speed build started! Build the fastest " .. D.CARS[car.car].name .. " you can with " .. bud[2] .. ".")
+		elseif what == "cancel" then
+			d.sb = nil
+		end
+		Profile.push(p)
+	end, 0.5)
 	Net.on("SetTitle", function(p, t)
 		local d = Profile.get(p)
 		if not d then return end

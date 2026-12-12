@@ -58,6 +58,7 @@ function Dealer.init()
 	Net.on("BuyCar", function(p, key, trade)
 		local d = Profile.get(p)
 		if not d or typeof(key) ~= "string" or not D.CARS[key] or not table.find(D.CAR_ORDER, key) or p:GetAttribute("Racing") then return end
+		if d.sb then return Profile.toast(p, "Finish your speed build first.") end
 		if d.cars[key] then return Profile.toast(p, "You already own this car.") end
 		local T = Street.carTier(key)
 		if Profile.level(p) < T.rep then
@@ -88,7 +89,7 @@ function Dealer.init()
 
 	Net.on("SwitchCar", function(p, key)
 		local d = Profile.get(p)
-		if not d or typeof(key) ~= "string" or not d.cars[key] or p:GetAttribute("Racing") then return end
+		if not d or typeof(key) ~= "string" or not d.cars[key] or p:GetAttribute("Racing") or d.sb then return end
 		if d.active and d.cars[d.active] then d.cars[d.active].prog = progSnap(d) end
 		d.active = key
 		progLoad(d, key)
