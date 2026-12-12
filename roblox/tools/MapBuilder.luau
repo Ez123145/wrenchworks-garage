@@ -47,6 +47,13 @@ function MapBuilder.build()
 
 	-- ground
 	local base = workspace:FindFirstChild("Baseplate")
+	if not base then
+		base = Instance.new("Part")
+		base.Name = "Baseplate"
+		base.Anchored = true
+		base.Locked = true
+		base.Parent = workspace
+	end
 	if base then
 		base.Size = Vector3.new(4200, 16, 900)
 		base.Position = Vector3.new(1550, -8, 0)
