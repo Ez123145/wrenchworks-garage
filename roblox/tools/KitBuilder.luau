@@ -19,7 +19,7 @@ KB.KITS = {
 	gt = { 9982083585 },
 	roadster = { 227625102 },
 	wagon = { 4738333886 },
-	kei = { 99978537649914, paintBig = true },
+	kei = { 99978537649914, paintBig = true, flip = true },
 	suv = { 9428805057 },
 	van = { 139481494979863 },
 }
@@ -113,7 +113,7 @@ function KB.make(name, cfg)
 			nr += 1
 		end
 	end
-	local flip = not (nr > 0 and red > 0) -- (checked in a race: this way the cars face +X, the way they drive)
+	local flip = nr > 0 and red > 0
 	if cfg.flip ~= nil then flip = cfg.flip end
 	if flip then
 		m:PivotTo(CFrame.new(center) * CFrame.Angles(0, math.pi, 0) * CFrame.new(-center) * m:GetPivot())
