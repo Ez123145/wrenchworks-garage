@@ -10,16 +10,16 @@ local KB = {}
 -- body = { asset id, flip (front is the other way), extra names to delete }
 KB.KITS = {
 	muscle = { 3469030735 },
-	promod = { 4840978522 },
-	gasser = { 5432218872 },
+	promod = { 4840978522, paintBig = true },
+	gasser = { 5432218872, paintBig = true },
 	pickup = { 18431383784 },
 	hatch = { 157445433 },
-	coupe = { 1803558897 },
+	coupe = { 1803558897, paintBig = true },
 	sedan = { 8117116725 },
-	gt = { 10049043385 },
+	gt = { 10049043385, paintBig = true },
 	roadster = { 227625102 },
 	wagon = { 4738333886 },
-	kei = { 99978537649914 },
+	kei = { 99978537649914, paintBig = true },
 	suv = { 9428805057 },
 	van = { 139481494979863 },
 }
@@ -179,6 +179,13 @@ function KB.make(name, cfg)
 	local rp = RaycastParams.new()
 	rp.FilterType = Enum.RaycastFilterType.Include
 	rp.FilterDescendantsInstances = { m }
+	-- a body floating way above its wheels: drop it to a normal ride height
+	local under = workspace:Raycast(base + Vector3.new((xf + xr) / 2, -5, 0), Vector3.new(0, 40, 0), rp)
+	if under and under.Position.Y - base.Y > wd * 0.45 then
+		local drop = under.Position.Y - base.Y - wd * 0.3
+		m:PivotTo(m:GetPivot() - Vector3.new(0, drop, 0))
+		mn, mx = aabb(body)
+	end
 	local prof = {}
 	local x = mn.X - base.X + 0.1
 	while x < mx.X - base.X do
@@ -231,10 +238,26 @@ function KB.make(name, cfg)
 	end
 	local bestKey, bestA = nil, 0
 	for k, a in area do if a > bestA then bestKey, bestA = k, a end end
+	local bestCol
 	for _, p in partsOf(m) do
 		local c = p.Color
-		local key = string.format("%d,%d,%d", c.R * 255 // 8, c.G * 255 // 8, c.B * 255 // 8)
-		if key == bestKey and not p:GetAttribute("Glass") then p:SetAttribute("Paint", true) end
+		if string.format("%d,%d,%d", c.R * 255 // 8, c.G * 255 // 8, c.B * 255 // 8) == bestKey then bestCol = c break end
+	end
+	if cfg.paintBig then
+		-- use the single biggest outside part (the main body shell)
+		local big, ba = nil, 0
+		for _, p in partsOf(m) do
+			if p:GetAttribute("Glass") then continue end
+			local sz = p.Size
+			local a = sz.X * sz.Y + sz.Y * sz.Z + sz.X * sz.Z
+			if a > ba then big, ba = p, a end
+		end
+		if big then bestCol = big.Color big:SetAttribute("Paint", true) end
+	end
+	for _, p in partsOf(m) do
+		local c = p.Color
+		local near = bestCol and math.abs(c.R - bestCol.R) + math.abs(c.G - bestCol.G) + math.abs(c.B - bestCol.B) < 0.1
+		if near and not p:GetAttribute("Glass") then p:SetAttribute("Paint", true) end
 		p.Anchored = true
 		p.CanCollide = false
 		p.CanQuery = false
