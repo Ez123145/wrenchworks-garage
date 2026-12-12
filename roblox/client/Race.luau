@@ -133,6 +133,9 @@ end
 
 local function onResults(d)
 	UI.results.Visible = true
+	UI.launchBtn.Visible = false
+	UI.shiftBtn.Visible = false
+	UI.nosBtn.Visible = false
 	UI.resTitle.Text = if d.tie then "TIE!" elseif d.win then "YOU WIN!" else "YOU LOSE"
 	UI.resTitle.TextColor3 = if d.win then C_GREEN elseif d.tie then C_AMBER else C_RED
 	local function line(r)
@@ -169,7 +172,8 @@ local function render(dt)
 		R = if cur.red then C_RED else nil,
 	}
 	if not cur.treeDone then
-		for n, c in lit do
+		for _, n in { "Stage", "A1", "A2", "A3", "G", "R" } do
+			local c = lit[n]
 			UI.setLight(n, c)
 			setTree(cur.lane, n, c)
 			if n ~= "R" then setTree(3 - cur.lane, n, c) end

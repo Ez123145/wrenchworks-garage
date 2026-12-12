@@ -68,12 +68,13 @@ function UI.init()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 
 	-- top bar
-	local top = make("Frame", { Size = UDim2.fromOffset(520, 64), Position = UDim2.fromOffset(16, 16), BackgroundColor3 = PANEL, BackgroundTransparency = 0.15, Parent = gui }, { corner(12) })
+	local top = make("Frame", { Name = "TopBar", Size = UDim2.fromOffset(520, 64), Position = UDim2.fromOffset(16, 64), BackgroundColor3 = PANEL, BackgroundTransparency = 0.15, Parent = gui }, { corner(12) })
+	UI.topBar = top
 	label({ Text = "WRENCHWORKS RACING", Size = UDim2.new(1, -20, 0, 26), Position = UDim2.fromOffset(14, 6), TextSize = 22, Font = Enum.Font.GothamBlack, TextColor3 = ACCENT, Parent = top })
 	UI.stats = label({ Text = "Loading…", Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(14, 34), TextSize = 17, Parent = top })
 
 	-- garage panel
-	local g = make("Frame", { Name = "Garage", Size = UDim2.fromOffset(400, 560), Position = UDim2.fromOffset(16, 92), BackgroundColor3 = PANEL, BackgroundTransparency = 0.1, Parent = gui }, { corner(14) })
+	local g = make("Frame", { Name = "Garage", Size = UDim2.fromOffset(400, 560), Position = UDim2.fromOffset(16, 140), BackgroundColor3 = PANEL, BackgroundTransparency = 0.1, Parent = gui }, { corner(14) })
 	UI.garage = g
 	label({ Text = "🔧 GARAGE", Size = UDim2.new(1, -20, 0, 30), Position = UDim2.fromOffset(14, 10), TextSize = 22, Font = Enum.Font.GothamBlack, Parent = g })
 	UI.carLine = label({ Text = "", Size = UDim2.new(1, -28, 0, 40), Position = UDim2.fromOffset(14, 40), TextSize = 15, TextColor3 = MUTED, TextWrapped = true, Parent = g })
@@ -198,6 +199,7 @@ function UI.setRacing(on)
 	UI.racing = on
 	UI.garage.Visible = not on
 	UI.menu.Visible = not on
+	UI.topBar.Visible = not on
 	UI.hud.Visible = on
 	UI.results.Visible = false
 end
