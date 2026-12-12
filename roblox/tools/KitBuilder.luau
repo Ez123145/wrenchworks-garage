@@ -4,7 +4,7 @@
 -- wheels are the game's size, measure the hood / roof / deck heights with raycasts, and tag the paint and glass parts.
 -- Saved in ReplicatedStorage.CarKits so both the server (race cars) and clients (garage, previews) can use them.
 -- Run in the command bar (Edit mode): require(game.ServerStorage.WWTools.KitBuilder:Clone()).build()
-local Scout = require(script.Parent.Scout)
+local Scout = require(game:GetService("ServerStorage").WWTools.Scout:Clone())
 local KB = {}
 
 -- body = { asset id, flip (front is the other way), extra names to delete }
