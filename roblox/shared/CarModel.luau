@@ -175,6 +175,7 @@ function CarModel.build(build, bodyName, label)
 					d.Material = mat
 					d.Reflectance = refl
 					if d:IsA("MeshPart") then pcall(function() d.TextureID = "" end) end
+					if d:IsA("UnionOperation") then d.UsePartColor = true end
 					for _, ch in d:GetChildren() do
 						if ch:IsA("SurfaceAppearance") or ch:IsA("Decal") or ch:IsA("Texture") then ch:Destroy() end
 					end

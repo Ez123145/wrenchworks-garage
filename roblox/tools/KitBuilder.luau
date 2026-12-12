@@ -13,10 +13,10 @@ KB.KITS = {
 	promod = { 4840978522, paintBig = true },
 	gasser = { 5432218872, paintBig = true },
 	pickup = { 18431383784 },
-	hatch = { 157445433 },
+	hatch = { 157445433, minBright = 0.12 },
 	coupe = { 1803558897, paintBig = true },
 	sedan = { 8117116725 },
-	gt = { 10049043385, paintBig = true },
+	gt = { 10049043385, paintNames = { "InteriorMain" } },
 	roadster = { 227625102 },
 	wagon = { 4738333886 },
 	kei = { 99978537649914, paintBig = true },
@@ -231,7 +231,7 @@ function KB.make(name, cfg)
 		local sat = math.max(c.R, c.G, c.B) - math.min(c.R, c.G, c.B)
 		local bright = (c.R + c.G + c.B) / 3
 		local textured = p:IsA("MeshPart") and p.TextureID ~= ""
-		if bright < 0.28 and not textured then continue end
+		if bright < (cfg.minBright or 0.28) and not textured then continue end
 		local sz = p.Size
 		local a = sz.X * sz.Y + sz.Y * sz.Z + sz.X * sz.Z
 		area[key] = (area[key] or 0) + a * (if sat > 0.08 then 1.6 else 1) * (if textured then 3 else 1)
@@ -239,6 +239,12 @@ function KB.make(name, cfg)
 	local bestKey, bestA = nil, 0
 	for k, a in area do if a > bestA then bestKey, bestA = k, a end end
 	local bestCol
+	if cfg.paintNames then
+		for _, p in partsOf(m) do
+			if table.find(cfg.paintNames, p.Name) then bestCol = p.Color p:SetAttribute("Paint", true) end
+		end
+		bestKey = nil
+	end
 	for _, p in partsOf(m) do
 		local c = p.Color
 		if string.format("%d,%d,%d", c.R * 255 // 8, c.G * 255 // 8, c.B * 255 // 8) == bestKey then bestCol = c break end
