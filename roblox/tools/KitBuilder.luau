@@ -230,10 +230,10 @@ function KB.make(name, cfg)
 		local key = string.format("%d,%d,%d", c.R * 255 // 8, c.G * 255 // 8, c.B * 255 // 8)
 		local sat = math.max(c.R, c.G, c.B) - math.min(c.R, c.G, c.B)
 		local bright = (c.R + c.G + c.B) / 3
-		if bright < 0.12 then continue end
+		local textured = p:IsA("MeshPart") and p.TextureID ~= ""
+		if bright < 0.28 and not textured then continue end
 		local sz = p.Size
 		local a = sz.X * sz.Y + sz.Y * sz.Z + sz.X * sz.Z
-		local textured = p:IsA("MeshPart") and p.TextureID ~= ""
 		area[key] = (area[key] or 0) + a * (if sat > 0.08 then 1.6 else 1) * (if textured then 3 else 1)
 	end
 	local bestKey, bestA = nil, 0
@@ -242,17 +242,6 @@ function KB.make(name, cfg)
 	for _, p in partsOf(m) do
 		local c = p.Color
 		if string.format("%d,%d,%d", c.R * 255 // 8, c.G * 255 // 8, c.B * 255 // 8) == bestKey then bestCol = c break end
-	end
-	if cfg.paintBig then
-		-- use the single biggest outside part (the main body shell)
-		local big, ba = nil, 0
-		for _, p in partsOf(m) do
-			if p:GetAttribute("Glass") or (p.Color.R + p.Color.G + p.Color.B) / 3 < 0.1 then continue end
-			local sz = p.Size
-			local a = sz.X * sz.Y + sz.Y * sz.Z + sz.X * sz.Z
-			if a > ba then big, ba = p, a end
-		end
-		if big then bestCol = big.Color big:SetAttribute("Paint", true) end
 	end
 	for _, p in partsOf(m) do
 		local c = p.Color

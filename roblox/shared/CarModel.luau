@@ -175,8 +175,9 @@ function CarModel.build(build, bodyName, label)
 					d.Material = mat
 					d.Reflectance = refl
 					if d:IsA("MeshPart") then pcall(function() d.TextureID = "" end) end
-					local sa = d:FindFirstChildOfClass("SurfaceAppearance")
-					if sa then sa:Destroy() end
+					for _, ch in d:GetChildren() do
+						if ch:IsA("SurfaceAppearance") or ch:IsA("Decal") or ch:IsA("Texture") then ch:Destroy() end
+					end
 				elseif d:GetAttribute("Glass") then
 					d.Transparency = math.max(0.02, glassT)
 					if tintId == "mirror" then d.Color = glassCol end
