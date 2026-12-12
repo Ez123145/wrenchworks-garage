@@ -9,12 +9,12 @@ local KB = {}
 
 -- body = { asset id, flip (front is the other way), extra names to delete }
 KB.KITS = {
-	muscle = { 3469030735 },
-	promod = { 16772668451, minBright = 0.2 },
+	muscle = { 3469030735, flip = true },
+	promod = { 16772668451, minBright = 0.2, flip = true },
 	gasser = { 5432218872, paintBig = true },
 	pickup = { 18431383784 },
 	hatch = { 157445433, minBright = 0.12 },
-	coupe = { 1803558897, paintBig = true },
+	coupe = { 677307926 },
 	sedan = { 8117116725 },
 	gt = { 9982083585 },
 	roadster = { 227625102 },
