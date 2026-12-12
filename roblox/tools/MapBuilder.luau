@@ -173,9 +173,9 @@ function MapBuilder.build()
 	part(bay, "FanBox", Vector3.new(1.5, 6, 6), Vector3.new(-66, 3.3, -80), Color3.fromRGB(30, 32, 36), Enum.Material.Metal)
 	local fan = part(bay, "FanGrill", Vector3.new(0.2, 5, 5), Vector3.new(-66.8, 3.3, -80), Color3.fromRGB(90, 92, 98), Enum.Material.DiamondPlate, { Shape = Enum.PartType.Cylinder, CanCollide = false })
 	fan.CFrame = CFrame.new(-66.8, 3.3, -80)
-	local cart = part(bay, "DynoComputer", Vector3.new(2.5, 3.5, 2), Vector3.new(-70, 2.05, -70), Color3.fromRGB(45, 48, 55), Enum.Material.Metal)
-	local scr = part(bay, "DynoScreen", Vector3.new(0.2, 2, 3), Vector3.new(-70, 4.6, -70), Color3.fromRGB(10, 10, 12), Enum.Material.SmoothPlastic)
-	scr.CFrame = CFrame.new(-70, 4.6, -70) * CFrame.Angles(0, math.rad(-120), 0)
+	local cart = part(bay, "DynoComputer", Vector3.new(2.5, 3.5, 2), Vector3.new(-72, 2.05, -104), Color3.fromRGB(45, 48, 55), Enum.Material.Metal)
+	local scr = part(bay, "DynoScreen", Vector3.new(0.2, 2, 3), Vector3.new(-72, 4.6, -104), Color3.fromRGB(10, 10, 12), Enum.Material.SmoothPlastic)
+	scr.CFrame = CFrame.new(-72, 4.6, -103.5) * CFrame.Angles(0, math.rad(90), 0)
 	sign(scr, Enum.NormalId.Front, "DYNO", Color3.fromRGB(5, 20, 10), Color3.fromRGB(60, 255, 120))
 	local _ = cart
 	-- shop decor along the back wall: tool chests, tire rack, workbench, posters

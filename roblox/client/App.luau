@@ -397,8 +397,6 @@ function SCREENS.dyno(page)
 	else
 		label({ Text = "Strap the car to the rollers and pull it to redline. You'll see the horsepower (orange) and torque (blue) curves.", TextSize = 15, TextColor3 = C.muted, Size = UDim2.fromOffset(560, 40), LayoutOrder = 1, Parent = col })
 	end
-	local right = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(330, 600), Position = UDim2.new(1, -330, 0, 0), Parent = page }, { Ui.list(8) })
-	statsPanel(right, b)
 end
 
 function SCREENS.race(page)

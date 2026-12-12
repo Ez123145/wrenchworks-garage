@@ -94,8 +94,9 @@ function Showroom.init()
 		cam.CameraType = Enum.CameraType.Scriptable
 		local want
 		if Showroom.mode == "dyno" then
-			local focus = DYNO + Vector3.new(4, 2.5, 0)
-			want = CFrame.lookAt(focus + Vector3.new(4, 5, 21), focus)
+			-- frame the car on the right side of the screen (the dyno graph sits on the left)
+			local focus = DYNO + Vector3.new(-7, 2.5, 0)
+			want = CFrame.lookAt(focus + Vector3.new(1, 5, 21), focus)
 			if Showroom.pull > 0 then
 				Showroom.pull -= dt
 				local k = math.clamp(1 - Showroom.pull / 3.2, 0, 1)
@@ -123,8 +124,8 @@ function Showroom.init()
 		else
 			Showroom.turn += dt * 0.25
 			if model then model:PivotTo(CFrame.new(TURNTABLE) * CFrame.Angles(0, Showroom.turn, 0)) end
-			local focus = TURNTABLE + Vector3.new(0, 2.6, 0)
-			want = CFrame.lookAt(focus + Vector3.new(-3, 6, 22), focus)
+			local focus = TURNTABLE + Vector3.new(-2, 2.4, 0)
+			want = CFrame.lookAt(focus + Vector3.new(-2, 5.5, 19), focus)
 		end
 		cam.CFrame = cam.CFrame:Lerp(want, math.clamp(dt * 4, 0, 1))
 	end)
