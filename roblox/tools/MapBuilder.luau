@@ -55,8 +55,21 @@ function MapBuilder.build()
 		base.Parent = workspace
 	end
 	if base then
-		base.Size = Vector3.new(4200, 16, 900)
-		base.Position = Vector3.new(1550, -8, 0)
+		-- parts can only be 2048 studs long, so the ground is 3 tiles: garage end, middle, far end
+		base.Size = Vector3.new(2040, 16, 900)
+		base.Position = Vector3.new(1340, -8, 0)
+		for i, cx in { -700, 3380 } do
+			local g = workspace:FindFirstChild("Ground" .. i) or Instance.new("Part")
+			g.Name = "Ground" .. i
+			g.Anchored = true
+			g.Locked = true
+			g.Size = Vector3.new(2040, 16, 900)
+			g.Position = Vector3.new(cx, -8, 0)
+			g.Color = Color3.fromRGB(76, 120, 60)
+			g.Material = Enum.Material.Grass
+			g.TopSurface = Enum.SurfaceType.Smooth
+			g.Parent = workspace
+		end
 		base.Color = Color3.fromRGB(76, 120, 60)
 		base.Material = Enum.Material.Grass
 		local tex = base:FindFirstChildOfClass("Texture")
@@ -64,12 +77,15 @@ function MapBuilder.build()
 	end
 
 	-- strip
-	part(m, "Asphalt", Vector3.new(L, 0.4, 36), Vector3.new(CX, 0, 0), Color3.fromRGB(42, 42, 46), Enum.Material.Asphalt)
-	part(m, "LaunchPad", Vector3.new(260, 0.42, 34), Vector3.new(-10, 0.01, 0), Color3.fromRGB(70, 70, 74), Enum.Material.Concrete)
-	part(m, "CenterLine", Vector3.new(L, 0.05, 0.4), Vector3.new(CX, 0.23, 0), Color3.fromRGB(255, 210, 0), Enum.Material.SmoothPlastic, { CanCollide = false })
-	for _, z in { -16.5, 16.5 } do
-		part(m, "EdgeLine", Vector3.new(L, 0.05, 0.4), Vector3.new(CX, 0.23, z), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, { CanCollide = false })
-		part(m, "Wall", Vector3.new(L, 3, 1.2), Vector3.new(CX, 1.5, z > 0 and 18.6 or -18.6), Color3.fromRGB(200, 200, 200), Enum.Material.Concrete)
+	-- the strip is longer than 2048 studs (the biggest a part can be), so build it in two halves
+	for _, seg in { { X0, CX }, { CX, X1 } } do
+		local sl, sc = seg[2] - seg[1], (seg[1] + seg[2]) / 2
+		part(m, "Asphalt", Vector3.new(sl, 0.4, 36), Vector3.new(sc, 0, 0), Color3.fromRGB(42, 42, 46), Enum.Material.Asphalt)
+		part(m, "CenterLine", Vector3.new(sl, 0.05, 0.4), Vector3.new(sc, 0.23, 0), Color3.fromRGB(255, 210, 0), Enum.Material.SmoothPlastic, { CanCollide = false })
+		for _, z in { -16.5, 16.5 } do
+			part(m, "EdgeLine", Vector3.new(sl, 0.05, 0.4), Vector3.new(sc, 0.23, z), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, { CanCollide = false })
+			part(m, "Wall", Vector3.new(sl, 3, 1.2), Vector3.new(sc, 1.5, z > 0 and 18.6 or -18.6), Color3.fromRGB(200, 200, 200), Enum.Material.Concrete)
+		end
 	end
 	part(m, "StartLine", Vector3.new(0.8, 0.05, 33), Vector3.new(0, 0.24, 0), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, { CanCollide = false })
 	-- checkered finish line
