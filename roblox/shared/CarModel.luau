@@ -5,6 +5,7 @@
 -- The model's pivot is the ground under the middle of the car: PivotTo(CFrame.new(x, groundY, z)) puts the tires ON the ground.
 -- Car faces +X. Game by Ezra Strickland.
 local CarModel = {}
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 -- L length, W width, H body (lower) height, fo/ro = front/rear axle distance from the ends,
 -- cowl = x of the windshield base (from center), ws = windshield run, roof = roof length, rr = rear glass run (0 = straight down),
@@ -104,6 +105,14 @@ function CarModel.build(build, bodyName, label)
 		fD, fW = dia - 0.2, 0.6
 		rD, rW = dia + 0.9, 1.9
 	end
+	-- a real 3D body kit (from ReplicatedStorage.CarKits, made by tools/KitBuilder) replaces the boxy body
+	local kitsFolder = ReplicatedStorage:FindFirstChild("CarKits")
+	local kit = if CarModel.useKits ~= false and kitsFolder then kitsFolder:FindFirstChild(bodyName) else nil
+	local kitA = kit and kit:GetAttributes()
+	if kit then
+		local k = (kitA.WheelD or 2.35) / 2.35
+		fD, rD, fW, rW = fD * k, rD * k, fW * k, rW * k
+	end
 	local maxD = math.max(fD, rD)
 
 	-- ride height: suspension parts and big tires
@@ -123,14 +132,20 @@ function CarModel.build(build, bodyName, label)
 	local yAf, yAr = fD + gap, rD + gap
 
 	local L, W = B.L, B.W
+	if kit then L, W = kitA.Len, math.min(kitA.Wid, kitA.Track * 2 + 1.4) end
 	local halfL, hw = L / 2, W / 2
 	local xf = halfL - B.fo -- front axle
 	local xr = -halfL + B.ro -- rear axle
+	if kit then xf, xr = kitA.XF, kitA.XR end
 	local aF, aR = fD / 2 + 0.25, rD / 2 + 0.25 -- arch half-lengths
 	local flare = P("flares")
 	local flareOut = if flare == "wide" then 0.55 elseif flare == "flares" then 0.3 else 0
 	local trackF = hw - fW / 2 + 0.05 + flareOut
 	local trackR = hw - rW / 2 + 0.05 + flareOut + (if rW > 1.3 then 0.15 else 0)
+	if kit then
+		trackF = kitA.Track + flareOut
+		trackR = kitA.Track + flareOut + math.max(0, rW - (kitA.WheelW or 1)) * 0.5
+	end
 
 	-- cabin positions
 	local cowl = B.cowl
@@ -140,8 +155,42 @@ function CarModel.build(build, bodyName, label)
 	local cabBack = if B.rr > 0 then rearEnd else roofEnd
 	local yTop = yB + B.rh
 	local bedFloor = y0 + 0.55
+	local deckY = yB
+	if kit then
+		-- lift kits / big tires raise the body; the wheels stay on the ground
+		local dy = (clear - B.clear) + math.max(0, maxD - kitA.WheelD) * 0.85
+		dy = math.max(dy, -0.3)
+		y0, yB, yTop = kitA.Bottom + dy, kitA.Hood + dy, kitA.Roof + dy
+		cowl, wsEnd, roofEnd = kitA.Cowl, kitA.RoofF, kitA.RoofB
+		rearEnd, cabBack = roofEnd, roofEnd
+		deckY = kitA.Deck + dy
+		bedFloor = deckY
+		yAf, yAr = fD + gap, rD + gap
+		local c = kit:Clone()
+		c:PivotTo(c:GetPivot() + Vector3.new(0, dy, 0))
+		for _, d in c:GetDescendants() do
+			if d:IsA("BasePart") then
+				if d:GetAttribute("Paint") then
+					d.Color = col
+					d.Material = mat
+					d.Reflectance = refl
+					if d:IsA("MeshPart") then pcall(function() d.TextureID = "" end) end
+					local sa = d:FindFirstChildOfClass("SurfaceAppearance")
+					if sa then sa:Destroy() end
+				elseif d:GetAttribute("Glass") then
+					d.Transparency = math.max(0.02, glassT)
+					if tintId == "mirror" then d.Color = glassCol end
+				end
+			end
+		end
+		c.Name = "Kit"
+		c.Parent = m
+	end
 
-	-- lower body, split into pieces around the wheel arches
+	local cw = W - 0.7
+	local roofCol = if P("roof") == "carbon" then Color3.fromRGB(28, 28, 32) else col
+	-- lower body, split into pieces around the wheel arches (only for the built-in boxy bodies)
+	if not kit then
 	local cuts = { -halfL, xr - aR, xr + aR, xf - aF, xf + aF, halfL }
 	for i = 1, #cuts - 1 do
 		local x0, x1 = cuts[i], cuts[i + 1]
@@ -177,8 +226,6 @@ function CarModel.build(build, bodyName, label)
 	box(m, "Grille", halfL, halfL + 0.06, y0 + 0.65, yB - 0.45, -hw + 1.4, hw - 1.4, DARK)
 
 	-- cabin: windshield, roof, rear glass, side glass
-	local cw = W - 0.7
-	local roofCol = if P("roof") == "carbon" then Color3.fromRGB(28, 28, 32) else col
 	if B.open then
 		local w = ramp(m, "Windshield", wsEnd, cowl, yB, yB + B.rh, cw, true, glassCol, Enum.Material.Glass)
 		if w then w.Transparency = 0.3 end
@@ -199,13 +246,14 @@ function CarModel.build(build, bodyName, label)
 			box(m, "BackWall", roofEnd - 0.2, roofEnd, yB, yTop, -cw / 2, cw / 2, roofCol, mat)
 		end
 	end
+	end -- not kit
 	local deckX0, deckX1 = -halfL, (if B.open then cowl - 3.6 else cabBack) -- trunk / deck area
 	local deckLen = deckX1 - deckX0
 
 	-- lights
 	local led = P("lights") == "led"
 	local lensSmoke = P("lens") == "smoked"
-	for _, s in { -1, 1 } do
+	for _, s in (if kit then {} else { -1, 1 }) do
 		box(m, "Headlight", halfL - 0.02, halfL + 0.12, yB - 0.55, yB - 0.15, s * (hw - 1.45), s * (hw - 0.35), if led then Color3.fromRGB(220, 240, 255) else Color3.fromRGB(255, 244, 205), Enum.Material.Neon)
 		if P("halo") == "halo" then
 			box(m, "Halo", halfL + 0.12, halfL + 0.16, yB - 0.6, yB - 0.1, s * (hw - 1.5), s * (hw - 0.3), Color3.fromRGB(200, 230, 255), Enum.Material.Neon)
@@ -318,7 +366,7 @@ function CarModel.build(build, bodyName, label)
 	local wing = P("wing")
 	if wing ~= "stock" then
 		local onRoof = deckLen < 1.6 and not B.open and not B.bed
-		local baseY = if onRoof then yTop else yB
+		local baseY = if onRoof then yTop else deckY
 		local wx = if onRoof then roofEnd + 0.4 else deckX0 + math.min(0.9, deckLen * 0.4)
 		if wing == "duck" or wing == "lip" then
 			ramp(m, "Spoiler", wx - 0.35, wx + 0.45, baseY, baseY + (if wing == "duck" then 0.35 else 0.22), W - 0.8, true, col, mat)
@@ -420,6 +468,10 @@ function CarModel.build(build, bodyName, label)
 
 	-- PrimaryPart + pivot on the ground under the middle of the car
 	local body = m:FindFirstChild("Body")
+	if not body then
+		body = mk(m, "Part", "Body", Vector3.new(1, 1, 1), CFrame.new(0, y0 + 0.5, 0), col)
+		body.Transparency = 1
+	end
 	m.PrimaryPart = body
 	body.PivotOffset = body.CFrame:Inverse() * CFrame.new(0, 0, 0)
 

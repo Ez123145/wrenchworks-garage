@@ -19,10 +19,12 @@ KB.KITS = {
 	gt = { 10049043385 },
 	roadster = { 227625102 },
 	wagon = { 4738333886 },
-	kei = { 17248998748 },
+	kei = { 99978537649914 },
 	suv = { 9428805057 },
 	van = { 139481494979863 },
 }
+-- target length (studs) for each body, a bit longer than the game's own boxy bodies
+KB.LEN = { hatch = 12.8, coupe = 13.6, sedan = 14.7, muscle = 15.4, gasser = 14.3, gt = 15, roadster = 12.8, wagon = 15.4, kei = 10.6, pickup = 17.6, suv = 16, van = 16, promod = 16.7 }
 local WHEEL_WORDS = { "wheel", "tire", "tyre", "%f[%a]rim", "hub", "rotor", "caliper", "spoke", "lugnut", "%f[%a]disc" }
 local JUNK_WORDS = { "seat", "hitbox", "collision", "collider", "%f[%a]bounds", "humanoid", "torso", "%f[%a]head%f[%A]", "left arm", "right arm", "left leg", "right leg", "camera", "spawn" }
 
@@ -116,18 +118,27 @@ function KB.make(name, cfg)
 	if flip then
 		m:PivotTo(CFrame.new(center) * CFrame.Angles(0, math.pi, 0) * CFrame.new(-center) * m:GetPivot())
 	end
-	-- scale so the wheels are 2.35 studs tall (the game's normal tire)
+	-- scale to the body's length; check the wheels we found make sense for a car this long
 	local wmn, wmx = aabb(wheels)
-	local wd = if #wheels >= 4 then wmx.Y - wmn.Y else 2.35
-	local s = 2.35 / math.max(0.1, wd)
-	m:ScaleTo(m:GetScale() * s)
-	-- move: center on X/Z, wheels' bottom on y = 0
 	mn, mx = aabb(body)
-	wmn, wmx = aabb(wheels)
-	local ground = if #wheels >= 4 then wmn.Y else mn.Y
+	local len0 = mx.X - mn.X
+	local s = (KB.LEN[name] or 14) / len0
+	m:ScaleTo(m:GetScale() * s)
+	mn, mx = aabb(body)
+	local L0 = mx.X - mn.X
+	local wd
+	if #wheels >= 4 then
+		wmn, wmx = aabb(wheels)
+		wd = wmx.Y - wmn.Y
+	end
+	local okWheels = wd ~= nil and wd > L0 * 0.11 and wd < L0 * 0.24
+	if not okWheels then wd = L0 * 0.15 end
+	local ground = if okWheels then wmn.Y else mn.Y
+	if mn.Y - ground > wd * 0.5 then ground = mn.Y - wd * 0.2 end
 	center = (mn + mx) / 2
 	local base = Vector3.new(0, 600, 4000)
 	m:PivotTo(CFrame.new(base - Vector3.new(center.X, ground, center.Z)) * m:GetPivot())
+	if not okWheels then wheels = {} end
 	-- wheel centers: split the wheel parts into front/rear by X
 	local xs = {}
 	local zAbs, dia, n = 0, 0, 0
@@ -227,6 +238,7 @@ function KB.make(name, cfg)
 	m:SetAttribute("XR", xr)
 	m:SetAttribute("Track", track)
 	m:SetAttribute("WheelW", wheelW)
+	m:SetAttribute("WheelD", wd)
 	m:SetAttribute("Hood", hood)
 	m:SetAttribute("Deck", deck)
 	m:SetAttribute("Roof", roof)
