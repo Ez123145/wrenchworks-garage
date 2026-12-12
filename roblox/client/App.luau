@@ -355,7 +355,7 @@ function SCREENS.garage(page)
 				if why == "Electric cars do not use this" or why == "Electric cars only" or why == "Trucks, SUVs and vans only" then continue end
 				local inst = curId == o.id
 				local own = owns(b, s.id, o.id)
-				local lock = o.lvl and o.lvl > lvl and not own
+				local lock = o.lvl and o.lvl > lvl and not own and not App.profile.sb
 				local sel = App.preview and App.preview.slot == s.id and App.preview.id == o.id
 				local right = if inst then "<font color='#2ebe5a'>✔ INSTALLED</font>" elseif lock then "<font color='#e64646'>🔒 Level " .. o.lvl .. "</font>" elseif own then "<font color='#96a0ac'>OWNED</font>" else (if (o.price or 0) > 0 then Ui.money(o.price) else "FREE")
 				local gain = partGain(b, s, o, hp0)
@@ -383,7 +383,7 @@ function SCREENS.garage(page)
 		for _, x in s.opts do if x.id == App.preview.id then o = x end end
 		local why = if o.id == "stock" then "" else Street.partOk(b, s.id, o, false)
 		local own = owns(b, s.id, o.id)
-		local lock = o.lvl and o.lvl > level() and not own
+		local lock = o.lvl and o.lvl > level() and not own and not App.profile.sb
 		local info = panel({ Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = right })
 		Ui.pad(12).Parent = info
 		Ui.list(6).Parent = info

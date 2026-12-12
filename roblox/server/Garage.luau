@@ -51,7 +51,8 @@ function Garage.init()
 			b.legParts = d and d.legParts or {}
 			local why = Street.partOk(b, slot, opt, false)
 			if why ~= "" then return Profile.toast(p, why) end
-			if opt.lvl and opt.lvl > Profile.level(p) and not owns(b, slot, id) then
+			local inSb = (Profile.get(p) or {}).sb ~= nil
+			if opt.lvl and opt.lvl > Profile.level(p) and not owns(b, slot, id) and not inSb then
 				return Profile.toast(p, "🔒 Reach Rep level " .. opt.lvl .. " to unlock this part.")
 			end
 			if not owns(b, slot, id) then
