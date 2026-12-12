@@ -124,8 +124,9 @@ function Showroom.init()
 		else
 			Showroom.turn += dt * 0.25
 			if model then model:PivotTo(CFrame.new(TURNTABLE) * CFrame.Angles(0, Showroom.turn, 0)) end
-			local focus = TURNTABLE + Vector3.new(-2, 2.4, 0)
-			want = CFrame.lookAt(focus + Vector3.new(-2, 5.5, 19), focus)
+			-- frame the car in the gap between the parts list (left) and the stats (right)
+			local focus = TURNTABLE + Vector3.new(-6.5, 2.2, 0)
+			want = CFrame.lookAt(focus + Vector3.new(0, 6, 24), focus)
 		end
 		cam.CFrame = cam.CFrame:Lerp(want, math.clamp(dt * 4, 0, 1))
 	end)
