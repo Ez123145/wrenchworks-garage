@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Street = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Street"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Ui = require(script.Parent.Ui)
+local UserInputService = game:GetService("UserInputService")
 local D = Street.D
 local C = Ui.C
 local make, panel, label, button = Ui.make, Ui.panel, Ui.label, Ui.button
@@ -464,8 +465,49 @@ function CareerUi.online(page)
 end
 
 ---------------------------------------------------------------- settings extras: secret codes and titles
+-- Race controls: click a key, then press the new key. Saved to your Roblox account.
+local KB_ROWS = { { "gas", "Gas · stage · shift" }, { "launch", "Launch · shift" }, { "burn", "Burnout" }, { "deep", "Deep stage" }, { "nos", "Nitrous (NOS)" } }
+local listening
+local function keybinds(p, order)
+	local RaceHud = require(script.Parent.RaceHud)
+	local d = App.profile
+	d.keys = d.keys or {}
+	label({ Text = "🎮 Race controls  <font size='13' color='#96a0ac'>(click a key, then press the new one)</font>", Font = Enum.Font.GothamBlack, TextSize = 18, Size = UDim2.new(1, 0, 0, 24), LayoutOrder = order, Parent = p })
+	local g = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order + 1, Parent = p }, { Ui.list(6) })
+	for _, row in KB_ROWS do
+		local a, name = row[1], row[2]
+		local r = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 36), Parent = g }, { Ui.list(8, true) })
+		label({ Text = name, TextSize = 15, Size = UDim2.fromOffset(190, 36), Parent = r })
+		local names = {}
+		for _, kc in RaceHud.keysFor(a) do table.insert(names, RaceHud.keyName(kc)) end
+		local btn
+		btn = button({ Text = table.concat(names, " · "), Size = UDim2.fromOffset(220, 34), BackgroundColor3 = C.panel2, TextSize = 15, Parent = r }, function()
+			if listening then listening:Disconnect() end
+			btn.Text = "Press a key…"
+			listening = UserInputService.InputBegan:Connect(function(i)
+				if i.UserInputType ~= Enum.UserInputType.Keyboard then return end
+				listening:Disconnect()
+				listening = nil
+				if i.KeyCode == Enum.KeyCode.Escape then
+					btn.Text = table.concat(names, " · ")
+					return
+				end
+				d.keys[a] = i.KeyCode.Name
+				btn.Text = RaceHud.keyName(i.KeyCode)
+				Remotes.SetKeys:FireServer(d.keys)
+			end)
+		end)
+	end
+	button({ Text = "Reset to default keys", Size = UDim2.fromOffset(220, 34), BackgroundColor3 = C.panel2, TextSize = 14, LayoutOrder = order + 2, Parent = p }, function()
+		d.keys = {}
+		Remotes.SetKeys:FireServer({})
+		App.render()
+	end)
+end
+
 function CareerUi.settingsExtras(p, order)
 	local d = App.profile
+	keybinds(p, order - 3)
 	label({ Text = "🔑 Secret codes", Font = Enum.Font.GothamBlack, TextSize = 18, Size = UDim2.new(1, 0, 0, 24), LayoutOrder = order, Parent = p })
 	local row = make("Frame", { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 42), LayoutOrder = order + 1, Parent = p }, { Ui.list(8, true) })
 	local box = make("TextBox", { PlaceholderText = "Type a code... real racers know the lingo", Text = "", ClearTextOnFocus = false, Font = Enum.Font.GothamBold, TextSize = 15, TextColor3 = C.text,

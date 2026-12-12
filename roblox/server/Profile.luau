@@ -14,7 +14,7 @@ local function fresh()
 	return { v = 1, cash = 0, rep = 0, active = nil, cars = {}, wins = 0, losses = 0, races = 0, best = 0, bestRt = 0,
 		stats = { perfect = 0, nos = 0, earned = 0 }, trophies = {},
 		crews = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, ladder = 11, rm = {}, surprise = false, bests = {}, slips = {},
-		legends = {}, legFound = {}, legParts = {}, legendNext = false, titles = {}, title = "", codes = {}, xPaints = {},
+		legends = {}, legFound = {}, legParts = {}, legendNext = false, titles = {}, title = "", keys = {}, codes = {}, xPaints = {},
 		daily = { d = "", done = false, target = 0 }, tour = nil, streak = { day = "", n = 0 },
 		ev = {}, season = { n = 0, pts = 0, claimed = {} }, shows = 0, showWins = 0 }
 end

@@ -39,6 +39,21 @@ local function shiftZones(sp, red)
 	return { y0 = sp - red * 0.1, g0 = g0, g1 = g1, y1 = math.max(g1, math.min(red - 15, sp + red * 0.06)) }
 end
 
+-- Tire temperature zones, like the web game: green = full grip, yellow = a little slippery, red = no grip
+local TZ_G, TZ_Y = 20, 60
+local function tireZone(tt, opt)
+	local d = math.abs(tt - opt)
+	return if d <= TZ_G then "green" elseif d <= TZ_Y then "yellow" else "red"
+end
+local function tireGrip(tt, opt)
+	local d = math.abs(tt - opt)
+	if d <= TZ_G then return 1 end
+	if d <= TZ_Y then return 0.9 - (d - TZ_G) / (TZ_Y - TZ_G) * 0.06 end
+	return math.max(0.66, 0.8 - (d - TZ_Y) / 220)
+end
+-- where the front tires sit (meters from the start line): burnout box, pre-stage beam, stage beam, deep stage
+local BOX_X, ROLL_PRE, ROLL_STAGE, ROLL_DEEP = -7, -0.38, -0.2, -0.08
+
 local function makeRacer(kind, build, name, st)
 	st = st or Street.computeStats(build)
 	Street.calibrate(st)
@@ -48,7 +63,7 @@ local function makeRacer(kind, build, name, st)
 	local sp = {}
 	for i = 1, #st.gears do sp[i] = Street.shiftRpm(st, i) end
 	return { kind = kind, build = build, name = name, st = st, c = c, band = { band[1] * st.red, band[2] * st.red }, sp = sp,
-		gas = false, shifts = { perfect = 0, good = 0, early = 0, late = 0 } }
+		gas = false, stg = 0, tt = 85, shifts = { perfect = 0, good = 0, early = 0, late = 0 } }
 end
 
 local function place(r)
@@ -64,33 +79,27 @@ end
 local function startRace(a, b, mode, opts)
 	opts = opts or {}
 	nextId += 1
-	local BURN = 4.5 -- burnout box first: hold GAS to heat the tires
-	local burnEnd = now() + BURN
-	local t0 = burnEnd
-	local stage = 2.5 + rng:NextNumber() * 1.2
-	local tree
-	if opts.tree == "pro" then
-		local s = t0 + stage + 0.5
-		tree = { kind = "pro", stage = t0 + 1.2, a1 = s, a2 = s, a3 = s, green = s + 0.4 }
-	elseif opts.tree == "flash" then
-		local g = t0 + 2.6 + rng:NextNumber() * 2.6
-		tree = { kind = "flash", stage = t0 + 1.2, a1 = g + 999, a2 = g + 999, a3 = g + 999, green = g }
-	else
-		tree = { kind = "sport", stage = t0 + 1.2, a1 = t0 + stage, a2 = t0 + stage + 0.5, a3 = t0 + stage + 1.0, green = t0 + stage + 1.5 }
-	end
-	tree.burnEnd = burnEnd
-	local race = { id = nextId, mode = mode, lanes = { a, b }, done = false, lastTick = 0, tree = tree, opts = opts,
+	-- No timers: each driver does their own burnout, rolls in, stages, and the tree starts a random moment
+	-- after both lanes are staged (see step()). Tree times get filled in then.
+	local tree = { kind = opts.tree or "sport" }
+	local amb = opts.amb or (if opts.night then 62 else 85)
+	local race = { id = nextId, mode = mode, lanes = { a, b }, done = false, lastTick = 0, tree = tree, opts = opts, t0 = now(), amb = amb,
 		dist = DIST[opts.dist or "quarter"] or DIST.quarter, distKey = opts.dist or "quarter" }
 	for i, r in race.lanes do
 		r.lane = i
 		if opts.mu then r.c.gripK = opts.mu end
+		r.tt = amb
+		r.c.x = BOX_X
+		if r.solo then
+			r.stg, r.target, r.c.x = 2, ROLL_STAGE, ROLL_STAGE
+		end
 		if not r.solo then
 			r.model = CarModel.build(r.build, D.CARS[r.build.car].body, r.name)
 			place(r)
 			r.model.Parent = carFolder
 		end
-		if r.kind == "ai" then
-			r.launchAt = race.tree.green + (if rng:NextNumber() < 0.025 then -0.04 else 0.12 + rng:NextNumber() * 0.12)
+		if r.kind == "ai" and not r.solo then
+			r.ai = { burnAt = race.t0 + 0.4 + rng:NextNumber() * 1.2, burnLen = 1.4 + rng:NextNumber() * 1.2, stageDelay = 0.4 + rng:NextNumber() * 1.1 }
 		end
 		if r.player then
 			playerRace[r.player] = race
@@ -103,7 +112,8 @@ local function startRace(a, b, mode, opts)
 			local o = race.lanes[3 - i]
 			Net.fire(r.player, "RaceEvent", { type = "start", lane = i, model = r.model, oppName = o.name, oppCar = D.CARS[o.build.car].name,
 				tree = race.tree, red = r.st.red, band = r.band, sp = r.sp, gears = #r.st.gears, nos = r.st.nos > 0, mode = mode,
-				prize = race.prize })
+				prize = race.prize, tOpt = r.st.tOpt, amb = amb, solo = o.solo or false, title = opts.title, night = opts.night,
+				distName = race.distKey, dist = race.dist })
 		end
 	end
 	return race
@@ -126,7 +136,8 @@ local function finishRace(race)
 			local win = winner == r
 			local res = Career.reward(p, race, r, o, win)
 			local function info(x)
-				return { name = x.name, car = D.CARS[x.build.car].name, et = x.et, trap = x.trap, rt = x.rt, red = x.red or false, launch = x.launchQ, t60 = x.c.ft60 }
+				return { name = x.name, car = D.CARS[x.build.car].name, et = x.et, trap = x.trap, rt = x.rt, red = x.red or false, launch = x.launchQ, t60 = x.c.ft60,
+					tz = x.tireZone, tl = x.tireAtLaunch, tOpt = x.st.tOpt }
 			end
 			Net.fire(p, "RaceEvent", { type = "results", win = win, tie = winner == nil, solo = o.solo or false, cash = res.cash, rep = res.rep, notes = res.notes,
 				me = info(r), opp = info(o), shifts = r.shifts, dist = race.distKey })
@@ -152,8 +163,18 @@ end
 local function doLaunch(race, r, t)
 	local c = r.c
 	if c.launched then return end
-	r.rt = t - race.tree.green
+	if race.tree.green then
+		r.rt = t - race.tree.green
+	else
+		r.rt = -0.5 -- went before the tree even started
+	end
 	if r.rt < 0 then r.red = true end
+	-- tire temperature decides grip off the line
+	c.tireK = tireGrip(r.tt, r.st.tOpt)
+	r.tireZone = tireZone(r.tt, r.st.tOpt)
+	r.tireAtLaunch = math.floor(r.tt + 0.5)
+	r.burning = false
+	c.x = 0
 	local rp, a, b = c.rpm, r.band[1], r.band[2]
 	local q, bonus
 	if r.st.ev then q, bonus = "perfect", 0.1
@@ -193,33 +214,56 @@ local function step(dt)
 		local allDone = true
 		for _, r in race.lanes do
 			local c = r.c
-			if t < race.tree.burnEnd then
-				-- burnout box: spin the tires to heat them (more grip at the hit)
-				local burn = (r.gas or (r.kind == "ai" and t > race.tree.burnEnd - 3.2 and t < race.tree.burnEnd - 0.8)) and not r.solo
-				r.burning = burn
-				r.heat = math.min(1, (r.heat or 0) + (if burn then dt * 0.4 else 0))
-				c.rpm = math.clamp(c.rpm + (if burn then r.st.red * 0.9 else -r.st.red * 0.75) * dt, 900, r.st.red * 0.85)
-				if r.model then
-					-- the car creeps forward a little out of the box
-					r.burnX = math.min(1.2, (r.burnX or 0) + (if burn then dt * 0.25 else 0))
-				end
-			elseif r.burning ~= nil and not r.heatDone then
-				r.burning = false
-				r.heatDone = true
-				c.gripK = (c.gripK or 1) * (1 + 0.1 * (r.heat or 0))
-				c.rpm = 900
-			end
-			if t < race.tree.burnEnd then
-				-- nothing else to do during the burnout
+			if r.solo or r.gone then
+				-- the clock lane just waits
 			elseif not c.launched then
-				-- revving at the line
-				local held = r.gas or (r.kind == "ai" and t >= race.tree.a1)
+				local st = r.st
+				local o = race.lanes[3 - r.lane]
 				if r.kind == "ai" then
-					c.rpm = (r.band[1] + r.band[2]) / 2 + math.sin(t * 9) * 120
+					local A = r.ai
+					if t > A.burnAt and t < A.burnAt + A.burnLen and r.stg == 0 then
+						r.burning = true
+						r.tt = math.min(st.tOpt + 16, r.tt + dt * 120)
+						c.rpm = st.red * 0.8
+					else
+						r.burning = false
+						r.tt += (race.amb - r.tt) * 0.035 * dt
+						c.rpm = if r.stg >= 2 then (r.band[1] + r.band[2]) / 2 + math.sin(t * 9) * 150 else st.red * 0.25 + math.sin(t * 7) * 200
+					end
+					local after = A.burnAt + A.burnLen
+					if r.stg == 0 and t > after + 0.4 and ((o.stg or 0) > 0 or t > after + 6) then r.stg, r.target = 0.5, ROLL_PRE end
+					if r.stg == 1 and ((o.stg or 0) >= 2 or t - r.preAt > 5) and t - r.preAt > A.stageDelay then
+						r.stg, r.target = 2, if rng:NextNumber() < 0.3 then ROLL_DEEP else ROLL_STAGE
+					end
+					if race.tree.green and not r.launchAt then
+						r.launchAt = race.tree.green + (if rng:NextNumber() < 0.025 then -0.04 else 0.12 + rng:NextNumber() * 0.12)
+					end
+					if r.launchAt and t >= r.launchAt then doLaunch(race, r, r.launchAt) end
 				else
-					c.rpm = math.clamp(c.rpm + (if held then r.st.red * 0.55 else -r.st.red * 0.75) * dt, 900, r.st.red)
+					if r.burnHeld and r.stg == 0 then
+						-- hold BURNOUT: spin the tires to heat them up (line lock heats faster)
+						r.burning = true
+						r.tt = math.min(430, r.tt + dt * math.max((35 + 25 * math.min(1.5, (st.hpRaw or st.hp) / 400)) * (st.tOpt / 180), (st.tOpt - 70) / 1.9) * (st.heat or 1))
+						c.rpm = if st.ev then st.red * 0.3 else st.red * 0.8 + math.sin(t * 40) * st.red * 0.04
+					else
+						r.burning = false
+						r.tt += (race.amb - r.tt) * 0.035 * dt
+						local held = r.gas and r.stg >= 2
+						c.rpm = math.clamp(c.rpm + (if held then st.red * 0.55 else -st.red * 0.75) * dt, 900, st.red)
+					end
+					if race.tree.green and t > race.tree.green + 4 then
+						doLaunch(race, r, t)
+						if r.player then Net.fire(r.player, "RaceEvent", { type = "launch", q = r.launchQ, red = r.red or false, asleep = true, tz = r.tireZone }) end
+					end
 				end
-				if r.kind == "ai" and not r.solo and t >= r.launchAt then doLaunch(race, r, r.launchAt) end
+				-- roll toward the beams
+				if r.target and c.x < r.target then
+					c.x = math.min(r.target, c.x + dt * (if r.target - c.x > 1 then 3.2 else 0.35))
+				end
+				if r.stg == 0.5 and r.target and c.x >= r.target - 0.001 then
+					r.stg = 1
+					r.preAt = t
+				end
 			elseif not c.done then
 				if r.kind == "ai" then
 					if c.shiftT <= 0 and c.gear < #r.st.gears and c.rpm >= r.sp[c.gear] * (1 - (1 - (r.spec and r.spec.skill or 0.95)) * 0.6) then doShift(r) end
@@ -246,11 +290,43 @@ local function step(dt)
 				if r.player and r.player.Parent then
 					local o = race.lanes[3 - i]
 					Net.fire(r.player, "RaceEvent", { type = "tick", rpm = r.c.rpm, gear = r.c.gear, mph = r.c.v * 2.237, slip = r.c.slip,
-						limiter = r.c.limiter > 0.05, burn = r.burning == true, heat = r.heat or 0, nos = r.c.nosOn and r.c.nosLeft > 0, x = r.c.x, oppX = if o.solo then -1 else o.c.x, done = r.c.done, launched = r.c.launched })
+						limiter = r.c.limiter > 0.05, burn = r.burning == true, tt = r.tt, stg = r.stg, oppStg = o.stg, oppBurn = o.burning == true, nos = r.c.nosOn and r.c.nosLeft > 0, x = r.c.x, oppX = if o.solo then -1 else o.c.x, done = r.c.done, launched = r.c.launched })
 				end
 			end
 		end
-		if allDone or t > race.tree.green + 35 then finishRace(race) end
+		-- the tree starts a random moment after both lanes are staged (and you're revving in the green)
+		local tr = race.tree
+		if not tr.green then
+			local ready = true
+			for _, r in race.lanes do
+				if not r.gone and (r.stg < 2 or r.c.x < r.target - 0.01) then ready = false end
+			end
+			if ready and not race.stagedAt then race.stagedAt = t end
+			if ready and not race.armAt then
+				local revOk = true
+				for _, r in race.lanes do
+					if r.player and not r.st.ev and not (r.c.rpm >= r.band[1] and r.c.rpm <= r.band[2]) then revOk = false end
+				end
+				if revOk or t - race.stagedAt > 7 then
+					race.armAt = t + 0.9 + rng:NextNumber() * (if tr.kind == "pro" then 2 else 1.1)
+				end
+			end
+			if race.armAt and t >= race.armAt then
+				local T = race.armAt
+				if tr.kind == "pro" then
+					tr.a1, tr.a2, tr.a3, tr.green = T, T, T, T + 0.4
+				elseif tr.kind == "flash" then
+					tr.green = T + 0.9 + rng:NextNumber() * 1.8
+					tr.a1, tr.a2, tr.a3 = tr.green + 999, tr.green + 999, tr.green + 999
+				else
+					tr.a1, tr.a2, tr.a3, tr.green = T, T + 0.5, T + 1, T + 1.5
+				end
+				for _, r in race.lanes do
+					if r.player and r.player.Parent then Net.fire(r.player, "RaceEvent", { type = "tree", tree = tr }) end
+				end
+			end
+		end
+		if allDone or t > (tr.green or race.t0 + 90) + 35 then finishRace(race) end
 	end
 end
 
@@ -337,18 +413,67 @@ function Race.init()
 		Race.request(p, req)
 	end, 0.5)
 
+	-- GAS (Space): tap to roll in and stage, hold to rev, tap again after launch to shift
 	Net.on("Gas", function(p, held)
-		local _, r = racerOf(p)
-		if r then r.gas = held == true end
+		local race, r = racerOf(p)
+		if not r then return end
+		local c = r.c
+		if held ~= true then
+			r.gas = false
+			return
+		end
+		if c.launched then
+			local q = doShift(r)
+			if q then Net.fire(p, "RaceEvent", { type = "shift", q = q }) end
+			return
+		end
+		if r.red then return end
+		if r.stg == 0 then
+			r.stg, r.target, r.burnHeld = 0.5, ROLL_PRE, false
+		elseif r.stg == 0.5 then
+			c.x = r.target - 0.0005 -- impatient: snap up to the beams
+		elseif r.stg == 1 then
+			r.stg, r.target = 2, ROLL_STAGE
+			Net.fire(p, "RaceEvent", { type = "staged" })
+		else
+			r.gas = true
+		end
 	end, 0)
+
+	-- BURNOUT (B): hold in the burnout box
+	Net.on("Burn", function(p, held)
+		local _, r = racerOf(p)
+		if r and r.stg == 0 and not r.c.launched then r.burnHeld = held == true end
+	end, 0)
+
+	-- DEEP STAGE (D): roll a little deeper; do it twice and you roll through the beams (red light)
+	Net.on("Deep", function(p)
+		local race, r = racerOf(p)
+		if not r or r.c.launched then return end
+		if r.stg == 2 then
+			r.stg, r.target = 3, ROLL_DEEP
+			Net.fire(p, "RaceEvent", { type = "deep" })
+		elseif r.stg == 3 then
+			r.red = true
+			doLaunch(race, r, now())
+			r.red = true
+			Net.fire(p, "RaceEvent", { type = "launch", q = r.launchQ, red = true, why = "Rolled through the beams!" })
+		end
+	end, 0.2)
 
 	Net.on("Launch", function(p)
 		local race, r = racerOf(p)
-		if not r or r.c.launched or now() < race.tree.stage then return end
+		if not r then return end
+		if r.c.launched then
+			local q = doShift(r)
+			if q then Net.fire(p, "RaceEvent", { type = "shift", q = q }) end
+			return
+		end
+		if r.stg < 2 then return end
 		local ping = 0
 		pcall(function() ping = p:GetNetworkPing() end)
 		local q = doLaunch(race, r, now() - math.clamp(ping, 0, 0.25))
-		Net.fire(p, "RaceEvent", { type = "launch", q = q, red = r.red or false })
+		Net.fire(p, "RaceEvent", { type = "launch", q = q, red = r.red or false, tz = r.tireZone })
 	end, 0.05)
 
 	Net.on("Shift", function(p)

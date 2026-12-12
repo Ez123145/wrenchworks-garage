@@ -17,6 +17,32 @@ local QUARTER = 402.34
 local OFF = Color3.fromRGB(45, 45, 48)
 local C_STAGE, C_AMBER, C_GREEN, C_RED = Color3.fromRGB(255, 240, 190), Color3.fromRGB(255, 165, 0), Color3.fromRGB(0, 255, 90), Color3.fromRGB(255, 35, 35)
 
+-- Keybinds (change them in Settings). Each action: list of KeyCodes. A custom key replaces the defaults.
+local DEFAULT_KEYS = {
+	gas = { Enum.KeyCode.Space, Enum.KeyCode.W },
+	launch = { Enum.KeyCode.Return, Enum.KeyCode.Up, Enum.KeyCode.L, Enum.KeyCode.Right },
+	burn = { Enum.KeyCode.B },
+	deep = { Enum.KeyCode.D },
+	nos = { Enum.KeyCode.LeftShift, Enum.KeyCode.N },
+}
+local PAD = { gas = Enum.KeyCode.ButtonR2, launch = Enum.KeyCode.ButtonA, burn = Enum.KeyCode.ButtonY, deep = Enum.KeyCode.ButtonB, nos = Enum.KeyCode.ButtonX }
+RaceHud.DEFAULT_KEYS = DEFAULT_KEYS
+local KEY_NAME = { Space = "SPACE", Return = "ENTER", Up = "↑", Down = "↓", Left = "←", Right = "→", LeftShift = "SHIFT", RightShift = "SHIFT", LeftControl = "CTRL", Tab = "TAB" }
+function RaceHud.keysFor(a)
+	local custom = App and App.profile and App.profile.keys and App.profile.keys[a]
+	if custom then
+		local ok, kc = pcall(function() return Enum.KeyCode[custom] end)
+		if ok and kc then return { kc } end
+	end
+	return DEFAULT_KEYS[a]
+end
+function RaceHud.keyName(kc)
+	return KEY_NAME[kc.Name] or string.upper(kc.Name)
+end
+local function kn(a)
+	return RaceHud.keyName(RaceHud.keysFor(a)[1])
+end
+
 local function treePart(lane, name)
 	local strip = workspace:FindFirstChild("DragStrip")
 	local tree = strip and strip:FindFirstChild("Tree")
@@ -43,9 +69,9 @@ end
 local function build()
 	local h = make("Frame", { Name = "RaceHud", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false, Parent = Ui.root })
 	n.hud = h
-	local tree = panel({ Size = UDim2.fromOffset(360, 70), Position = UDim2.new(0.5, -180, 0, 12), Parent = h })
+	local tree = panel({ Size = UDim2.fromOffset(417, 70), Position = UDim2.new(0.5, -208, 0, 12), Parent = h })
 	n.lights = {}
-	for i, nm in { "Stage", "A1", "A2", "A3", "G", "R" } do
+	for i, nm in { "Pre", "Stage", "A1", "A2", "A3", "G", "R" } do
 		n.lights[nm] = make("Frame", { Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(12 + (i - 1) * 57, 12), BackgroundColor3 = OFF, Parent = tree }, { Ui.corner(23) })
 	end
 	local prog = make("Frame", { Size = UDim2.fromOffset(520, 10), Position = UDim2.new(0.5, -260, 0, 92), BackgroundColor3 = C.panel2, BorderSizePixel = 0, Parent = h }, { Ui.corner(5) })
@@ -55,19 +81,36 @@ local function build()
 	n.vs = label({ Text = "", TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromOffset(700, 22), Position = UDim2.new(0.5, -350, 0, 106), Parent = h })
 	n.msg = label({ Text = "", TextSize = 50, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.4, Size = UDim2.new(1, 0, 0, 70), Position = UDim2.fromScale(0, 0.22), Parent = h })
 	-- dash
+	-- coach hint: tells you what to press next, like the web game
+	n.hint = label({ Text = "", TextSize = 18, Font = Enum.Font.GothamBold, TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.4,
+		Size = UDim2.fromOffset(700, 24), Position = UDim2.new(0.5, -350, 1, -228), Parent = h })
+	n.hintSub = label({ Text = "", TextSize = 14, Font = Enum.Font.Gotham, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Center, TextStrokeTransparency = 0.6,
+		Size = UDim2.fromOffset(700, 20), Position = UDim2.new(0.5, -350, 1, -204), Parent = h })
 	local dash = panel({ Size = UDim2.fromOffset(560, 116), Position = UDim2.new(0.5, -280, 1, -132), Parent = h })
 	local tach = make("Frame", { Size = UDim2.fromOffset(380, 28), Position = UDim2.fromOffset(16, 16), BackgroundColor3 = C.panel2, BorderSizePixel = 0, ClipsDescendants = true, Parent = dash }, { Ui.corner(6) })
 	n.tach = tach
-	n.band = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(30, 120, 60), BackgroundTransparency = 0.2, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
-	n.zone = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(30, 150, 70), BackgroundTransparency = 0.25, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
+	n.band = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(30, 150, 70), BackgroundTransparency = 0.15, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
+	n.zoneY = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(200, 170, 30), BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
+	n.zone = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.fromRGB(30, 170, 70), BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
+	n.redline = make("Frame", { Size = UDim2.fromScale(0.06, 1), Position = UDim2.fromScale(0.94, 0), BackgroundColor3 = Color3.fromRGB(200, 40, 40), BackgroundTransparency = 0.3, BorderSizePixel = 0, ZIndex = 1, Parent = tach })
 	n.needle = make("Frame", { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 3, Parent = tach })
 	n.fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.accent, BackgroundTransparency = 0.45, BorderSizePixel = 0, ZIndex = 2, Parent = tach })
 	n.rpm = label({ Text = "", TextSize = 14, TextColor3 = C.muted, Size = UDim2.fromOffset(380, 20), Position = UDim2.fromOffset(16, 50), Parent = dash })
-	n.keys = label({ Text = "W = gas · SPACE = launch / shift · N = nitrous", TextSize = 13, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.fromOffset(380, 20), Position = UDim2.fromOffset(16, 84), Parent = dash })
+	-- tire temperature gauge: red / yellow / GREEN / yellow / red
+	n.tireLbl = label({ Text = "TIRES", TextSize = 12, Font = Enum.Font.GothamBlack, TextColor3 = C.muted, Size = UDim2.fromOffset(60, 16), Position = UDim2.fromOffset(16, 72), Parent = dash })
+	local tg = make("Frame", { Size = UDim2.fromOffset(250, 18), Position = UDim2.fromOffset(70, 72), BackgroundColor3 = Color3.fromRGB(170, 40, 40), BorderSizePixel = 0, ClipsDescendants = true, Parent = dash }, { Ui.corner(5) })
+	n.tg = tg
+	n.tgY = make("Frame", { BackgroundColor3 = Color3.fromRGB(210, 175, 30), BorderSizePixel = 0, Parent = tg })
+	n.tgG = make("Frame", { BackgroundColor3 = Color3.fromRGB(30, 180, 80), BorderSizePixel = 0, Parent = tg })
+	n.tgNeedle = make("Frame", { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 3, Parent = tg })
+	n.tireTxt = label({ Text = "", TextSize = 13, Font = Enum.Font.GothamBold, Size = UDim2.fromOffset(80, 18), Position = UDim2.fromOffset(326, 72), Parent = dash })
+	n.keys = label({ Text = "", TextSize = 12, Font = Enum.Font.Gotham, TextColor3 = C.muted, Size = UDim2.fromOffset(390, 16), Position = UDim2.fromOffset(16, 96), Parent = dash })
 	n.gear = label({ Text = "N", TextSize = 54, Font = Enum.Font.GothamBlack, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromOffset(140, 60), Position = UDim2.fromOffset(410, 6), Parent = dash })
 	n.mph = label({ Text = "0 mph", TextSize = 22, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromOffset(140, 30), Position = UDim2.fromOffset(410, 72), Parent = dash })
 	-- buttons (big for phones)
-	n.gas = button({ Text = "GAS\n(hold)", Size = UDim2.fromOffset(150, 120), Position = UDim2.new(0, 20, 1, -150), BackgroundColor3 = Color3.fromRGB(60, 65, 75), TextSize = 24, Parent = h })
+	n.gas = button({ Text = "GAS", Size = UDim2.fromOffset(150, 120), Position = UDim2.new(0, 20, 1, -150), BackgroundColor3 = Color3.fromRGB(60, 65, 75), TextSize = 22, Parent = h })
+	n.burn = button({ Text = "🔥 BURNOUT", Size = UDim2.fromOffset(150, 90), Position = UDim2.new(0, 20, 1, -250), BackgroundColor3 = Color3.fromRGB(230, 100, 30), TextSize = 20, Parent = h })
+	n.deep = button({ Text = "DEEP STAGE", Size = UDim2.fromOffset(150, 60), Position = UDim2.new(0, 20, 1, -220), BackgroundColor3 = Color3.fromRGB(40, 90, 160), TextSize = 16, Visible = false, Parent = h })
 	n.launch = button({ Text = "LAUNCH", Size = UDim2.fromOffset(170, 110), Position = UDim2.new(1, -190, 1, -250), BackgroundColor3 = C.green, TextSize = 28, Parent = h })
 	n.shift = button({ Text = "SHIFT ▲", Size = UDim2.fromOffset(170, 110), Position = UDim2.new(1, -190, 1, -250), BackgroundColor3 = C.accent, TextColor3 = Color3.fromRGB(20, 20, 20), TextSize = 28, Visible = false, Parent = h })
 	n.nos = button({ Text = "💨 NOS", Size = UDim2.fromOffset(170, 70), Position = UDim2.new(1, -190, 1, -130), BackgroundColor3 = Color3.fromRGB(40, 90, 230), TextSize = 24, Visible = false, Parent = h })
@@ -83,31 +126,40 @@ local function build()
 end
 
 local function setGas(on)
-	if not cur or cur.launched and on then return end
+	if not cur then return end
 	if cur.gasOn == on then return end
 	cur.gasOn = on
 	n.gas.BackgroundColor3 = if on then C.green else Color3.fromRGB(60, 65, 75)
 	Remotes.Gas:FireServer(on)
 end
+local function setBurn(on)
+	if not cur then return end
+	if on and (cur.stg or 0) ~= 0 then return end
+	if cur.burnOn == on then return end
+	cur.burnOn = on
+	n.burn.BackgroundColor3 = if on then Color3.fromRGB(255, 150, 60) else Color3.fromRGB(230, 100, 30)
+	Remotes.Burn:FireServer(on)
+end
 
 local function launch()
-	if not cur or cur.launched then return end
+	if not cur then return end
+	if cur.launched then
+		Remotes.Shift:FireServer()
+		return
+	end
+	if (cur.stg or 0) < 2 then return end
 	cur.launched = true
 	Remotes.Launch:FireServer()
 	setGas(false)
-	n.launch.Visible = false
-	n.shift.Visible = true
-	n.nos.Visible = cur.nosOk
-	n.gas.Visible = false
 end
 local function shift()
-	if not cur then return end
-	if not cur.launched then return launch() end
-	Remotes.Shift:FireServer()
+	if cur and cur.launched then Remotes.Shift:FireServer() end
 end
 local function nitrous()
-	if cur and cur.burnPhase then return end
 	if cur and cur.launched then Remotes.Nitrous:FireServer() end
+end
+local function deep()
+	if cur and not cur.launched then Remotes.Deep:FireServer() end
 end
 
 local function setWalk(on)
@@ -118,27 +170,40 @@ local function setWalk(on)
 	end
 end
 
+local ACTIONS = { "gas", "launch", "burn", "deep", "nos" }
 local function bind()
-	ContextActionService:BindActionAtPriority("STGas", function(_, state)
-		if state == Enum.UserInputState.Begin then setGas(true) elseif state == Enum.UserInputState.End then setGas(false) end
-		return Enum.ContextActionResult.Sink
-	end, false, 3000, Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR2)
-	ContextActionService:BindActionAtPriority("STLaunchShift", function(_, state)
-		if state == Enum.UserInputState.Begin then shift() end
-		return Enum.ContextActionResult.Sink
-	end, false, 3000, Enum.KeyCode.Space, Enum.KeyCode.E, Enum.KeyCode.ButtonA, Enum.KeyCode.ButtonR1)
-	ContextActionService:BindActionAtPriority("STNos", function(_, state)
-		if state == Enum.UserInputState.Begin then nitrous() end
-		return Enum.ContextActionResult.Sink
-	end, false, 3000, Enum.KeyCode.N, Enum.KeyCode.ButtonX)
+	local function keys(a)
+		local list = table.clone(RaceHud.keysFor(a))
+		table.insert(list, PAD[a])
+		return table.unpack(list)
+	end
+	local function hold(fn)
+		return function(_, state)
+			if state == Enum.UserInputState.Begin then fn(true) elseif state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel then fn(false) end
+			return Enum.ContextActionResult.Sink
+		end
+	end
+	local function tap(fn)
+		return function(_, state)
+			if state == Enum.UserInputState.Begin then fn() end
+			return Enum.ContextActionResult.Sink
+		end
+	end
+	ContextActionService:BindActionAtPriority("STgas", hold(setGas), false, 3000, keys("gas"))
+	ContextActionService:BindActionAtPriority("STburn", hold(setBurn), false, 3001, keys("burn"))
+	ContextActionService:BindActionAtPriority("STlaunch", tap(launch), false, 3000, keys("launch"))
+	ContextActionService:BindActionAtPriority("STdeep", tap(deep), false, 3000, keys("deep"))
+	ContextActionService:BindActionAtPriority("STnos", tap(nitrous), false, 3000, keys("nos"))
+	n.keys.Text = string.format("%s gas/stage · %s burnout · %s launch · %s deep · %s nitrous  (change in Settings)", kn("gas"), kn("burn"), kn("launch"), kn("deep"), kn("nos"))
 end
 local function unbind()
-	for _, a in { "STGas", "STLaunchShift", "STNos" } do ContextActionService:UnbindAction(a) end
+	for _, a in ACTIONS do ContextActionService:UnbindAction("ST" .. a) end
 end
 
 local function onStart(d)
 	n.finding.Visible = false
-	cur = { lane = d.lane, model = d.model, tree = d.tree, red = d.red, band = d.band, sp = d.sp, launched = false, nosOk = d.nos, gear = 1, dist = d.dist or QUARTER, solo = d.solo, flash = d.tree.kind == "flash" }
+	cur = { lane = d.lane, model = d.model, tree = d.tree, red = d.red, band = d.band, sp = d.sp, launched = false, nosOk = d.nos, gear = 1, dist = d.dist or QUARTER,
+		solo = d.solo, flash = d.tree.kind == "flash", stg = 0, tt = d.amb or 85, tOpt = d.tOpt or 140, amb = d.amb or 85 }
 	n.title.Text = (d.title or "") .. "  ·  " .. (({ eighth = "⅛ MILE", quarter = "¼ MILE", half = "½ MILE" })[d.distName] or "")
 	n.oppDot.Visible = not d.solo
 	local Lighting = game:GetService("Lighting")
@@ -149,24 +214,24 @@ local function onStart(d)
 	App.setRacing(true)
 	n.hud.Visible = true
 	n.res.Visible = false
-	n.launch.Visible, n.shift.Visible, n.nos.Visible, n.gas.Visible = true, false, true, true
-	-- the NOS button starts as the BURNOUT button (hold it), then turns into NOS after the burnout box
-	cur.burnPhase = true
-	n.nos.Text = "🔥 BURNOUT\n<font size='14'>(hold)</font>"
-	n.nos.BackgroundColor3 = Color3.fromRGB(230, 100, 30)
+	n.launch.Visible, n.shift.Visible, n.nos.Visible, n.gas.Visible, n.burn.Visible, n.deep.Visible = true, false, false, true, true, false
+	n.launch.Text, n.nos.Text = "LAUNCH", "💨 NOS"
+	-- tire gauge: green = best temp ±20°F, yellow ±60°F, red past that
+	local lo, hi = math.min(cur.amb - 10, cur.tOpt - 90), cur.tOpt + 110
+	cur.tLo, cur.tHi = lo, hi
+	local function zx(a, b) return UDim2.fromScale((a - lo) / (hi - lo), 0), UDim2.fromScale((b - a) / (hi - lo), 1) end
+	n.tgY.Position, n.tgY.Size = zx(cur.tOpt - 60, cur.tOpt + 60)
+	n.tgG.Position, n.tgG.Size = zx(cur.tOpt - 20, cur.tOpt + 20)
 	n.vs.Text = if d.solo then "YOU  vs  <b>THE CLOCK</b>" else "YOU  vs  <b>" .. d.oppName .. "</b>  <font color='#96a0ac'>(" .. d.oppCar .. ")</font>" .. (if d.mode == "pvp" then "  · PLAYER" else "")
 	n.band.Position = UDim2.fromScale(d.band[1] / d.red, 0)
 	n.band.Size = UDim2.fromScale((d.band[2] - d.band[1]) / d.red, 1)
 	n.zone.Size = UDim2.fromScale(0, 1)
-	for _, nm in { "Stage", "A1", "A2", "A3", "G", "R" } do
+	for _, nm in { "Pre", "Stage", "A1", "A2", "A3", "G", "R" } do
 		n.lights[nm].BackgroundColor3 = OFF
 		setTree(1, nm, nil)
 		setTree(2, nm, nil)
 	end
-	say("🔥 BURNOUT BOX! Hold GAS to heat your tires", Color3.fromRGB(255, 170, 60), 4)
-	task.delay(4.6, function()
-		if cur then say(if cur.flash then "No tree! Hold GAS, then GO when the flashlight flashes" else "Staged. Hold GAS to rev into the green zone", Color3.new(1, 1, 1), 2.5) end
-	end)
+	if cur.flash then say("No tree tonight. Stage, hold your revs, and GO when the flashlight flashes!", C_AMBER, 3) end
 	setWalk(false)
 	bind()
 end
@@ -174,6 +239,22 @@ end
 local function onTick(d)
 	if not cur then return end
 	cur.gear = d.gear
+	cur.stg, cur.tt, cur.burning, cur.oppStg, cur.rpm = d.stg or cur.stg, d.tt or cur.tt, d.burn, d.oppStg, d.rpm
+	-- tire gauge
+	local tf = math.clamp((cur.tt - cur.tLo) / (cur.tHi - cur.tLo), 0, 1)
+	n.tgNeedle.Position = UDim2.new(tf, -2, 0, 0)
+	local dz = math.abs(cur.tt - cur.tOpt)
+	local zc = if dz <= 20 then C_GREEN elseif dz <= 60 then C_AMBER else C_RED
+	n.tireTxt.Text = string.format("%d°F", math.floor(cur.tt))
+	n.tireTxt.TextColor3 = zc
+	if not d.launched then
+		-- before launch the tach shows the launch zone: green in the band, yellow just around it
+		n.band.Position = UDim2.fromScale(d.rpm and cur.band[1] / cur.red or 0, 0)
+		n.band.Size = UDim2.fromScale((cur.band[2] - cur.band[1]) / cur.red, 1)
+		local y0, y1 = cur.band[1] - cur.red * 0.12, cur.band[2] + cur.red * 0.08
+		n.zoneY.Position = UDim2.fromScale(math.max(0, y0) / cur.red, 0)
+		n.zoneY.Size = UDim2.fromScale((y1 - math.max(0, y0)) / cur.red, 1)
+	end
 	local f = math.clamp(d.rpm / cur.red, 0, 1)
 	n.needle.Position = UDim2.new(f, -2, 0, 0)
 	n.fill.Size = UDim2.fromScale(f, 1)
@@ -181,14 +262,20 @@ local function onTick(d)
 		n.band.Size = UDim2.fromScale(0, 1)
 		local sp = cur.sp[d.gear]
 		if sp and d.gear < #cur.sp then
-			local g0, g1 = sp - cur.red * 0.03, math.min(cur.red - 20, sp + cur.red * 0.015)
-			n.zone.Position = UDim2.fromScale(g0 / cur.red, 0)
-			n.zone.Size = UDim2.fromScale((g1 - g0) / cur.red, 1)
+			-- shift zones: yellow = good, green = perfect (same math as the server)
+			local red = cur.red
+			local g0, g1 = sp - red * 0.03, math.min(red - 20, sp + red * 0.015)
+			local y0, y1 = sp - red * 0.1, math.max(g1, math.min(red - 15, sp + red * 0.06))
+			n.zone.Position = UDim2.fromScale(g0 / red, 0)
+			n.zone.Size = UDim2.fromScale((g1 - g0) / red, 1)
+			n.zoneY.Position = UDim2.fromScale(y0 / red, 0)
+			n.zoneY.Size = UDim2.fromScale((y1 - y0) / red, 1)
 		else
 			n.zone.Size = UDim2.fromScale(0, 1)
+			n.zoneY.Size = UDim2.fromScale(0, 1)
 		end
 	end
-	n.rpm.Text = string.format("%d rpm%s%s%s%s", math.floor(d.rpm), if d.burn then "  · <font color='#ff8a2b'>🔥 BURNOUT · tires " .. math.floor((d.heat or 0) * 100) .. "% hot</font>" else "", if d.slip > 0.1 then "  · <font color='#ffd02b'>WHEELSPIN</font>" else "", if d.limiter then "  · <font color='#e64646'>LIMITER!</font>" else "", if d.nos then "  · 💨 NOS" else "")
+	n.rpm.Text = string.format("%d rpm%s%s%s%s", math.floor(d.rpm), if d.burn then "  · <font color='#ff8a2b'>🔥 BURNOUT</font>" else "", if d.slip > 0.1 then "  · <font color='#ffd02b'>WHEELSPIN</font>" else "", if d.limiter then "  · <font color='#e64646'>LIMITER!</font>" else "", if d.nos then "  · 💨 NOS" else "")
 	n.gear.Text = if d.launched then tostring(d.gear) else "N"
 	n.mph.Text = string.format("%d mph", math.floor(d.mph))
 	local w = n.prog.AbsoluteSize.X / Ui.root.UIScale.Scale
@@ -205,6 +292,8 @@ local function fmt(v)
 end
 
 local function onResults(d)
+	if cur then cur.saidDone = true end
+	n.hint.Text, n.hintSub.Text = "", ""
 	n.res.Visible = true
 	n.shift.Visible, n.nos.Visible, n.launch.Visible, n.gas.Visible = false, false, false, false
 	n.resTitle.Text = if d.solo then (if d.me.red then "RED LIGHT" else string.format("%.3f s", d.me.et or 0)) elseif d.tie then "TIE!" elseif d.win then "YOU WIN!" else "YOU LOSE"
@@ -216,6 +305,7 @@ local function onResults(d)
 	local sh = d.shifts
 	n.resNotes.Text = table.concat(d.notes or {}, "\n")
 	n.resBody.Text = line(d.me) .. (if d.solo then string.format("\n60 ft: %s", fmt(d.me.t60)) else "\n" .. line(d.opp)) .. "\n\nLaunch: " .. string.upper(d.me.launch or "--") .. string.format("\nShifts: %d perfect · %d good · %d early · %d late", sh.perfect, sh.good, sh.early, sh.late)
+		.. (if d.me.tz then string.format("\nTires at launch: %s (%d°F, best about %d°F)", string.upper(d.me.tz), d.me.tl or 0, d.me.tOpt or 0) else "")
 		.. "\n\n<font color='#96a0ac'>RT = reaction time · ET = time down the track</font>"
 	n.resCash.Text = (if d.cash > 0 then "+" .. Ui.money(d.cash) .. "   " else "") .. "+" .. d.rep .. " rep"
 end
@@ -226,7 +316,7 @@ local function onEnd()
 	unbind()
 	setWalk(true)
 	n.hud.Visible = false
-	for _, nm in { "Stage", "A1", "A2", "A3", "G", "R" } do
+	for _, nm in { "Pre", "Stage", "A1", "A2", "A3", "G", "R" } do
 		setTree(1, nm, nil)
 		setTree(2, nm, nil)
 	end
@@ -237,34 +327,67 @@ local function render(dt)
 	if not cur then return end
 	local t = workspace:GetServerTimeNow()
 	local tr = cur.tree
-	local lit = {
-		Stage = if t >= tr.stage then C_STAGE else nil,
-		A1 = if t >= tr.a1 and t < tr.green then C_AMBER else nil,
-		A2 = if t >= tr.a2 and t < tr.green then C_AMBER else nil,
-		A3 = if t >= tr.a3 and t < tr.green then C_AMBER else nil,
-		G = if t >= tr.green and not cur.redLight then (if cur.flash then Color3.new(1, 1, 1) else C_GREEN) else nil,
-		R = if cur.redLight then C_RED else nil,
-	}
-	if cur.burnPhase and tr.burnEnd and t >= tr.burnEnd then
-		-- burnout's over: the button becomes NOS (shows after you launch, if you have nitrous)
-		cur.burnPhase = false
-		setGas(false)
-		n.nos.Text = "💨 NOS"
-		n.nos.BackgroundColor3 = Color3.fromRGB(40, 90, 230)
-		n.nos.Visible = false
+	local g = tr.green
+	local function laneLit(stg)
+		return {
+			Pre = if stg and stg >= 1 and not cur.launchedAt then C_STAGE else nil,
+			Stage = if stg and stg >= 2 and not cur.launchedAt then C_STAGE else nil,
+			A1 = if g and t >= tr.a1 and t < g then C_AMBER else nil,
+			A2 = if g and t >= tr.a2 and t < g then C_AMBER else nil,
+			A3 = if g and t >= tr.a3 and t < g then C_AMBER else nil,
+			G = if g and t >= g and not cur.redLight then (if cur.flash then Color3.new(1, 1, 1) else C_GREEN) else nil,
+			R = if cur.redLight then C_RED else nil,
+		}
 	end
-	if cur.flash and not cur.flashed and t >= tr.green then
+	local lit = laneLit(cur.stg)
+	local olit = laneLit(if cur.solo then 2 else cur.oppStg)
+	if cur.flash and g and not cur.flashed and t >= g then
 		cur.flashed = true
 		say("🔦 GO!", Color3.new(1, 1, 1), 0.7)
 	end
 	if not cur.treeDone then
-		for _, nm in { "Stage", "A1", "A2", "A3", "G", "R" } do
+		for _, nm in { "Pre", "Stage", "A1", "A2", "A3", "G", "R" } do
 			n.lights[nm].BackgroundColor3 = lit[nm] or OFF
 			setTree(cur.lane, nm, lit[nm])
-			if nm ~= "R" then setTree(3 - cur.lane, nm, lit[nm]) end
+			if nm ~= "R" then setTree(3 - cur.lane, nm, olit[nm]) end
 		end
-		if t > tr.green + 3 then cur.treeDone = true end
+		if g and t > g + 3 then cur.treeDone = true end
 	end
+	if n.res.Visible then return end
+	-- which buttons show, and the coach hint (what to press next)
+	local stg, pre = cur.stg or 0, not cur.launched
+	n.burn.Visible = pre and stg == 0
+	n.gas.Visible = pre
+	n.gas.Text = if stg < 2 then "STAGE ▶\n<font size='14'>(tap)</font>" else "GAS\n<font size='14'>(hold)</font>"
+	n.deep.Visible = pre and stg >= 2 and stg < 3 and not g
+	n.launch.Visible = pre
+	n.shift.Visible = not pre and not cur.saidDone
+	n.nos.Visible = not pre and cur.nosOk and not cur.nosUsed and not cur.saidDone
+	local dz = math.abs((cur.tt or 0) - (cur.tOpt or 140))
+	local zone = if dz <= 20 then "green" elseif dz <= 60 then "yellow" else "red"
+	local msg, sub, col = "", "", Color3.new(1, 1, 1)
+	if not pre then
+		msg, sub, col = "Shift when the bar turns GREEN (" .. kn("gas") .. " or " .. kn("launch") .. ")", if cur.nosOk and not cur.nosUsed then "Hit " .. kn("nos") .. " for nitrous!" else "", C_GREEN
+	elseif stg == 0 then
+		if cur.burning then
+			msg, sub, col = "Keep holding… let go of BURNOUT in the GREEN", "The TIRE gauge shows how hot your tires are.", if zone == "green" then C_GREEN else C_AMBER
+		elseif zone == "green" or (cur.tt or 0) > (cur.tOpt or 140) then
+			msg, sub, col = "Tap STAGE (" .. kn("gas") .. ") to roll up to the line", "Your car creeps up until the PRE-STAGE bulbs light.", C_GREEN
+		else
+			msg, sub, col = "Press and HOLD 🔥 BURNOUT (" .. kn("burn") .. ")", "This heats your tires for grip. Watch the TIRE gauge and let go in the GREEN.", Color3.fromRGB(255, 170, 60)
+		end
+	elseif stg == 0.5 then
+		msg, sub, col = "Rolling into the beams…", "", Color3.fromRGB(90, 170, 255)
+	elseif stg == 1 then
+		msg, sub, col = "PRE-STAGED. Tap STAGE (" .. kn("gas") .. ") again", "Roll the last few inches into the STAGE beam.", Color3.fromRGB(90, 170, 255)
+	elseif not g then
+		local inBand = (cur.rpm or 0) >= cur.band[1] and (cur.rpm or 0) <= cur.band[2]
+		msg = if inBand then "Hold it there… watch the tree!" else "STAGED. HOLD GAS (" .. kn("gas") .. ") in the GREEN zone"
+		sub, col = "Launch (" .. kn("launch") .. ") when the light turns green. " .. (if stg < 3 then "Deep stage (" .. kn("deep") .. ") = shorter roll, riskier." else "DEEP STAGED."), if inBand then C_GREEN else C_AMBER
+	else
+		msg, sub, col = if cur.flash then "GO on the flash! (" .. kn("launch") .. ")" else "LAUNCH on GREEN! (" .. kn("launch") .. ")", "Go early and you red-light.", C_GREEN
+	end
+	n.hint.Text, n.hintSub.Text, n.hint.TextColor3 = msg, sub, col
 	local m = cur.model
 	if m and m.Parent then
 		local p = m:GetPivot().Position
@@ -279,21 +402,20 @@ end
 function RaceHud.init(app, showroom)
 	App, Showroom = app, showroom
 	build()
-	n.gas.InputBegan:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then setGas(true) end
-	end)
-	n.gas.InputEnded:Connect(function(i)
-		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then setGas(false) end
-	end)
+	local function holdBtn(btn, fn)
+		btn.InputBegan:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then fn(true) end
+		end)
+		btn.InputEnded:Connect(function(i)
+			if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then fn(false) end
+		end)
+	end
+	holdBtn(n.gas, setGas)
+	holdBtn(n.burn, setBurn)
 	n.launch.Activated:Connect(launch)
 	n.shift.Activated:Connect(shift)
 	n.nos.Activated:Connect(nitrous)
-	n.nos.InputBegan:Connect(function(i)
-		if cur and cur.burnPhase and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then setGas(true) end
-	end)
-	n.nos.InputEnded:Connect(function(i)
-		if cur and cur.burnPhase and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then setGas(false) end
-	end)
+	n.deep.Activated:Connect(deep)
 	Remotes.RaceEvent.OnClientEvent:Connect(function(d)
 		if d.type == "finding" then
 			n.finding.Visible = true
@@ -301,10 +423,28 @@ function RaceHud.init(app, showroom)
 			onStart(d)
 		elseif d.type == "tick" then
 			onTick(d)
+		elseif d.type == "tree" then
+			if cur then cur.tree = d.tree end
+		elseif d.type == "staged" then
+			say("STAGED. Hold GAS, launch on green!", Color3.fromRGB(90, 170, 255), 1.2)
+		elseif d.type == "deep" then
+			say("DEEP STAGED", Color3.fromRGB(90, 170, 255), 1)
 		elseif d.type == "launch" then
+			if not cur then return end
+			cur.launched, cur.launchedAt = true, true
+			setGas(false)
+			setBurn(false)
+			if d.tz then
+				task.delay(0.35, function()
+					say(if d.tz == "green" then "TIRES: GREEN · full grip!" elseif d.tz == "yellow" then "TIRES: YELLOW · a little slippery" else "TIRES: RED · no grip! Do a better burnout",
+						if d.tz == "green" then C_GREEN elseif d.tz == "yellow" then C_AMBER else C_RED, 1.2)
+				end)
+			end
 			if d.red then
 				cur.redLight = true
-				say("RED LIGHT! Too early", C_RED, 2)
+				say("RED LIGHT! " .. (d.why or "Too early"), C_RED, 2)
+			elseif d.asleep then
+				say("Asleep at the tree!", C_RED, 1.2)
 			else
 				local q = d.q
 				say(if q == "perfect" then "PERFECT LAUNCH!" elseif q == "good" then "Good launch" elseif q == "bog" then "BOGGED! Rev higher next time." else "WHEELSPIN! Too many revs.",
@@ -316,7 +456,7 @@ function RaceHud.init(app, showroom)
 				if q == "perfect" then C_GREEN elseif q == "good" then C_AMBER else C_RED, 0.8)
 		elseif d.type == "nos" then
 			say("💨 NITROUS!", Color3.fromRGB(90, 160, 255), 0.9)
-			n.nos.Visible = false
+			if cur then cur.nosUsed = true end
 		elseif d.type == "results" then
 			onResults(d)
 		elseif d.type == "end" then

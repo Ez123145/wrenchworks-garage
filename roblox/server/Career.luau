@@ -458,6 +458,21 @@ function Career.init()
 			Profile.push(p)
 		end
 	end, 0.3)
+	-- custom race keybinds: { gas = "Space", launch = "Return", ... } (KeyCode names)
+	local KB = { gas = true, launch = true, burn = true, deep = true, nos = true }
+	Net.on("SetKeys", function(p, k)
+		local d = Profile.get(p)
+		if not d or type(k) ~= "table" then return end
+		local out = {}
+		for a, name in k do
+			if KB[a] and type(name) == "string" and #name < 30 then
+				local ok = pcall(function() return Enum.KeyCode[name] end)
+				if ok then out[a] = name end
+			end
+		end
+		d.keys = out
+		Profile.push(p)
+	end, 0.3)
 	Opp.warm()
 end
 
