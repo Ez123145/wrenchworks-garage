@@ -28,7 +28,7 @@ CarModel.BODY = BODY
 
 local DARK = Color3.fromRGB(20, 20, 23)
 local TRIM = Color3.fromRGB(32, 32, 36)
-local CHROME = Color3.fromRGB(210, 210, 218)
+local CHROME = Color3.fromRGB(176, 180, 186)
 local GLASS = Color3.fromRGB(28, 40, 52)
 
 local function hex(h, fallback)
@@ -49,6 +49,10 @@ local function mk(m, class, name, size, cf, color, material)
 	p.CanTouch = false
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
+	if material == Enum.Material.Metal and color == CHROME then
+		p.Material = Enum.Material.SmoothPlastic
+		p.Reflectance = 0.3
+	end
 	p.Parent = m
 	return p
 end
@@ -212,7 +216,7 @@ function CarModel.build(build, bodyName, label)
 
 	-- wheels
 	local rimId = P("wheels")
-	local rimCol = if rimId == "chrome" or rimId == "spinner" then Color3.fromRGB(238, 238, 244) elseif rimId == "forged" or rimId == "drag" or rimId == "beadlock" then Color3.fromRGB(55, 55, 60)
+	local rimCol = if rimId == "chrome" or rimId == "spinner" then CHROME elseif rimId == "forged" or rimId == "drag" or rimId == "beadlock" then Color3.fromRGB(55, 55, 60)
 		elseif rimId == "deep" then Color3.fromRGB(200, 170, 90) elseif rimId == "mesh" then Color3.fromRGB(190, 190, 196) else CHROME
 	local rimK = if chunky then 0.52 elseif rimId == "deep" or rimId == "forged" then 0.68 else 0.62
 	for _, w in { { xf, fD, fW, trackF }, { xr, rD, rW, trackR } } do
@@ -229,6 +233,19 @@ function CarModel.build(build, bodyName, label)
 			end
 			if P("brakes") == "bbk" then
 				cyl(m, "Caliper", x + d * 0.18, d / 2 + d * 0.12, s * (tz - wd / 2 + 0.05), d * 0.22, 0.12, Color3.fromRGB(220, 30, 30))
+			end
+		end
+	end
+	-- lifted: show the frame, axles and shocks under the body so it doesn't float
+	local axleY = math.max(fD, rD) / 2
+	if y0 - axleY > 0.7 then
+		for _, s in { -1, 1 } do
+			box(m, "FrameRail", xr - aR, xf + aF, axleY + 0.2, y0, s * (hw - 1.7) - 0.25, s * (hw - 1.7) + 0.25, DARK, Enum.Material.Metal)
+		end
+		for _, a in { { xf, fD }, { xr, rD } } do
+			box(m, "Axle", a[1] - 0.25, a[1] + 0.25, a[2] / 2 - 0.25, a[2] / 2 + 0.25, -hw + 0.6, hw - 0.6, TRIM, Enum.Material.Metal)
+			for _, s in { -1, 1 } do
+				box(m, "Shock", a[1] - 0.6, a[1] - 0.25, a[2] / 2, y0 + 0.1, s * (hw - 1.2) - 0.18, s * (hw - 1.2) + 0.18, Color3.fromRGB(255, 200, 0), Enum.Material.Metal)
 			end
 		end
 	end
