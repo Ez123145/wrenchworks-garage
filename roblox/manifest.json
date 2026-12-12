@@ -130,6 +130,11 @@
    "path": "StarterPlayer.StarterPlayerScripts.Client.Controllers.CareerUi",
    "class": "ModuleScript",
    "file": "client/CareerUi.luau"
+  },
+  {
+   "path": "ServerStorage.WWTools.Scout",
+   "class": "ModuleScript",
+   "file": "tools/Scout.luau"
   }
  ]
 }
