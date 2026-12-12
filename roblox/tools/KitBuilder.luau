@@ -247,7 +247,7 @@ function KB.make(name, cfg)
 		-- use the single biggest outside part (the main body shell)
 		local big, ba = nil, 0
 		for _, p in partsOf(m) do
-			if p:GetAttribute("Glass") then continue end
+			if p:GetAttribute("Glass") or (p.Color.R + p.Color.G + p.Color.B) / 3 < 0.1 then continue end
 			local sz = p.Size
 			local a = sz.X * sz.Y + sz.Y * sz.Z + sz.X * sz.Z
 			if a > ba then big, ba = p, a end
