@@ -237,8 +237,8 @@ local function render(dt)
 	local m = cur.model
 	if m and m.Parent then
 		local p = m:GetPivot().Position
-		local side = if cur.lane == 1 then -14 else 14
-		local want = CFrame.lookAt(p + Vector3.new(-23, 8, side), p + Vector3.new(16, 2, 0))
+		local side = if cur.lane == 1 then -5 else 5
+		local want = CFrame.lookAt(p + Vector3.new(-25, 7, side), p + Vector3.new(18, 2, 0))
 		local cam = workspace.CurrentCamera
 		cam.CameraType = Enum.CameraType.Scriptable
 		cam.CFrame = cam.CFrame:Lerp(want, math.clamp(dt * 6, 0, 1))

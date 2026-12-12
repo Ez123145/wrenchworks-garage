@@ -50,14 +50,14 @@ App.level = level
 local function buildShell()
 	local root = Ui.root
 	-- top bar
-	local top = panel({ Size = UDim2.new(1, -24, 0, 56), Position = UDim2.fromOffset(12, 10), Parent = root })
+	local top = panel({ Size = UDim2.new(1, -184, 0, 56), Position = UDim2.fromOffset(172, 10), Parent = root })
 	nodes.top = top
-	label({ Text = "<font color='#ff8a2b'>STREET</font> TUNERS", Font = Enum.Font.GothamBlack, TextSize = 26, Size = UDim2.fromOffset(260, 56), Position = UDim2.fromOffset(84, 0), TextWrapped = false, Parent = top })
-	nodes.cash = label({ Text = "$0", Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = C.green, Size = UDim2.fromOffset(180, 56), Position = UDim2.fromOffset(350, 0), Parent = top })
-	nodes.rep = label({ Text = "", TextSize = 15, Size = UDim2.fromOffset(260, 22), Position = UDim2.fromOffset(530, 8), Parent = top })
-	local bar = make("Frame", { Size = UDim2.fromOffset(240, 8), Position = UDim2.fromOffset(530, 34), BackgroundColor3 = C.panel2, BorderSizePixel = 0, Parent = top }, { Ui.corner(4) })
+	label({ Text = "<font color='#ff8a2b'>STREET</font> TUNERS", Font = Enum.Font.GothamBlack, TextSize = 26, Size = UDim2.fromOffset(260, 56), Position = UDim2.fromOffset(16, 0), TextWrapped = false, Parent = top })
+	nodes.cash = label({ Text = "$0", Font = Enum.Font.GothamBlack, TextSize = 22, TextColor3 = C.green, Size = UDim2.fromOffset(180, 56), Position = UDim2.fromOffset(250, 0), Parent = top })
+	nodes.rep = label({ Text = "", TextSize = 15, Size = UDim2.fromOffset(260, 22), Position = UDim2.fromOffset(420, 8), Parent = top })
+	local bar = make("Frame", { Size = UDim2.fromOffset(240, 8), Position = UDim2.fromOffset(420, 34), BackgroundColor3 = C.panel2, BorderSizePixel = 0, Parent = top }, { Ui.corner(4) })
 	nodes.repBar = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.gold, BorderSizePixel = 0, Parent = bar }, { Ui.corner(4) })
-	nodes.carName = label({ Text = "", TextSize = 15, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, -820, 0, 56), Position = UDim2.fromOffset(800, 0), Parent = top })
+	nodes.carName = label({ Text = "", TextSize = 15, TextColor3 = C.muted, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(1, -700, 0, 56), Position = UDim2.fromOffset(680, 0), Parent = top })
 
 	-- side menu (same tabs as the web game)
 	local side = panel({ Size = UDim2.fromOffset(150, 520), Position = UDim2.fromOffset(12, 76), Parent = root })
@@ -503,6 +503,9 @@ end
 
 function App.init(showroom)
 	Showroom = showroom
+	pcall(function()
+		game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
+	end)
 	buildShell()
 	Remotes.Profile.OnClientEvent:Connect(function(d)
 		local first = App.profile == nil
