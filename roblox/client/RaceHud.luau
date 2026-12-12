@@ -106,6 +106,7 @@ local function shift()
 	Remotes.Shift:FireServer()
 end
 local function nitrous()
+	if cur and cur.burnPhase then return end
 	if cur and cur.launched then Remotes.Nitrous:FireServer() end
 end
 
@@ -148,7 +149,11 @@ local function onStart(d)
 	App.setRacing(true)
 	n.hud.Visible = true
 	n.res.Visible = false
-	n.launch.Visible, n.shift.Visible, n.nos.Visible, n.gas.Visible = true, false, false, true
+	n.launch.Visible, n.shift.Visible, n.nos.Visible, n.gas.Visible = true, false, true, true
+	-- the NOS button starts as the BURNOUT button (hold it), then turns into NOS after the burnout box
+	cur.burnPhase = true
+	n.nos.Text = "🔥 BURNOUT\n<font size='14'>(hold)</font>"
+	n.nos.BackgroundColor3 = Color3.fromRGB(230, 100, 30)
 	n.vs.Text = if d.solo then "YOU  vs  <b>THE CLOCK</b>" else "YOU  vs  <b>" .. d.oppName .. "</b>  <font color='#96a0ac'>(" .. d.oppCar .. ")</font>" .. (if d.mode == "pvp" then "  · PLAYER" else "")
 	n.band.Position = UDim2.fromScale(d.band[1] / d.red, 0)
 	n.band.Size = UDim2.fromScale((d.band[2] - d.band[1]) / d.red, 1)
@@ -240,6 +245,14 @@ local function render(dt)
 		G = if t >= tr.green and not cur.redLight then (if cur.flash then Color3.new(1, 1, 1) else C_GREEN) else nil,
 		R = if cur.redLight then C_RED else nil,
 	}
+	if cur.burnPhase and tr.burnEnd and t >= tr.burnEnd then
+		-- burnout's over: the button becomes NOS (shows after you launch, if you have nitrous)
+		cur.burnPhase = false
+		setGas(false)
+		n.nos.Text = "💨 NOS"
+		n.nos.BackgroundColor3 = Color3.fromRGB(40, 90, 230)
+		n.nos.Visible = false
+	end
 	if cur.flash and not cur.flashed and t >= tr.green then
 		cur.flashed = true
 		say("🔦 GO!", Color3.new(1, 1, 1), 0.7)
@@ -275,6 +288,12 @@ function RaceHud.init(app, showroom)
 	n.launch.Activated:Connect(launch)
 	n.shift.Activated:Connect(shift)
 	n.nos.Activated:Connect(nitrous)
+	n.nos.InputBegan:Connect(function(i)
+		if cur and cur.burnPhase and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then setGas(true) end
+	end)
+	n.nos.InputEnded:Connect(function(i)
+		if cur and cur.burnPhase and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then setGas(false) end
+	end)
 	Remotes.RaceEvent.OnClientEvent:Connect(function(d)
 		if d.type == "finding" then
 			n.finding.Visible = true
