@@ -10,7 +10,7 @@ local KB = {}
 -- body = { asset id, flip (front is the other way), extra names to delete }
 KB.KITS = {
 	muscle = { 3469030735 },
-	promod = { 16772668451 },
+	promod = { 16772668451, flip = true, minBright = 0.2 },
 	gasser = { 5432218872, paintBig = true },
 	pickup = { 18431383784 },
 	hatch = { 157445433, minBright = 0.12 },
