@@ -44,12 +44,12 @@
 
 <div id="hudBtns" class="hidden">
   <button id="btnMute" title="Mute (M)">🔊</button>
-  <button id="btnPause" title="Pause (Esc)">⏸</button>
+  <button id="btnPause" title="Pause (Esc)" style="font-weight:900;letter-spacing:-2px">❚❚</button>
 </div>
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V117</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V118</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -1370,23 +1370,37 @@ function drawHUD(main) {
   const pc = percent(), bw = Math.min(420, W * 0.5), bx = (W - bw) / 2;
   cx.fillStyle = '#ffffff22'; roundRect(bx, 14, bw, 14, 7); cx.fill();
   cx.save(); cx.shadowColor = main; cx.shadowBlur = 12; cx.fillStyle = main; roundRect(bx, 14, Math.max(14, bw * pc / 100), 14, 7); cx.fill(); cx.restore();
-  cx.fillStyle = '#fff'; cx.font = 'bold 18px Arial'; cx.textAlign = 'center';
-  cx.fillText(pc + '%', W / 2, 50);
-  cx.textAlign = 'left'; cx.font = 'bold 20px Arial';
+  // info pill under the bar: percent + the 3 gold bolts
+  const pillW = 190, px0 = W / 2 - pillW / 2, py0 = 36;
+  cx.fillStyle = 'rgba(10,12,16,.6)'; roundRect(px0, py0, pillW, 30, 15); cx.fill();
+  cx.strokeStyle = 'rgba(255,255,255,.15)'; cx.lineWidth = 1; cx.stroke();
+  cx.fillStyle = '#fff'; cx.font = 'bold 17px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(pc + '%', px0 + 38, py0 + 16);
+  cx.fillStyle = 'rgba(255,255,255,.2)'; cx.fillRect(px0 + 74, py0 + 7, 1, 16);
+  lv.coins.forEach((ci, k) => {
+    const bx2 = px0 + 102 + k * 30, by2 = py0 + 15, got = P.used[ci];
+    cx.save(); cx.translate(bx2, by2); cx.beginPath();
+    for (let q = 0; q < 6; q++) { const a = q * Math.PI / 3; cx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10); }
+    cx.closePath();
+    if (got) { cx.shadowColor = '#ffd02b'; cx.shadowBlur = 10; cx.fillStyle = '#ffd02b'; cx.fill(); cx.shadowBlur = 0; cx.fillStyle = '#b8860b'; cx.beginPath(); cx.arc(0, 0, 4, 0, 6.283); cx.fill(); }
+    else { cx.strokeStyle = 'rgba(255,255,255,.35)'; cx.lineWidth = 2; cx.stroke(); }
+    cx.restore();
+  });
+  cx.textBaseline = 'alphabetic';
+  cx.textAlign = 'left'; cx.font = 'bold 20px Arial'; cx.fillStyle = '#fff';
   cx.fillText('Attempt ' + attempts, 16, 30);
-  cx.textAlign = 'right'; cx.fillText(lv.coins.map(ci => P.used[ci] ? '🔩' : '◌').join(' '), W - 110, 30); cx.textAlign = 'left';
   cx.font = '14px Arial'; cx.globalAlpha = 0.75;
   cx.fillText(lv.def.name + '  ·  Nitro Hop', 16, 50);
   if (practice) {
     cx.fillStyle = '#33e07a';
-    cx.fillText('PRACTICE — Z: checkpoint  X: remove', 16, 70);
+    cx.fillText(W < 900 ? 'PRACTICE · Z / X flags' : 'PRACTICE — Z: checkpoint  X: remove', 16, 70);
   }
   cx.globalAlpha = 1;
 }
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 117;
+const NH_BUILD = 118;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
