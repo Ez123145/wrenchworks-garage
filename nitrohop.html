@@ -7,7 +7,8 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:#0d1015;font-family:Arial,Helvetica,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
-  canvas{display:block;position:fixed;inset:0}
+  #c{display:block;position:fixed;inset:0}
+  .card canvas{display:block;margin:0 auto 6px;border-radius:10px}
   .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(10,13,18,.78);z-index:5;overflow-y:auto;padding:24px 12px}
   #menu{justify-content:flex-start}
   .hidden{display:none!important}
@@ -48,13 +49,12 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V111</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V112</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
     <button id="btnPractice" class="alt toggle">Practice Mode: OFF</button>
-    <span class="small">Cube color:</span>
-    <div id="swatches" style="display:flex;gap:8px"></div>
+    <button id="btnGarage">🎨 GARAGE · SKINS</button>
   </div>
   <div class="help">
     Jump: <b>Space</b> / <b>↑</b> / <b>W</b> / <b>click</b> / <b>tap</b> — hold to keep jumping<br>
@@ -63,6 +63,13 @@
     Practice: <b>Z</b> = place checkpoint, <b>X</b> = remove checkpoint<br>
     <b>Esc</b> = pause, <b>R</b> = restart, <b>M</b> = mute
   </div>
+</div>
+
+<div id="garage" class="overlay hidden" style="justify-content:flex-start">
+  <h1 style="font-size:40px">🎨 <i>GARAGE</i></h1>
+  <div class="sub">PICK A DESIGN FOR EACH VEHICLE · PAINT IT ANY COLOR</div>
+  <div id="garageBody" style="text-align:center;max-width:1000px"></div>
+  <div class="row"><button id="btnGarageBack">◀ BACK TO LEVELS</button></div>
 </div>
 
 <div id="pause" class="overlay hidden">
@@ -467,7 +474,7 @@ function simStep(P, lv, held, tap, dt) {
 // ======================= CORE-END =======================
 
 // ---------- screen ----------
-const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const cv = document.getElementById('c'); let cx = cv.getContext('2d');
 let W = 0, H = 0, S = 40, baseY = 0;
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -600,7 +607,7 @@ function die() {
   recordBest();
   for (let i = 0; i < 40; i++) {
     const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 9;
-    particles.push({ x: P.x + 0.5, y: P.y + 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, max: 0.8, size: 0.12 + Math.random() * 0.18, c: COLORS[save.color] });
+    particles.push({ x: P.x + 0.5, y: P.y + 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, max: 0.8, size: 0.12 + Math.random() * 0.18, c: c1() });
   }
   sfxCrash();
   if (!practice) stopMusic();
@@ -659,7 +666,7 @@ function toMenu() {
   buildMenu(); showOnly('menu');
 }
 function showOnly(id) {
-  for (const k of ['menu', 'pause', 'done']) document.getElementById(k).classList.toggle('hidden', k !== id);
+  for (const k of ['menu', 'pause', 'done', 'garage']) document.getElementById(k).classList.toggle('hidden', k !== id);
 }
 
 // ---------- input (actions, not keys) ----------
@@ -708,12 +715,6 @@ function buildMenu() {
       <div class="small">Practice: ${b.p}%</div><div class="bar p"><div style="width:${b.p}%"></div></div>`;
     el.onclick = () => startLevel(i);
     cards.appendChild(el);
-  });
-  const sw = document.getElementById('swatches'); sw.innerHTML = '';
-  COLORS.forEach((c, i) => {
-    const s = document.createElement('div'); s.className = 'swatch' + (i === save.color ? ' sel' : '');
-    s.style.background = c; s.onclick = () => { save.color = i; persist(); buildMenu(); };
-    sw.appendChild(s);
   });
 }
 buildMenu(); setMuted(save.muted);
@@ -770,7 +771,7 @@ function update(dt) {
   // trail
   if (particles.length < 300) {
     if (P.mode === 'ship') particles.push({ x: P.x + 0.05, y: P.y + 0.35, vx: -3 - Math.random() * 2, vy: (Math.random() - 0.5) * 2, life: 0.35, max: 0.35, size: 0.14, c: '#ff9a2e' });
-    else if (P.onGround && Math.random() < 0.5) particles.push({ x: P.x + 0.1, y: P.y + 0.05, vx: -2 - Math.random() * 2, vy: 1 + Math.random() * 2, life: 0.3, max: 0.3, size: 0.09, c: COLORS[save.color] });
+    else if (P.onGround && Math.random() < 0.5) particles.push({ x: P.x + 0.1, y: P.y + 0.05, vx: -2 - Math.random() * 2, vy: 1 + Math.random() * 2, life: 0.3, max: 0.3, size: 0.09, c: c1() });
   }
   if (res === 1) die();
   else if (res === 2) win();
@@ -866,16 +867,15 @@ function render(alpha, real) {
   cx.globalAlpha = 1;
 
   // player
-  if (state === 'menu') drawCube(X(rx + 0.5), Y(0.5 + Math.abs(Math.sin(menuScroll * 0.6)) * 1.5), menuScroll * 40, COLORS[save.color]);
+  if (state === 'menu') drawVehicle('cube', X(rx + 0.5), Y(0.5 + Math.abs(Math.sin(menuScroll * 0.6)) * 1.5), menuScroll * 40);
   else if (state !== 'dead' && state !== 'won') {
-    const pxs = X(rx + P.sz / 2), pys = Y(ry + P.sz / 2), col = COLORS[save.color];
+    const pxs = X(rx + P.sz / 2), pys = Y(ry + P.sz / 2), col = c1();
     if (P.mode === 'wave' && waveTrail.length > 1) {
       cx.save(); cx.strokeStyle = col; cx.lineWidth = S * 0.18 * P.sz; cx.globalAlpha = 0.7; cx.lineJoin = 'round';
       cx.beginPath(); waveTrail.forEach(([tx, ty], k) => k ? cx.lineTo(X(tx), Y(ty)) : cx.moveTo(X(tx), Y(ty))); cx.stroke(); cx.restore();
     }
     cx.save(); cx.translate(pxs, pys); cx.scale(P.sz, P.grav < 0 && P.mode !== 'cube' && P.mode !== 'ball' ? -P.sz : P.sz); cx.translate(-pxs, -pys);
-    const VEH = { cube: drawCube, ship: drawShip, ball: drawTire, ufo: drawHover, wave: drawDart, spider: drawCrawler };
-    VEH[P.mode](pxs, pys, P.rot, col);
+    drawVehicle(P.mode, pxs, pys, P.rot);
     cx.restore();
   }
   cx.restore();
@@ -961,68 +961,208 @@ function drawObj(o, i, main, pulse) {
   }
 }
 
+// ===== Skins: designs for each vehicle, unlocked with gold bolts =====
+const PAINT = ['#ff8a2b', '#ff2a3c', '#ffd02b', '#b6ff2e', '#22c55e', '#2ee6ff', '#3d8bff', '#b04dff', '#ff3df0', '#ffffff', '#8fa0b1', '#1b1f26'];
+const SKINS = {
+  cube:   [['helmet', 'Race Helmet', 0], ['gear', 'Gearhead', 3], ['battery', 'Battery', 6], ['hazard', 'Hazard', 9], ['radiator', 'Radiator', 12], ['toolbox', 'Toolbox', 16], ['piston', 'Piston', 21], ['chrome', 'Chrome', 27], ['gold', 'Solid Gold', 36]],
+  ship:   [['jet', 'Jet Wing', 0], ['rocket', 'Rocket Sled', 6], ['biplane', 'Biplane', 15], ['spoiler', 'Spoiler Wing', 30]],
+  ball:   [['street', 'Street Tire', 0], ['offroad', 'Mud Tire', 6], ['whitewall', 'Whitewall', 15], ['neon', 'Neon Rim', 30]],
+  ufo:    [['pod', 'Hover Pod', 0], ['drone', 'Drone', 6], ['saucer', 'Big Saucer', 15], ['thruster', 'Thruster', 30]],
+  wave:   [['arrow', 'Arrow', 0], ['wrench', 'Wrench', 6], ['zap', 'Lightning', 15], ['plane', 'Paper Plane', 30]],
+  spider: [['robot', 'Shop Bot', 0], ['jack', 'Floor Jack', 6], ['sixleg', 'Six-Leg', 15], ['tank', 'Tread Tank', 30]],
+};
+const VEH_NAMES = { cube: 'Cube', ship: 'Flyer', ball: 'Tire', ufo: 'Hover', wave: 'Dart', spider: 'Crawler' };
+function totalBolts() { return LEVEL_DEFS.reduce((n, d) => n + bestOf(d.id).bolts.length, 0); }
+function skinOf(mode) {
+  save.skin = save.skin || {};
+  const id = save.skin[mode], list = SKINS[mode], got = totalBolts();
+  const s = list.find(k => k[0] === id && got >= k[2]);
+  return s ? s[0] : list[0][0];
+}
+const c1 = () => PAINT[save.color] || PAINT[0];
+const c2 = () => PAINT[save.color2 == null ? 9 : save.color2] || '#ffffff';
+
 function roundRect(x, y, w, h, r) {
   cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r);
   cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath();
 }
-function drawCube(px, py, rot, color) {
-  const s = S * 0.94;
+const circ = (x, y, r) => { cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill(); };
+function drawVehicle(mode, px, py, rot, skin) {
+  ({ cube: drawCube, ship: drawShip, ball: drawTire, ufo: drawHover, wave: drawDart, spider: drawCrawler })[mode](px, py, rot, skin || skinOf(mode));
+}
+
+function drawCube(px, py, rot, skin) {
+  const s = S * 0.94, A = c1(), B = c2(), D = '#120a1a';
   cx.save(); cx.translate(px, py); cx.rotate(rot * Math.PI / 180);
-  cx.shadowColor = color; cx.shadowBlur = 14;
-  cx.fillStyle = color; roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.fill();
-  cx.shadowBlur = 0;
-  cx.fillStyle = '#ffffffcc'; cx.fillRect(-s * 0.08, -s / 2, s * 0.16, s);          // racing stripe
-  cx.fillStyle = '#120a1a'; roundRect(-s * 0.42, -s * 0.2, s * 0.84, s * 0.3, s * 0.12); cx.fill(); // visor
-  cx.fillStyle = '#7fe8ff'; cx.fillRect(-s * 0.32, -s * 0.13, s * 0.22, s * 0.05);   // visor shine
-  cx.fillStyle = '#120a1a';
-  for (const bx of [-0.32, 0.32]) { cx.beginPath(); cx.arc(bx * s, 0.3 * s, s * 0.06, 0, Math.PI * 2); cx.fill(); } // bolts
+  let body = A;
+  if (skin === 'chrome' || skin === 'gold') {
+    const gr = cx.createLinearGradient(-s / 2, -s / 2, s / 2, s / 2);
+    if (skin === 'gold') { gr.addColorStop(0, '#fff3a0'); gr.addColorStop(0.5, '#ffc21a'); gr.addColorStop(1, '#a86a00'); }
+    else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#9aa6b2'); gr.addColorStop(1, '#4a5560'); }
+    body = gr;
+  }
+  cx.shadowColor = skin === 'gold' ? '#ffd02b' : A; cx.shadowBlur = 14;
+  cx.fillStyle = body; roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.fill(); cx.shadowBlur = 0;
+  if (skin === 'helmet' || skin === 'chrome' || skin === 'gold') {
+    cx.fillStyle = skin === 'helmet' ? B : A; cx.fillRect(-s * 0.08, -s / 2, s * 0.16, s);
+    cx.fillStyle = D; roundRect(-s * 0.42, -s * 0.2, s * 0.84, s * 0.3, s * 0.12); cx.fill();
+    cx.fillStyle = '#7fe8ff'; cx.fillRect(-s * 0.32, -s * 0.13, s * 0.22, s * 0.05);
+    cx.fillStyle = D; circ(-0.32 * s, 0.3 * s, s * 0.06); circ(0.32 * s, 0.3 * s, s * 0.06);
+  } else if (skin === 'gear') {
+    cx.fillStyle = B; cx.beginPath();
+    for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? s * 0.26 : s * 0.36; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    cx.closePath(); cx.fill(); cx.fillStyle = A; circ(0, 0, s * 0.13);
+  } else if (skin === 'battery') {
+    cx.fillStyle = D; cx.fillRect(-s * 0.42, -s * 0.2, s * 0.84, s * 0.56);
+    cx.fillStyle = '#ff3b3b'; cx.fillRect(-s * 0.32, -s * 0.36, s * 0.16, s * 0.12); cx.fillStyle = B; cx.fillRect(s * 0.16, -s * 0.36, s * 0.16, s * 0.12);
+    cx.font = 'bold ' + Math.round(s * 0.32) + 'px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillStyle = '#ff3b3b'; cx.fillText('+', -s * 0.22, s * 0.08); cx.fillStyle = B; cx.fillText('−', s * 0.22, s * 0.08);
+  } else if (skin === 'hazard') {
+    cx.save(); roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.clip(); cx.fillStyle = B;
+    for (let k = -3; k < 4; k++) { cx.beginPath(); cx.moveTo(k * s * 0.3, -s / 2); cx.lineTo(k * s * 0.3 + s * 0.15, -s / 2); cx.lineTo(k * s * 0.3 + s * 0.15 + s, s / 2); cx.lineTo(k * s * 0.3 + s, s / 2); cx.fill(); }
+    cx.restore(); cx.fillStyle = D; roundRect(-s * 0.26, -s * 0.12, s * 0.52, s * 0.24, s * 0.08); cx.fill();
+  } else if (skin === 'radiator') {
+    cx.fillStyle = B; roundRect(-s * 0.4, -s * 0.36, s * 0.8, s * 0.72, s * 0.08); cx.fill();
+    cx.fillStyle = D; for (let k = 0; k < 6; k++) cx.fillRect(-s * 0.32, -s * 0.28 + k * s * 0.1, s * 0.64, s * 0.05);
+  } else if (skin === 'toolbox') {
+    cx.strokeStyle = B; cx.lineWidth = s * 0.08; cx.beginPath(); cx.moveTo(-s * 0.2, -s * 0.47); cx.lineTo(-s * 0.2, -s * 0.6); cx.lineTo(s * 0.2, -s * 0.6); cx.lineTo(s * 0.2, -s * 0.47); cx.stroke();
+    cx.fillStyle = D; cx.fillRect(-s / 2, -s * 0.12, s, s * 0.05); cx.fillRect(-s / 2, s * 0.15, s, s * 0.05);
+    cx.fillStyle = B; cx.fillRect(-s * 0.1, -s * 0.18, s * 0.2, s * 0.16);
+  } else if (skin === 'piston') {
+    cx.fillStyle = B; circ(0, 0, s * 0.36); cx.fillStyle = D;
+    for (let k = 0; k < 3; k++) cx.fillRect(-s * 0.34, -s * 0.2 + k * s * 0.1, s * 0.68, s * 0.04);
+    circ(0, s * 0.14, s * 0.08);
+  }
   cx.restore();
 }
-function drawShip(px, py, rot, color) {
+function drawShip(px, py, rot, skin) {
+  const A = c1(), B = c2();
   cx.save(); cx.translate(px, py); cx.rotate(rot * Math.PI / 180);
-  cx.save(); cx.scale(0.55, 0.55); cx.translate(0, -S * 0.55); drawCube(0, 0, 0, color); cx.restore();
-  cx.shadowColor = color; cx.shadowBlur = 12;
-  cx.fillStyle = '#140308'; cx.strokeStyle = color; cx.lineWidth = 3;
-  cx.beginPath(); cx.moveTo(-S * 0.55, -S * 0.05); cx.lineTo(S * 0.6, S * 0.05); cx.lineTo(S * 0.25, S * 0.32); cx.lineTo(-S * 0.55, S * 0.32); cx.closePath();
-  cx.fill(); cx.stroke();
+  cx.save(); cx.scale(0.5, 0.5); cx.translate(-S * 0.1, -S * 0.6); drawCube(0, 0, 0, skinOf('cube')); cx.restore();
+  cx.shadowColor = A; cx.shadowBlur = 12; cx.lineWidth = 3; cx.strokeStyle = A; cx.fillStyle = '#1b1f26';
+  if (skin === 'rocket') {
+    roundRect(-S * 0.55, -S * 0.02, S * 1.05, S * 0.3, S * 0.15); cx.fill(); cx.stroke();
+    cx.fillStyle = A; cx.beginPath(); cx.moveTo(-S * 0.5, 0); cx.lineTo(-S * 0.62, -S * 0.2); cx.lineTo(-S * 0.3, 0); cx.fill();
+    cx.fillStyle = B; cx.beginPath(); cx.moveTo(S * 0.5, S * 0.02); cx.lineTo(S * 0.66, S * 0.13); cx.lineTo(S * 0.5, S * 0.26); cx.fill();
+  } else if (skin === 'biplane') {
+    cx.fillRect(-S * 0.5, -S * 0.02, S * 0.95, S * 0.08); cx.strokeRect(-S * 0.5, -S * 0.02, S * 0.95, S * 0.08);
+    cx.fillRect(-S * 0.5, S * 0.24, S * 0.95, S * 0.08); cx.strokeRect(-S * 0.5, S * 0.24, S * 0.95, S * 0.08);
+    cx.fillStyle = B; cx.fillRect(-S * 0.3, S * 0.06, S * 0.05, S * 0.18); cx.fillRect(S * 0.2, S * 0.06, S * 0.05, S * 0.18);
+    cx.fillRect(S * 0.5, -S * 0.05, S * 0.05, S * 0.4);
+  } else if (skin === 'spoiler') {
+    cx.beginPath(); cx.moveTo(-S * 0.55, S * 0.05); cx.lineTo(S * 0.6, S * 0.1); cx.lineTo(S * 0.45, S * 0.32); cx.lineTo(-S * 0.55, S * 0.32); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = B; cx.fillRect(-S * 0.62, -S * 0.22, S * 0.3, S * 0.07); cx.fillRect(-S * 0.5, -S * 0.16, S * 0.05, S * 0.22);
+  } else {
+    cx.beginPath(); cx.moveTo(-S * 0.55, -S * 0.05); cx.lineTo(S * 0.6, S * 0.05); cx.lineTo(S * 0.25, S * 0.32); cx.lineTo(-S * 0.55, S * 0.32); cx.closePath(); cx.fill(); cx.stroke();
+    cx.fillStyle = B; cx.fillRect(-S * 0.3, S * 0.14, S * 0.5, S * 0.05);
+  }
+  cx.restore();
+}
+function drawTire(px, py, rot, skin) {
+  const A = c1(), B = c2(), r = S * 0.47;
+  cx.save(); cx.translate(px, py); cx.rotate(rot * Math.PI / 180);
+  cx.shadowColor = skin === 'neon' ? B : A; cx.shadowBlur = skin === 'neon' ? 22 : 12; cx.fillStyle = '#16181c'; circ(0, 0, r); cx.shadowBlur = 0;
+  if (skin === 'offroad') { cx.fillStyle = '#16181c'; for (let k = 0; k < 10; k++) { cx.save(); cx.rotate(k * Math.PI / 5); cx.fillRect(r * 0.85, -r * 0.13, r * 0.25, r * 0.26); cx.restore(); } }
+  else { cx.strokeStyle = '#2c3138'; cx.lineWidth = S * 0.06; for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; cx.beginPath(); cx.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); cx.lineTo(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98); cx.stroke(); } }
+  if (skin === 'whitewall') { cx.strokeStyle = '#f2f2f2'; cx.lineWidth = r * 0.12; cx.beginPath(); cx.arc(0, 0, r * 0.7, 0, 6.283); cx.stroke(); }
+  cx.fillStyle = skin === 'neon' ? '#0b0d10' : A; circ(0, 0, r * 0.58);
+  if (skin === 'neon') { cx.strokeStyle = B; cx.lineWidth = r * 0.09; cx.shadowColor = B; cx.shadowBlur = 10; for (let k = 0; k < 6; k++) { const a = k * 1.0472; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55); cx.stroke(); } cx.beginPath(); cx.arc(0, 0, r * 0.56, 0, 6.283); cx.stroke(); cx.shadowBlur = 0; }
+  else { cx.fillStyle = '#16181c'; for (let k = 0; k < 5; k++) { const a = k * 1.2566; circ(Math.cos(a) * r * 0.33, Math.sin(a) * r * 0.33, r * 0.1); } }
+  cx.fillStyle = B; circ(0, 0, r * 0.14);
+  cx.restore();
+}
+function drawHover(px, py, rot, skin) {
+  const A = c1(), B = c2();
+  cx.save(); cx.translate(px, py);
+  cx.save(); cx.scale(0.5, 0.5); cx.translate(0, -S * 0.35); drawCube(0, 0, 0, skinOf('cube')); cx.restore();
+  cx.fillStyle = '#7fe8ff44'; cx.beginPath(); cx.arc(0, -S * 0.05, S * 0.34, Math.PI, 0); cx.fill();
+  cx.shadowColor = A; cx.shadowBlur = 12; cx.fillStyle = '#2a323c'; cx.strokeStyle = A; cx.lineWidth = 3;
+  if (skin === 'drone') {
+    cx.fillRect(-S * 0.5, S * 0.05, S, S * 0.12); cx.strokeRect(-S * 0.5, S * 0.05, S, S * 0.12);
+    cx.shadowBlur = 0; cx.fillStyle = B; const sp = Math.abs(Math.sin(simT * 30));
+    for (const k of [-0.5, 0.5]) { cx.fillRect(k * S - S * 0.25 * sp, -S * 0.02, S * 0.5 * sp, S * 0.05); circ(k * S, S * 0.02, S * 0.05); }
+  } else if (skin === 'saucer') {
+    cx.beginPath(); cx.ellipse(0, S * 0.12, S * 0.68, S * 0.15, 0, 0, 6.283); cx.fill(); cx.stroke();
+    cx.shadowBlur = 0; for (let k = -2; k <= 2; k++) { cx.fillStyle = (Math.floor(simT * 6) + k) % 2 ? B : '#fff'; circ(k * S * 0.24, S * 0.13, S * 0.045); }
+  } else if (skin === 'thruster') {
+    cx.beginPath(); cx.ellipse(0, S * 0.1, S * 0.5, S * 0.16, 0, 0, 6.283); cx.fill(); cx.stroke(); cx.shadowBlur = 0;
+    cx.fillStyle = '#3a4552'; cx.fillRect(-S * 0.42, S * 0.18, S * 0.18, S * 0.16); cx.fillRect(S * 0.24, S * 0.18, S * 0.18, S * 0.16);
+    cx.fillStyle = B; const f = S * (0.12 + Math.random() * 0.1); for (const k of [-0.33, 0.33]) { cx.beginPath(); cx.moveTo(k * S - S * 0.07, S * 0.34); cx.lineTo(k * S, S * 0.34 + f); cx.lineTo(k * S + S * 0.07, S * 0.34); cx.fill(); }
+  } else {
+    cx.beginPath(); cx.ellipse(0, S * 0.12, S * 0.55, S * 0.18, 0, 0, 6.283); cx.fill(); cx.stroke();
+    cx.shadowBlur = 0; cx.fillStyle = B; for (const k of [-0.3, 0, 0.3]) circ(k * S, S * 0.13, S * 0.05);
+  }
+  cx.restore();
+}
+function drawDart(px, py, rot, skin) {
+  const A = c1(), B = c2();
+  cx.save(); cx.translate(px, py); cx.rotate(rot * Math.PI / 180);
+  cx.shadowColor = A; cx.shadowBlur = 14; cx.fillStyle = A; cx.strokeStyle = B; cx.lineWidth = 2; cx.beginPath();
+  if (skin === 'wrench') {
+    cx.moveTo(-S * 0.45, -S * 0.06); cx.lineTo(S * 0.15, -S * 0.06); cx.lineTo(S * 0.22, -S * 0.2); cx.lineTo(S * 0.48, -S * 0.2); cx.lineTo(S * 0.36, -S * 0.07);
+    cx.lineTo(S * 0.36, S * 0.07); cx.lineTo(S * 0.48, S * 0.2); cx.lineTo(S * 0.22, S * 0.2); cx.lineTo(S * 0.15, S * 0.06); cx.lineTo(-S * 0.45, S * 0.06);
+  } else if (skin === 'zap') {
+    cx.moveTo(S * 0.48, 0); cx.lineTo(S * 0.05, -S * 0.3); cx.lineTo(S * 0.08, -S * 0.08); cx.lineTo(-S * 0.45, -S * 0.12); cx.lineTo(-S * 0.05, S * 0.3); cx.lineTo(-S * 0.08, S * 0.08);
+  } else if (skin === 'plane') {
+    cx.moveTo(S * 0.48, 0); cx.lineTo(-S * 0.42, -S * 0.32); cx.lineTo(-S * 0.2, 0); cx.lineTo(-S * 0.42, S * 0.12); cx.closePath(); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(S * 0.48, 0); cx.lineTo(-S * 0.2, 0); cx.lineTo(-S * 0.3, S * 0.3); cx.fillStyle = B;
+  } else {
+    cx.moveTo(S * 0.45, 0); cx.lineTo(-S * 0.35, -S * 0.3); cx.lineTo(-S * 0.15, 0); cx.lineTo(-S * 0.35, S * 0.3);
+  }
+  cx.closePath(); cx.fill(); cx.stroke();
+  cx.restore();
+}
+function drawCrawler(px, py, rot, skin) {
+  const A = c1(), B = c2(), t = simT * 14;
+  cx.save(); cx.translate(px, py);
+  cx.strokeStyle = '#8fa0b1'; cx.lineWidth = S * 0.07;
+  if (skin === 'tank') {
+    cx.fillStyle = '#2a323c'; roundRect(-S * 0.46, S * 0.15, S * 0.92, S * 0.3, S * 0.15); cx.fill();
+    cx.fillStyle = '#8fa0b1'; for (let k = -3; k <= 3; k++) circ(k * S * 0.12 + ((t * 2) % 1) * S * 0.02, S * 0.3, S * 0.05);
+  } else if (skin === 'jack') {
+    cx.fillStyle = '#16181c'; for (const k of [-0.32, 0.32]) circ(k * S, S * 0.38, S * 0.09);
+    cx.strokeStyle = B; cx.beginPath(); cx.moveTo(-S * 0.3, S * 0.3); cx.lineTo(S * 0.3, S * 0.3); cx.stroke();
+  } else {
+    const legs = skin === 'sixleg' ? [-0.38, -0.23, -0.08, 0.08, 0.23, 0.38] : [-0.32, -0.1, 0.12, 0.34];
+    for (const k of legs) { const kick = Math.sin(t + k * 9) * S * 0.06; cx.beginPath(); cx.moveTo(k * S, S * 0.1); cx.lineTo(k * S + kick, S * 0.47); cx.stroke(); }
+  }
+  cx.shadowColor = A; cx.shadowBlur = 12; cx.fillStyle = A; roundRect(-S * 0.42, -S * 0.32, S * 0.84, S * 0.5, S * 0.12); cx.fill();
+  cx.shadowBlur = 0; cx.fillStyle = '#120a1a'; roundRect(-S * 0.3, -S * 0.22, S * 0.6, S * 0.18, S * 0.08); cx.fill();
+  cx.fillStyle = B; circ(S * 0.15, -S * 0.13, S * 0.05); if (skin === 'sixleg') circ(-S * 0.15, -S * 0.13, S * 0.05);
   cx.restore();
 }
 
-function drawTire(px, py, rot, color) {       // tire mode: a spinning tire with a colored rim
-  const r = S * 0.47;
-  cx.save(); cx.translate(px, py); cx.rotate(rot * Math.PI / 180);
-  cx.shadowColor = color; cx.shadowBlur = 12; cx.fillStyle = '#16181c'; cx.beginPath(); cx.arc(0, 0, r, 0, 6.283); cx.fill(); cx.shadowBlur = 0;
-  cx.strokeStyle = '#2c3138'; cx.lineWidth = S * 0.06;
-  for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; cx.beginPath(); cx.moveTo(Math.cos(a) * r * 0.8, Math.sin(a) * r * 0.8); cx.lineTo(Math.cos(a) * r * 0.98, Math.sin(a) * r * 0.98); cx.stroke(); }
-  cx.fillStyle = color; cx.beginPath(); cx.arc(0, 0, r * 0.58, 0, 6.283); cx.fill();
-  cx.fillStyle = '#16181c'; for (let k = 0; k < 5; k++) { const a = k * 1.2566; cx.beginPath(); cx.arc(Math.cos(a) * r * 0.33, Math.sin(a) * r * 0.33, r * 0.1, 0, 6.283); cx.fill(); }
-  cx.fillStyle = '#ddd'; cx.beginPath(); cx.arc(0, 0, r * 0.14, 0, 6.283); cx.fill();
-  cx.restore();
+// ===== Garage screen =====
+let garageTab = 'cube';
+function buildGarage() {
+  const got = totalBolts(), box = document.getElementById('garageBody');
+  let h = `<div class="small" style="margin-bottom:10px;font-size:15px">🔩 Gold bolts collected: <b style="color:#ffd02b">${got} / ${LEVEL_DEFS.length * 3}</b> — collect more to unlock designs</div>`;
+  h += '<div class="row" style="margin-top:0">' + Object.keys(SKINS).map(m => `<button class="${m === garageTab ? '' : 'alt'}" data-tab="${m}">${VEH_NAMES[m]}</button>`).join('') + '</div>';
+  h += '<div class="cards" style="margin-top:14px">' + SKINS[garageTab].map(([id, name, need]) => {
+    const locked = got < need, on = skinOf(garageTab) === id;
+    return `<div class="card" data-skin="${id}" style="width:150px;text-align:center;${on ? 'border-color:#ff8a2b;box-shadow:0 0 14px #ff8a2b88' : ''}${locked ? ';opacity:.55;cursor:default' : ''}">
+      <canvas data-prev="${id}" width="110" height="80" style="width:110px;height:80px"></canvas><div style="font-weight:800">${name}</div>
+      <div class="small">${locked ? '🔒 ' + need + ' bolts' : on ? '✔ EQUIPPED' : 'Tap to use'}</div></div>`;
+  }).join('') + '</div>';
+  const sw = (key, title) => `<div class="row" style="margin-top:12px"><span class="small" style="width:110px;text-align:right">${title}</span>` +
+    PAINT.map((c, i) => `<div class="swatch${(save[key] == null ? (key === 'color2' ? 9 : 0) : save[key]) === i ? ' sel' : ''}" data-paint="${key}:${i}" style="background:${c}"></div>`).join('') + '</div>';
+  h += sw('color', 'Main paint') + sw('color2', 'Detail paint');
+  box.innerHTML = h;
+  box.querySelectorAll('canvas[data-prev]').forEach(cnv => {
+    const g = cnv.getContext('2d'), oldCx = cx, oldS = S;
+    cx = g; S = 46; g.fillStyle = '#0d1015'; g.fillRect(0, 0, 110, 80);
+    try { drawVehicle(garageTab, 55, 42, garageTab === 'ball' ? 20 : 0, cnv.dataset.prev); } finally { cx = oldCx; S = oldS; }
+  });
 }
-function drawHover(px, py, rot, color) {      // hover mode: little cube in a glass-topped hover pod
-  cx.save(); cx.translate(px, py);
-  cx.save(); cx.scale(0.5, 0.5); cx.translate(0, -S * 0.35); drawCube(0, 0, 0, color); cx.restore();
-  cx.fillStyle = '#7fe8ff44'; cx.beginPath(); cx.arc(0, -S * 0.05, S * 0.34, Math.PI, 0); cx.fill();
-  cx.shadowColor = color; cx.shadowBlur = 12; cx.fillStyle = '#2a323c'; cx.strokeStyle = color; cx.lineWidth = 3;
-  cx.beginPath(); cx.ellipse(0, S * 0.12, S * 0.55, S * 0.18, 0, 0, 6.283); cx.fill(); cx.stroke();
-  cx.shadowBlur = 0; cx.fillStyle = '#ffd02b'; for (const k of [-0.3, 0, 0.3]) { cx.beginPath(); cx.arc(k * S, S * 0.13, S * 0.05, 0, 6.283); cx.fill(); }
-  cx.restore();
-}
-function drawDart(px, py, rot, color) {       // dart mode: an arrowhead that zig-zags
-  cx.save(); cx.translate(px, py); cx.rotate(rot * Math.PI / 180);
-  cx.shadowColor = color; cx.shadowBlur = 14; cx.fillStyle = color; cx.strokeStyle = '#fff'; cx.lineWidth = 2;
-  cx.beginPath(); cx.moveTo(S * 0.45, 0); cx.lineTo(-S * 0.35, -S * 0.3); cx.lineTo(-S * 0.15, 0); cx.lineTo(-S * 0.35, S * 0.3); cx.closePath(); cx.fill(); cx.stroke();
-  cx.restore();
-}
-function drawCrawler(px, py, rot, color) {    // crawl mode: a little shop robot with magnetic legs
-  cx.save(); cx.translate(px, py);
-  cx.strokeStyle = '#8fa0b1'; cx.lineWidth = S * 0.07; const t = simT * 14;
-  for (const k of [-0.32, -0.1, 0.12, 0.34]) { const kick = Math.sin(t + k * 9) * S * 0.06; cx.beginPath(); cx.moveTo(k * S, S * 0.1); cx.lineTo(k * S + kick, S * 0.47); cx.stroke(); }
-  cx.shadowColor = color; cx.shadowBlur = 12; cx.fillStyle = color; roundRect(-S * 0.42, -S * 0.32, S * 0.84, S * 0.5, S * 0.12); cx.fill();
-  cx.shadowBlur = 0; cx.fillStyle = '#120a1a'; roundRect(-S * 0.3, -S * 0.22, S * 0.6, S * 0.18, S * 0.08); cx.fill();
-  cx.fillStyle = '#ff3b3b'; cx.beginPath(); cx.arc(S * 0.15, -S * 0.13, S * 0.05, 0, 6.283); cx.fill();
-  cx.restore();
-}
+document.getElementById('garage').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-skin],[data-paint]'); if (!t) return;
+  if (t.dataset.tab) garageTab = t.dataset.tab;
+  else if (t.dataset.skin) { const sk = SKINS[garageTab].find(k => k[0] === t.dataset.skin); if (totalBolts() < sk[2]) return; save.skin = save.skin || {}; save.skin[garageTab] = sk[0]; persist(); sfxBlip(); }
+  else { const [k, i] = t.dataset.paint.split(':'); save[k] = +i; persist(); }
+  buildGarage();
+});
+document.getElementById('btnGarage').onclick = () => { buildGarage(); showOnly('garage'); };
+document.getElementById('btnGarageBack').onclick = () => { buildMenu(); showOnly('menu'); };
 
 function drawHUD(main) {
   const pc = percent(), bw = Math.min(420, W * 0.5), bx = (W - bw) / 2;
@@ -1044,7 +1184,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 111;
+const NH_BUILD = 112;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
