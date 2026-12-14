@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V121</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V122</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -78,7 +78,7 @@
 </div>
 
 <div id="settings" class="overlay hidden" style="justify-content:flex-start">
-  <h1 style="font-size:40px">⚙ <i>SETTINGS</i></h1>
+  <h1 style="font-size:40px" id="settingsTitle">⚙ <i>SETTINGS</i></h1>
   <div class="sub">CONTROLS · SOUND · VISUALS</div>
   <div id="settingsBody" style="max-width:760px;width:100%"></div>
   <div class="row"><button id="btnSettingsBack">◀ BACK</button></div>
@@ -502,6 +502,33 @@ function simStep(P, lv, held, tap, dt) {
   if (P.x >= lv.end) return 2;
   return 0;
 }
+
+// ===== Autopilot brain: looks ~1.6 seconds ahead and picks hold / don't hold so it survives =====
+function botChoose(P, lv, prevHeld, horizon = Math.round(96 * Math.max(1, P.spd) * 1.25), budget = 20000) {
+  const CH = 3, seen = new Set(); let nodes = 0;
+  function dfs(Q, left, ph) {
+    if (left <= 0) return true;
+    for (const h of [false, true]) {
+      if (++nodes > budget) return true;          // out of thinking time: assume this way is fine
+      const R = clonePlayer(Q); let r = 0;
+      for (let k = 0; k < CH; k++) { R.ev.length = 0; r = simStep(R, lv, h, h && !ph && k === 0, 1 / 60); if (r) break; }
+      if (r === 2) return true;
+      if (r === 1) continue;
+      const key = left + '|' + Math.round(R.y * 10) + '|' + Math.round(R.vy) + '|' + R.mode + R.grav + R.onGround + h;
+      if (seen.has(key)) continue; seen.add(key);
+      if (dfs(R, left - CH, h)) return true;
+    }
+    return false;
+  }
+  for (const h of [false, true]) {
+    const R = clonePlayer(P); let r = 0;
+    for (let k = 0; k < CH; k++) { R.ev.length = 0; r = simStep(R, lv, h, h && !prevHeld && k === 0, 1 / 60); if (r) break; }
+    if (r === 2) return h;
+    if (r === 1) continue;
+    if (dfs(R, horizon - CH, h)) return h;
+  }
+  return false;
+}
 // ======================= CORE-END =======================
 
 // ---------- screen ----------
@@ -637,6 +664,7 @@ function resetRun() {
   P = newPlayer(); jumps = 0; runTime = 0; camY = 0; waveTrail = [];
 }
 function startLevel(i) {
+  botUsed = botOn; botHeld = false;
   lvIdx = i;
   const L = LEVELS[i];
   if (!L.built) L.built = buildLevel(L.def);
@@ -650,6 +678,7 @@ function startLevel(i) {
   if (document.activeElement) document.activeElement.blur();
 }
 function recordBest() {
+  if (botUsed) return;   // autopilot runs don't count
   const b = bestOf(lv.def.id), pc = percent();
   if (practice) b.p = Math.max(b.p, pc); else b.n = Math.max(b.n, pc);
   persist();
@@ -676,11 +705,11 @@ function respawn() {
     if (!practice) startMusic(lv.def.song);
   }
   attempts++;
-  state = 'play';
+  state = 'play'; botUsed = botOn; botHeld = false;
 }
 function win() {
   state = 'won'; recordBest();
-  if (!practice) { const b = bestOf(lv.def.id); b.n = 100; lv.coins.forEach((ci, k) => { if (P.used[ci] && !b.bolts.includes(k)) b.bolts.push(k); }); persist(); }
+  if (!practice && !botUsed) { const b = bestOf(lv.def.id); b.n = 100; lv.coins.forEach((ci, k) => { if (P.used[ci] && !b.bolts.includes(k)) b.bolts.push(k); }); persist(); }
   sfxWin();
   for (let i = 0; i < 80; i++) {
     const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 10;
@@ -728,11 +757,18 @@ function press() {
   if (state === 'play' || state === 'dead') { if (!held) pressT = simT; held = true; }
 }
 function release() { held = false; }
+// ===== Owner-only autopilot =====
+const OWNER_HASH = 2762150445;
+function fnv(str) { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(str)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h; }
+let botOn = false, botHeld = false, botUsed = false, ownerTaps = 0;
+function toggleBot() { if (!save.owner) return; botOn = !botOn; if (botOn) botUsed = true; held = false; }
+
 // ===== Controls (rebindable in Settings) =====
-const DEFAULT_KEYS = { jump: ['Space', 'ArrowUp', 'KeyW'], pause: ['Escape', 'KeyP'], restart: ['KeyR'], mute: ['KeyM'], place: ['KeyZ'], remove: ['KeyX'] };
+const DEFAULT_KEYS = { jump: ['Space', 'ArrowUp', 'KeyW'], pause: ['Escape', 'KeyP'], restart: ['KeyR'], mute: ['KeyM'], place: ['KeyZ'], remove: ['KeyX'], bot: ['KeyB'] };
 const ACTIONS = [['jump', 'Jump / fly / flip', 3], ['pause', 'Pause', 2], ['restart', 'Restart level', 2], ['mute', 'Mute sound', 2], ['place', 'Place checkpoint (practice)', 2], ['remove', 'Remove checkpoint (practice)', 2]];
 function keysFor(a) { save.keys = save.keys || {}; return save.keys[a] || DEFAULT_KEYS[a]; }
-function actionOf(code) { for (const [a] of ACTIONS) if (keysFor(a).includes(code)) return a; return null; }
+const allActions = () => save.owner ? ACTIONS.concat([['bot', '🤖 Autopilot on / off', 2]]) : ACTIONS;
+function actionOf(code) { for (const [a] of allActions()) if (keysFor(a).includes(code)) return a; return null; }
 function keyName(code) {
   if (!code) return '—';
   const N = { Space: 'Space', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Escape: 'Esc', Enter: 'Enter', ShiftLeft: 'L-Shift', ShiftRight: 'R-Shift', ControlLeft: 'L-Ctrl', ControlRight: 'R-Ctrl', AltLeft: 'L-Alt', AltRight: 'R-Alt', Tab: 'Tab', Backspace: 'Backspace' };
@@ -744,7 +780,7 @@ addEventListener('keydown', e => {
     e.preventDefault();
     const [a, slot] = rebinding; rebinding = null;
     save.keys = save.keys || {};
-    for (const [b] of ACTIONS) { const list = keysFor(b).filter(k => k !== e.code); save.keys[b] = list; }  // a key can only do one thing
+    for (const [b] of allActions()) { const list = keysFor(b).filter(k => k !== e.code); save.keys[b] = list; }  // a key can only do one thing
     const mine = keysFor(a).slice(); mine[slot] = e.code; save.keys[a] = mine.filter(Boolean);
     persist(); buildSettings(); syncHelp(); return;
   }
@@ -755,6 +791,7 @@ addEventListener('keydown', e => {
   else if (act === 'place') placeCheckpoint();
   else if (act === 'remove') removeCheckpoint();
   else if (act === 'mute') setMuted(!save.muted);
+  else if (act === 'bot') toggleBot();
 });
 addEventListener('keyup', e => { if (actionOf(e.code) === 'jump') release(); });
 function syncHelp() {
@@ -771,7 +808,7 @@ function syncHelp() {
 function buildSettings() {
   const box = document.getElementById('settingsBody');
   const card = (title, inner) => `<div style="background:#14181e;border:2px solid #2c3642;border-radius:16px;padding:16px 18px;margin:12px 0;text-align:left"><h2 style="font-size:20px;margin-bottom:10px">${title}</h2>${inner}</div>`;
-  const keyRows = ACTIONS.map(([a, label, slots]) => {
+  const keyRows = allActions().map(([a, label, slots]) => {
     const ks = keysFor(a);
     return `<div style="display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap"><span style="flex:1;min-width:200px;font-weight:700">${label}</span>` +
       Array.from({ length: slots }, (_, i) => {
@@ -790,6 +827,10 @@ function buildSettings() {
     card('🔊 Sound', slider('musicVol', 'Music') + slider('sfxVol', 'Sound effects') + tog('muted', 'Mute everything', false)) +
     card('✨ Visuals', `<div style="display:flex;align-items:center;gap:12px;margin:8px 0"><span style="flex:1;font-weight:700">Visual effects (flashes, pulse, shake, color changes)</span><button class="alt fxBtn" style="min-width:150px;padding:8px 12px;font-size:14px"></button></div>` +
       tog('showBar', 'Show progress bar and %', true) + tog('showAttempts', 'Show attempt counter', true)) +
+    (save.owner ? card('🤖 Autopilot (owner only)', `<div class="small" style="margin-bottom:8px">Press your Autopilot key (above, <b>${keyName(keysFor('bot')[0])}</b> at first) during a level to turn it on or off. Autopilot runs never save percents or bolts.</div>` +
+      tog('botLabel', 'Show 🤖 label while it plays (turn OFF to hide it)', true) +
+      `<button class="alt" data-act="lockBot" style="padding:8px 14px;font-size:14px">🔒 Lock autopilot on this device</button>`)
+      : ownerTaps >= 5 ? card('🔑 Owner code', `<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="ownerCode" placeholder="Enter owner code" style="flex:1;min-width:200px;font:700 16px Arial;padding:10px;border-radius:10px;border:1px solid #556;background:#0d1015;color:#fff"><button data-act="unlockBot">UNLOCK</button></div><div id="ownerMsg" class="small" style="margin-top:6px"></div>`) : '') +
     card('⚠️ Progress', `<div class="small" style="margin-bottom:8px">Deletes your Nitro Hop percents and gold bolts (your skins choices and settings stay).</div><button class="alt" data-act="wipe" style="padding:8px 14px;font-size:14px;border-color:#ff3b3b;color:#ff8a8a">🗑 Reset Nitro Hop progress</button>`);
   syncFxButtons();
 }
@@ -801,6 +842,13 @@ document.getElementById('settings').addEventListener('click', e => {
     if (k === 'muted') setMuted(!cur); else { save[k] = !cur; persist(); }
     buildSettings(); return;
   }
+  if (t.dataset.act === 'unlockBot') {
+    const v = (document.getElementById('ownerCode').value || '').trim().toUpperCase();
+    if (fnv(v) === OWNER_HASH) { save.owner = true; persist(); buildSettings(); }
+    else document.getElementById('ownerMsg').textContent = 'That code is not right.';
+    return;
+  }
+  if (t.dataset.act === 'lockBot') { save.owner = false; botOn = false; persist(); ownerTaps = 0; buildSettings(); return; }
   if (t.dataset.act === 'resetKeys') { save.keys = {}; persist(); rebinding = null; buildSettings(); syncHelp(); }
   if (t.dataset.act === 'wipe' && confirm('Delete all Nitro Hop percents and gold bolts?')) { save.best = {}; persist(); buildSettings(); }
 });
@@ -810,6 +858,7 @@ document.getElementById('settings').addEventListener('input', e => {
 });
 let settingsFrom = 'menu';
 function openSettings(from) { settingsFrom = from; rebinding = null; buildSettings(); showOnly('settings'); }
+document.getElementById('settingsTitle').onclick = () => { ownerTaps++; if (ownerTaps === 5 && !save.owner) buildSettings(); };
 document.getElementById('btnSettings').onclick = () => openSettings('menu');
 document.getElementById('btnSettings2').onclick = () => openSettings('pause');
 document.getElementById('btnSettingsBack').onclick = () => { rebinding = null; if (settingsFrom === 'menu') buildMenu(); showOnly(settingsFrom); };
@@ -877,9 +926,14 @@ function update(dt) {
   if (state === 'dead') { deadT -= dt; if (deadT <= 0) respawn(); return; }
   if (state !== 'play') return;
 
-  const tap = simT - pressT < 0.1;
+  let tap = simT - pressT < 0.1, hold = held;
+  if (botOn && save.owner) {
+    botUsed = true;
+    if (Math.round(simT * 60) % 3 === 0) { const h = botChoose(P, lv, botHeld); tap = h && !botHeld; botHeld = h; } else tap = false;
+    hold = botHeld;
+  }
   P.ev.length = 0;
-  const res = simStep(P, lv, held, tap, dt);
+  const res = simStep(P, lv, hold, tap, dt);
   runTime += dt;
   for (const e of P.ev) {
     if (e === 'tap') pressT = -9;
@@ -1509,6 +1563,7 @@ function drawHUD(main) {
   }
   cx.textAlign = 'left'; cx.font = 'bold 20px Arial'; cx.fillStyle = '#fff';
   if (save.showAttempts !== false) cx.fillText('Attempt ' + attempts, 16, 30);
+  if (botOn && save.botLabel !== false) { cx.save(); cx.fillStyle = '#7fd0ff'; cx.font = 'bold 16px Arial'; cx.textAlign = 'center'; cx.fillText('🤖 AUTOPILOT', W / 2, 84); cx.restore(); }
   cx.font = '14px Arial'; cx.globalAlpha = 0.75;
   cx.fillText(lv.def.name + '  ·  Nitro Hop', 16, 50);
   if (practice) {
@@ -1521,7 +1576,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 121;
+const NH_BUILD = 122;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
