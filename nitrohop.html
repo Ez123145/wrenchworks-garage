@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V115</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V116</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -925,7 +925,7 @@ function render(alpha, real) {
     cx.save(); cx.lineCap = 'round';
     for (let k = 1; k < waveTrail.length; k++) {
       const [ax, ay] = waveTrail[k - 1], [bx, by] = waveTrail[k], t = k / waveTrail.length;
-      cx.strokeStyle = hsl(curHue + 180 + t * 120, 100, 65, t * 0.55); cx.lineWidth = S * 0.32 * t * P.sz;
+      cx.strokeStyle = trailCol(t, t * 0.6); cx.lineWidth = S * 0.32 * t * P.sz;
       cx.beginPath(); cx.moveTo(X(ax - 0.3), Y(ay)); cx.lineTo(X(bx - 0.3), Y(by)); cx.stroke();
     }
     cx.restore();
@@ -935,7 +935,7 @@ function render(alpha, real) {
   else if (state !== 'dead' && state !== 'won') {
     const pxs = X(rx + P.sz / 2), pys = Y(ry + P.sz / 2), col = c1();
     if (P.mode === 'wave' && waveTrail.length > 1) {
-      cx.save(); cx.strokeStyle = col; cx.lineWidth = S * 0.18 * P.sz; cx.globalAlpha = 0.7; cx.lineJoin = 'round';
+      cx.save(); cx.strokeStyle = trailCol(1, 1); cx.lineWidth = S * 0.18 * P.sz; cx.globalAlpha = 0.7; cx.lineJoin = 'round';
       cx.beginPath(); waveTrail.forEach(([tx, ty], k) => k ? cx.lineTo(X(tx), Y(ty)) : cx.moveTo(X(tx), Y(ty))); cx.stroke(); cx.restore();
     }
     cx.save(); cx.translate(pxs, pys); cx.scale(P.sz, P.grav < 0 && P.mode !== 'cube' && P.mode !== 'ball' ? -P.sz : P.sz); cx.translate(-pxs, -pys);
@@ -1053,6 +1053,13 @@ function skinOf(mode) {
   return s ? s[0] : list[0][0];
 }
 const c1 = () => PAINT[save.color] || PAINT[0];
+// trail: 'rainbow' (default), 'paint' (matches main paint) or a PAINT index
+function trailCol(t, alpha) {
+  const tr = save.trail == null ? 'rainbow' : save.trail;
+  if (tr === 'rainbow') return hsl(curHue + 180 + t * 120, 100, 65, alpha);
+  const hex = tr === 'paint' ? c1() : PAINT[tr];
+  const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${alpha})`;
+}
 const c2 = () => PAINT[save.color2 == null ? 9 : save.color2] || '#ffffff';
 
 function roundRect(x, y, w, h, r) {
@@ -1076,8 +1083,34 @@ function drawCube(px, py, rot, skin) {
   }
   cx.shadowColor = skin === 'gold' ? '#ffd02b' : A; cx.shadowBlur = 14;
   cx.fillStyle = body; roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = '#0b0b10'; cx.lineWidth = s * 0.06; cx.stroke(); cx.fillStyle = body;
-  if (skin === 'helmet' || skin === 'chrome' || skin === 'gold') {
-    cx.fillStyle = skin === 'helmet' ? B : A; cx.fillRect(-s * 0.08, -s / 2, s * 0.16, s);
+  if (skin === 'chrome') {
+    // mirror-polished cube: wraparound visor, rivets and a shine that sweeps across
+    cx.fillStyle = '#0b0f14'; roundRect(-s * 0.46, -s * 0.24, s * 0.92, s * 0.26, s * 0.13); cx.fill();
+    const vg = cx.createLinearGradient(-s * 0.46, 0, s * 0.46, 0); vg.addColorStop(0, A); vg.addColorStop(1, B);
+    cx.fillStyle = vg; cx.globalAlpha = 0.85; roundRect(-s * 0.4, -s * 0.19, s * 0.8, s * 0.12, s * 0.06); cx.fill(); cx.globalAlpha = 1;
+    cx.fillStyle = '#e8eef4'; for (const [rx, ry] of [[-0.36, 0.32], [-0.12, 0.32], [0.12, 0.32], [0.36, 0.32]]) circ(rx * s, ry * s, s * 0.04);
+    cx.save(); roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.clip();
+    const sx = ((simT * 0.8) % 2 - 0.5) * s * 2; cx.fillStyle = 'rgba(255,255,255,.55)';
+    cx.beginPath(); cx.moveTo(sx, -s / 2); cx.lineTo(sx + s * 0.18, -s / 2); cx.lineTo(sx - s * 0.32, s / 2); cx.lineTo(sx - s * 0.5, s / 2); cx.fill(); cx.restore();
+  } else if (skin === 'gold') {
+    // solid gold trophy cube: beveled edge, engraved crossed wrenches, sparkles
+    cx.strokeStyle = '#fff6c0'; cx.lineWidth = s * 0.05; roundRect(-s * 0.4, -s * 0.4, s * 0.8, s * 0.8, s * 0.12); cx.stroke();
+    cx.strokeStyle = '#8a5a00'; cx.lineWidth = s * 0.09; cx.lineCap = 'round';
+    for (const d of [1, -1]) {
+      cx.save(); cx.rotate(d * Math.PI / 4);
+      cx.beginPath(); cx.moveTo(0, -s * 0.24); cx.lineTo(0, s * 0.22); cx.stroke();
+      cx.beginPath(); cx.arc(0, -s * 0.27, s * 0.09, Math.PI * 0.15, Math.PI * 0.85, true); cx.stroke();
+      cx.restore();
+    }
+    cx.lineCap = 'butt';
+    for (let k = 0; k < 3; k++) {
+      const ph = (simT * 1.3 + k * 0.37) % 1, a = Math.sin(ph * Math.PI);
+      const sx = Math.cos(k * 2.1 + 1) * s * 0.3, sy = Math.sin(k * 2.1 + 1) * s * 0.3, r = s * 0.1 * a;
+      cx.fillStyle = `rgba(255,255,255,${a})`; cx.beginPath(); cx.moveTo(sx, sy - r); cx.lineTo(sx + r * 0.3, sy); cx.lineTo(sx, sy + r); cx.lineTo(sx - r * 0.3, sy); cx.fill();
+      cx.beginPath(); cx.moveTo(sx - r, sy); cx.lineTo(sx, sy + r * 0.3); cx.lineTo(sx + r, sy); cx.lineTo(sx, sy - r * 0.3); cx.fill();
+    }
+  } else if (skin === 'helmet') {
+    cx.fillStyle = B; cx.fillRect(-s * 0.08, -s / 2, s * 0.16, s);
     cx.fillStyle = D; roundRect(-s * 0.42, -s * 0.2, s * 0.84, s * 0.3, s * 0.12); cx.fill();
     cx.fillStyle = '#7fe8ff'; cx.fillRect(-s * 0.32, -s * 0.13, s * 0.22, s * 0.05);
     cx.fillStyle = D; circ(-0.32 * s, 0.3 * s, s * 0.06); circ(0.32 * s, 0.3 * s, s * 0.06);
@@ -1220,6 +1253,12 @@ function buildGarage() {
   const sw = (key, title) => `<div class="row" style="margin-top:12px"><span class="small" style="width:110px;text-align:right">${title}</span>` +
     PAINT.map((c, i) => `<div class="swatch${(save[key] == null ? (key === 'color2' ? 9 : 0) : save[key]) === i ? ' sel' : ''}" data-paint="${key}:${i}" style="background:${c}"></div>`).join('') + '</div>';
   h += sw('color', 'Main paint') + sw('color2', 'Detail paint');
+  const tr = save.trail == null ? 'rainbow' : save.trail;
+  h += `<div class="row" style="margin-top:12px"><span class="small" style="width:110px;text-align:right">Trail</span>
+    <div class="swatch${tr === 'rainbow' ? ' sel' : ''}" data-trail="rainbow" title="Rainbow" style="background:linear-gradient(90deg,#ff3b3b,#ffd02b,#22c55e,#2ee6ff,#b04dff)"></div>
+    <div class="swatch${tr === 'paint' ? ' sel' : ''}" data-trail="paint" title="Match main paint" style="background:${c1()};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#111">=</div>` +
+    PAINT.map((c, i) => `<div class="swatch${tr === i ? ' sel' : ''}" data-trail="${i}" style="background:${c}"></div>`).join('') + '</div>';
+  h += '<div class="small" style="margin-top:10px">🎨 Paint and trail colors are always free · 🔩 Bolts unlock new designs</div>';
   box.innerHTML = h;
   box.querySelectorAll('canvas[data-prev]').forEach(cnv => {
     const g = cnv.getContext('2d'), oldCx = cx, oldS = S;
@@ -1228,9 +1267,10 @@ function buildGarage() {
   });
 }
 document.getElementById('garage').addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-skin],[data-paint]'); if (!t) return;
+  const t = e.target.closest('[data-tab],[data-skin],[data-paint],[data-trail]'); if (!t) return;
   if (t.dataset.tab) garageTab = t.dataset.tab;
   else if (t.dataset.skin) { const sk = SKINS[garageTab].find(k => k[0] === t.dataset.skin); if (totalBolts() < sk[2]) return; save.skin = save.skin || {}; save.skin[garageTab] = sk[0]; persist(); sfxBlip(); }
+  else if (t.dataset.trail) { const v = t.dataset.trail; save.trail = isNaN(+v) ? v : +v; persist(); }
   else { const [k, i] = t.dataset.paint.split(':'); save[k] = +i; persist(); }
   buildGarage();
 });
@@ -1265,7 +1305,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 115;
+const NH_BUILD = 116;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
