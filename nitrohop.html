@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V119</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V120</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -178,7 +178,14 @@ const PATTERNS = {
   },
   ceilSpikes(B, c) { B.block(c, 4.3, 8, 1); for (let i = 0; i < 8; i++) B.spike(c + i, 3.3, true); B.spike(c + 3); return c + 12; },
   // --- new rings and pads ---
-  hopOrb(B, c) { for (let i = 0; i < 6; i++) B.spike(c + i); B.orb(c + 2, 1.6, 'hop'); return c + 12; },
+  // low roof: jump the cone, then let go and run under the roof. Holding jump = you hit the roof.
+  roof(B, c, tight, spdv = 1) {
+    const r0 = c + Math.round(4 + 2 * spdv), len = 6;
+    B.spike(c); B.block(r0, 1.7, len, 0.6);
+    for (let i = 0; i < len; i++) B.spike(r0 + i, 2.3);
+    B.spike(r0 + len + 1); return r0 + len + Math.round(5 + 3 * spdv);
+  },
+  hopOrb(B, c) { for (let i = 0; i < 5; i++) B.spike(c + i); B.orb(c + 2, 1.5, 'hop'); return c + 12; },
   dropOrb(B, c) {   // jump high off a pad, then slam down under a low roof of cones
     B.pad(c); B.orb(c + 3, 3.4, 'drop'); B.block(c + 6, 3.5, 8, 0.5); for (let i = 0; i < 8; i++) B.spike(c + 6 + i, 4);
     return c + 17;
@@ -187,8 +194,9 @@ const PATTERNS = {
   // --- upside down ---
   grav(B, c) {
     B.portal(c, 'gravUp');
-    B.spike(c + 8, CEIL - 1, true); B.spike(c + 14, CEIL - 1, true); B.spike(c + 15, CEIL - 1, true); B.spike(c + 21, CEIL - 1, true);
-    B.portal(c + 27, 'gravDown'); return c + 34;
+    // upside down: jump the hanging cone, then let go under the low bar (holding = you hit it)
+    B.spike(c + 8, CEIL - 1, true); B.block(c + 14, CEIL - 2.3, 6, 0.6); for (let i = 0; i < 6; i++) B.spike(c + 14 + i, CEIL - 3.3, true);
+    B.spike(c + 21, CEIL - 1, true); B.portal(c + 28, 'gravDown'); return c + 35;
   },
   flipPad(B, c) {   // purple pad throws you to the ceiling, purple ring brings you back
     B.pad(c, 0, 'flip'); for (let i = 2; i <= 12; i++) B.spike(c + i);
@@ -358,12 +366,20 @@ const LEVEL_DEFS = [
   },
 ];
 
+// patterns that end in another vehicle or change settings (not plain cube running)
+const NOT_CUBE = ['ship', 'ufo', 'wave', 'ball', 'spider', 'grav', 'flipPad', 'spd', 'big', 'mini'];
 function buildLevel(def) {
   const B = makeBuilder();
-  let c = 24;
+  let c = 20, spdv = 1;
+  const gap = def.stars <= 1 ? 32 : def.stars <= 3 ? 22 : 16;   // most blocks allowed between low roofs (so you can't just hold jump)
+  c = PATTERNS.roof(B, c, !!def.tight, 1); let lastRoof = c;    // every level opens with a low roof
   for (const item of def.seq) {
-    if (Array.isArray(item)) { const [name, ...args] = item; c = PATTERNS[name](B, c, !!def.tight, ...args); }
+    const name = Array.isArray(item) ? (item[0] === 'coin' ? item[1] : item[0]) : item;
+    if (Array.isArray(item)) { const [n, ...args] = item; c = PATTERNS[n](B, c, !!def.tight, ...args); }
     else c = PATTERNS[item](B, c, !!def.tight);
+    if (name === 'spd') spdv = item[1];
+    if (NOT_CUBE.includes(name)) { lastRoof = c; continue; }
+    if (c - lastRoof >= gap) { c = PATTERNS.roof(B, c, !!def.tight, spdv); lastRoof = c; }
   }
   B.objs.sort((a, b) => a.x - b.x);
   const coins = [];
@@ -1411,7 +1427,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 119;
+const NH_BUILD = 120;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
