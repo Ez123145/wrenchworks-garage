@@ -48,7 +48,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V111</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -1041,6 +1041,28 @@ function drawHUD(main) {
   }
   cx.globalAlpha = 1;
 }
+</script>
+<script>
+/* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
+const NH_BUILD = 111;
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+let nhOutdated = false;
+async function nhCheckVersion() {
+  try {
+    if (!/^https?:/.test(location.protocol) || nhOutdated) return;
+    const r = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const m = (await r.text()).match(/wrenchworks-v(\d+)/); if (!m || +m[1] <= NH_BUILD) return;
+    nhOutdated = true;
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
+    d.innerHTML = '<span>🆕 Version ' + m[1] + ' of Nitro Hop is out!</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
+    d.querySelector('button').onclick = async () => { try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {} location.reload(); };
+    document.body.appendChild(d);
+  } catch (e) {}
+}
+addEventListener('load', () => setTimeout(nhCheckVersion, 2500));
+setInterval(nhCheckVersion, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) nhCheckVersion(); });
 </script>
 </body>
 </html>
