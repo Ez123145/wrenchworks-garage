@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V112</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V113</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -605,11 +605,12 @@ function recordBest() {
 function die() {
   state = 'dead'; deadT = practice ? 0.6 : 0.9; shakeT = 0.25;
   recordBest();
-  for (let i = 0; i < 40; i++) {
-    const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 9;
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 12;
     particles.push({ x: P.x + 0.5, y: P.y + 0.5, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8, max: 0.8, size: 0.12 + Math.random() * 0.18, c: c1() });
   }
   sfxCrash();
+  flashT = 0.35; flashCol = c1(); rings.push({ x: P.x + 0.5, y: P.y + 0.5, r: 0, life: 0.6, c: c1() }, { x: P.x + 0.5, y: P.y + 0.5, r: 0, life: 0.45, c: '#ffffff' });
   if (!practice) stopMusic();
 }
 function respawn() {
@@ -741,6 +742,8 @@ function update(dt) {
     if (p.life <= 0) particles.splice(i, 1);
   }
   if (shakeT > 0) shakeT -= dt;
+  if (flashT > 0) flashT -= dt;
+  for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.r += dt * 14; r.life -= dt; if (r.life <= 0) rings.splice(i, 1); }
   if (state === 'menu') { menuScroll += SPEED * 0.4 * dt; return; }
   if (state === 'dead') { deadT -= dt; if (deadT <= 0) respawn(); return; }
   if (state !== 'play') return;
@@ -757,7 +760,9 @@ function update(dt) {
     if (e === 'crawl' || e === 'warp') { sfxOrb(); burst(P.x + 0.5, P.y + 0.5, '#c77dff', 18); }
     if (e === 'coin') { sfxWin(); burst(P.x + 0.5, P.y + 0.5, '#ffd02b', 24); }
     if (e === 'pad') { sfxPad(); burst(P.x + 0.5, P.y, '#3d8bff', 10); }
-    if (e === 'portal') burst(P.x + 0.5, P.y + 0.5, '#2ee6ff', 20);
+    if (e === 'portal') { burst(P.x + 0.5, P.y + 0.5, hsl(curHue + 180, 100, 65), 26); flashT = 0.22; flashCol = '#ffffff'; rings.push({ x: P.x + 0.5, y: P.y + 0.5, r: 0, life: 0.5, c: hsl(curHue + 180, 100, 70) }); }
+    if (e === 'orb' || e === 'pad') rings.push({ x: P.x + 0.5, y: P.y + 0.5, r: 0, life: 0.35, c: '#ffffff' });
+    if (e === 'coin') { flashT = 0.3; flashCol = '#ffd02b'; }
   }
   // spin / tilt (looks only)
   if (P.mode === 'cube') {
@@ -783,6 +788,22 @@ function burst(x, y, c, n) {
   }
 }
 
+// ---------- color helpers + screen effects ----------
+const hsl = (h, sat, l, a = 1) => `hsla(${((h % 360) + 360) % 360},${sat}%,${l}%,${a})`;
+function hexHue(hex) {
+  const n = parseInt(hex.slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0;
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return h * 60;
+}
+// each level slides through 5 color zones from start to finish
+function levelHue() {
+  if (state === 'menu' || !lv) return (simT * 25) % 360;
+  const base = hexHue(lv.def.theme.main), hs = [base, base + 45, base + 170, base + 110, base + 290];
+  const t = Math.min(0.999, Math.max(0, P.x / lv.end)) * (hs.length - 1), k = Math.floor(t), f = t - k, sm = f * f * (3 - 2 * f);
+  return hs[k] + (hs[k + 1] - hs[k]) * sm;
+}
+let curHue = 25, flashT = 0, flashCol = '#fff', rings = [];
+
 // ---------- drawing ----------
 let camX = 0;
 const X = wx => (wx - camX) * S;
@@ -801,36 +822,57 @@ function render(alpha, real) {
   cx.save();
   if (shakeT > 0) cx.translate((Math.random() - 0.5) * 12 * shakeT * 4, (Math.random() - 0.5) * 12 * shakeT * 4);
 
-  // background
-  const pulse = 1 - beatPhase();
+  // background: bright gradient that shifts color through the level and pulses with the beat
+  const pulse = 1 - beatPhase(), hue = curHue = levelHue();
   const grad = cx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, theme.bg1); grad.addColorStop(1, theme.bg2);
+  grad.addColorStop(0, hsl(hue, 90, 30 + pulse * 7)); grad.addColorStop(0.6, hsl(hue + 25, 95, 17 + pulse * 4)); grad.addColorStop(1, hsl(hue + 40, 95, 7));
   cx.fillStyle = grad; cx.fillRect(-20, -20, W + 40, H + 40);
-  // garage pegboard (holes pulse to the beat)
-  const peg = S * 0.9, poff = ((camX * S * 0.25) % peg + peg) % peg;
-  cx.fillStyle = main; cx.globalAlpha = 0.07 + pulse * 0.07;
-  for (let gx = -poff; gx < W + peg; gx += peg)
-    for (let gy = ((camY * S * 0.25) % peg) - peg; gy < baseY; gy += peg) { cx.beginPath(); cx.arc(gx, gy, S * 0.07, 0, 6.283); cx.fill(); }
-  cx.globalAlpha = 1;
-
-  // flyer ceiling
-  if (state !== 'menu' && ceilOn(P)) {
-    cx.fillStyle = '#0a0004'; cx.fillRect(0, -20, W, Y(CEIL) + 20);
-    glowLine(0, Y(CEIL), W, Y(CEIL), main);
+  // big glow behind the action
+  const glow = cx.createRadialGradient(W * 0.6, H * 0.35, 0, W * 0.6, H * 0.35, W * 0.6);
+  glow.addColorStop(0, hsl(hue + 60, 100, 60, 0.22 + pulse * 0.12)); glow.addColorStop(1, hsl(hue + 60, 100, 60, 0));
+  cx.fillStyle = glow; cx.fillRect(0, 0, W, H);
+  // far layer: huge slow gears
+  const span = W + S * 10;
+  for (let k = 0; k < 6; k++) {
+    const gx = ((k * S * 7.3 - camX * S * 0.12) % span + span) % span - S * 5, gy = baseY - S * (3 + (k * 37 % 5) * 1.3), r = S * (1.6 + (k % 3) * 0.9);
+    drawGearShape(gx, gy, r, simT * (k % 2 ? 0.25 : -0.2), hsl(hue + 30, 90, 55, 0.13 + pulse * 0.05));
   }
-  // ground
-  const gy0 = Y(0);
-  cx.fillStyle = '#0a0004'; cx.fillRect(-20, gy0, W + 40, H - gy0 + 20);
-  cx.strokeStyle = main; cx.globalAlpha = 0.15; cx.lineWidth = 1;
-  const gstep = S * 2, goff = ((camX * S) % gstep + gstep) % gstep;
-  for (let x = -goff; x < W; x += gstep) { cx.beginPath(); cx.moveTo(x, gy0); cx.lineTo(x, H); cx.stroke(); }
-  cx.globalAlpha = 1;
-  const hz = S * 0.5, hoff = ((camX * S) % (hz * 2) + hz * 2) % (hz * 2);
-  cx.save(); cx.beginPath(); cx.rect(0, gy0, W, S * 0.22); cx.clip();
-  cx.fillStyle = '#ffd02b'; cx.fillRect(0, gy0, W, S * 0.22); cx.fillStyle = '#111';
-  for (let x = -hoff - hz * 2; x < W + hz; x += hz * 2) { cx.beginPath(); cx.moveTo(x, gy0 + S * 0.22); cx.lineTo(x + hz * 0.5, gy0); cx.lineTo(x + hz * 1.5, gy0); cx.lineTo(x + hz, gy0 + S * 0.22); cx.fill(); }
+  // mid layer: spinning outlined squares and bolts
+  const span2 = W + S * 6;
+  cx.lineWidth = 3;
+  for (let k = 0; k < 14; k++) {
+    const mx = ((k * S * 3.1 - camX * S * 0.35) % span2 + span2) % span2 - S * 3, my = baseY - S * (1.5 + (k * 53 % 8)), sz = S * (0.35 + (k % 4) * 0.18);
+    cx.save(); cx.translate(mx, my); cx.rotate(simT * (k % 2 ? 0.8 : -0.6) + k);
+    cx.strokeStyle = hsl(hue + 180 + k * 12, 100, 70, 0.16 + pulse * 0.14);
+    if (k % 3) cx.strokeRect(-sz, -sz, sz * 2, sz * 2); else drawGearShape(0, 0, sz, 0, null);
+    cx.restore();
+  }
+  // pegboard sparkle dots
+  const peg = S * 0.9, poff = ((camX * S * 0.25) % peg + peg) % peg;
+  cx.fillStyle = hsl(hue + 40, 100, 80, 0.06 + pulse * 0.08);
+  for (let gx = -poff; gx < W + peg; gx += peg)
+    for (let gy = ((camY * S * 0.25) % peg) - peg; gy < baseY; gy += peg) cx.fillRect(gx - 1.5, gy - 1.5, 3, 3);
+
+  // ceiling (boxed sections)
+  if (state !== 'menu' && ceilOn(P)) {
+    const yc = Y(CEIL), cg = cx.createLinearGradient(0, yc - S * 2, 0, yc);
+    cg.addColorStop(0, hsl(hue + 15, 90, 6)); cg.addColorStop(1, hsl(hue + 15, 85, 22));
+    cx.fillStyle = cg; cx.fillRect(0, -20, W, yc + 20);
+    glowLine(0, yc, W, yc, hsl(hue + 40, 100, 75), pulse);
+  }
+  // ground: glossy colored tiles
+  const gy0 = Y(0), gg = cx.createLinearGradient(0, gy0, 0, H);
+  gg.addColorStop(0, hsl(hue + 15, 85, 24 + pulse * 5)); gg.addColorStop(1, hsl(hue + 15, 90, 6));
+  cx.fillStyle = gg; cx.fillRect(-20, gy0, W + 40, H - gy0 + 20);
+  const tsz = S * 1.6, toff = ((camX * S) % tsz + tsz) % tsz;
+  cx.strokeStyle = hsl(hue + 30, 100, 75, 0.2); cx.lineWidth = 2;
+  for (let x = -toff; x < W + tsz; x += tsz) { cx.strokeRect(x + 3, gy0 + 3, tsz - 6, tsz - 6); cx.strokeRect(x + 3, gy0 + tsz + 3, tsz - 6, tsz - 6); }
+  const hz = S * 0.5, hoff = ((camX * S) % (hz * 2) + hz * 2) % (hz * 2), hh = S * 0.12;
+  cx.save(); cx.beginPath(); cx.rect(0, gy0, W, hh); cx.clip();
+  cx.fillStyle = '#ffd02b'; cx.fillRect(0, gy0, W, hh); cx.fillStyle = '#111';
+  for (let x = -hoff - hz * 2; x < W + hz; x += hz * 2) { cx.beginPath(); cx.moveTo(x, gy0 + hh); cx.lineTo(x + hz * 0.5, gy0); cx.lineTo(x + hz * 1.5, gy0); cx.lineTo(x + hz, gy0 + hh); cx.fill(); }
   cx.restore();
-  glowLine(-20, gy0, W + 20, gy0, main);
+  glowLine(-20, gy0, W + 20, gy0, hsl(hue + 40, 100, 80), pulse);
 
   if (state !== 'menu' && lv) {
     const left = camX - 2, right = camX + W / S + 2;
@@ -866,6 +908,18 @@ function render(alpha, real) {
   }
   cx.globalAlpha = 1;
 
+  // shockwave rings
+  for (const r of rings) { cx.save(); cx.globalAlpha = Math.max(0, r.life * 2); cx.strokeStyle = r.c; cx.lineWidth = 4; cx.shadowColor = r.c; cx.shadowBlur = 16; cx.beginPath(); cx.arc(X(r.x), Y(r.y), r.r * S * 0.4, 0, 6.283); cx.stroke(); cx.restore(); }
+  // rainbow ribbon trail behind the player
+  if (state === 'play' && P.mode !== 'wave' && waveTrail.length > 2) {
+    cx.save(); cx.lineCap = 'round';
+    for (let k = 1; k < waveTrail.length; k++) {
+      const [ax, ay] = waveTrail[k - 1], [bx, by] = waveTrail[k], t = k / waveTrail.length;
+      cx.strokeStyle = hsl(curHue + 180 + t * 120, 100, 65, t * 0.55); cx.lineWidth = S * 0.32 * t * P.sz;
+      cx.beginPath(); cx.moveTo(X(ax - 0.3), Y(ay)); cx.lineTo(X(bx - 0.3), Y(by)); cx.stroke();
+    }
+    cx.restore();
+  }
   // player
   if (state === 'menu') drawVehicle('cube', X(rx + 0.5), Y(0.5 + Math.abs(Math.sin(menuScroll * 0.6)) * 1.5), menuScroll * 40);
   else if (state !== 'dead' && state !== 'won') {
@@ -880,28 +934,37 @@ function render(alpha, real) {
   }
   cx.restore();
 
-  if (state !== 'menu' && lv) drawHUD(main);
+  // flash + vignette
+  if (flashT > 0) { cx.globalAlpha = Math.min(0.5, flashT * 1.6); cx.fillStyle = flashCol; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
+  const vg = cx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); cx.fillStyle = vg; cx.fillRect(0, 0, W, H);
+  if (state !== 'menu' && lv) drawHUD(hsl(curHue + 40, 100, 62));
 }
 
-function glowLine(x1, y1, x2, y2, c) {
-  cx.save(); cx.strokeStyle = c; cx.lineWidth = 3; cx.shadowColor = c; cx.shadowBlur = 14;
+function glowLine(x1, y1, x2, y2, c, pulse = 0) {
+  cx.save(); cx.strokeStyle = c; cx.lineWidth = 3 + pulse * 2; cx.shadowColor = c; cx.shadowBlur = 14 + pulse * 14;
   cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.restore();
 }
 
 function drawObj(o, i, main, pulse) {
   if (o.t === 'b') {
-    const x = X(o.x), y = Y(o.y + o.h), w = o.w * S, h = o.h * S;
-    cx.fillStyle = '#2a323c'; cx.fillRect(x, y, w, h);
-    cx.fillStyle = '#3a4552'; cx.fillRect(x, y, w, Math.min(h, S * 0.14));
-    cx.strokeStyle = main; cx.lineWidth = 2; cx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-    cx.fillStyle = '#8fa0b1';
+    const x = X(o.x), y = Y(o.y + o.h), w = o.w * S, h = o.h * S, hu = curHue;
+    const bg = cx.createLinearGradient(0, y, 0, y + h);
+    bg.addColorStop(0, hsl(hu + 20, 80, 26)); bg.addColorStop(1, hsl(hu + 20, 85, 9));
+    cx.fillStyle = bg; cx.fillRect(x, y, w, h);
+    cx.strokeStyle = hsl(hu + 40, 100, 75, 0.18); cx.lineWidth = 1;
+    for (let gx = 1; gx < o.w; gx++) { cx.beginPath(); cx.moveTo(x + gx * S, y); cx.lineTo(x + gx * S, y + h); cx.stroke(); }
+    for (let gy = 1; gy < o.h; gy++) { cx.beginPath(); cx.moveTo(x, y + gy * S); cx.lineTo(x + w, y + gy * S); cx.stroke(); }
+    cx.save(); cx.shadowColor = hsl(hu + 40, 100, 65); cx.shadowBlur = 8 + pulse * 10;
+    cx.strokeStyle = hsl(hu + 40, 100, 78); cx.lineWidth = 2.5; cx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3); cx.restore();
+    cx.fillStyle = 'rgba(255,255,255,.75)';
     for (const [bx, by] of [[0.15, 0.3], [o.w - 0.15, 0.3], [0.15, o.h - 0.15], [o.w - 0.15, o.h - 0.15]])
-      if (by < o.h) { cx.beginPath(); cx.arc(x + bx * S, y + by * S, S * 0.05, 0, 6.283); cx.fill(); }
+      if (by < o.h) { cx.beginPath(); cx.arc(x + bx * S, y + by * S, S * 0.045, 0, 6.283); cx.fill(); }
   } else if (o.t === 's') {
     // traffic cone (upside down when hanging from the ceiling)
     const x = X(o.x), f = o.flip, base = f ? Y(o.y + 1) : Y(o.y), tip = f ? Y(o.y + 0.1) : Y(o.y + 0.9), d = f ? 1 : -1;
-    cx.fillStyle = '#ff8a2b';
-    cx.beginPath(); cx.moveTo(x + S * 0.12, base + d * S * 0.08); cx.lineTo(x + S * 0.42, tip); cx.lineTo(x + S * 0.58, tip); cx.lineTo(x + S * 0.88, base + d * S * 0.08); cx.closePath(); cx.fill();
+    cx.save(); cx.shadowColor = '#ff8a2b'; cx.shadowBlur = 6 + pulse * 8; cx.fillStyle = '#ff8a2b';
+    cx.beginPath(); cx.moveTo(x + S * 0.12, base + d * S * 0.08); cx.lineTo(x + S * 0.42, tip); cx.lineTo(x + S * 0.58, tip); cx.lineTo(x + S * 0.88, base + d * S * 0.08); cx.closePath(); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = '#140a04'; cx.lineWidth = 2.5; cx.stroke(); cx.restore();
     cx.fillStyle = '#ffffff';
     cx.beginPath(); cx.moveTo(x + S * 0.27, base + d * S * 0.4); cx.lineTo(x + S * 0.33, base + d * S * 0.55); cx.lineTo(x + S * 0.67, base + d * S * 0.55); cx.lineTo(x + S * 0.73, base + d * S * 0.4); cx.closePath(); cx.fill();
     cx.fillStyle = '#1b1f26'; cx.fillRect(x + S * 0.05, f ? base : base - S * 0.08, S * 0.9, S * 0.08);
@@ -1002,7 +1065,7 @@ function drawCube(px, py, rot, skin) {
     body = gr;
   }
   cx.shadowColor = skin === 'gold' ? '#ffd02b' : A; cx.shadowBlur = 14;
-  cx.fillStyle = body; roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.fill(); cx.shadowBlur = 0;
+  cx.fillStyle = body; roundRect(-s / 2, -s / 2, s, s, s * 0.18); cx.fill(); cx.shadowBlur = 0; cx.strokeStyle = '#0b0b10'; cx.lineWidth = s * 0.06; cx.stroke(); cx.fillStyle = body;
   if (skin === 'helmet' || skin === 'chrome' || skin === 'gold') {
     cx.fillStyle = skin === 'helmet' ? B : A; cx.fillRect(-s * 0.08, -s / 2, s * 0.16, s);
     cx.fillStyle = D; roundRect(-s * 0.42, -s * 0.2, s * 0.84, s * 0.3, s * 0.12); cx.fill();
@@ -1164,10 +1227,18 @@ document.getElementById('garage').addEventListener('click', e => {
 document.getElementById('btnGarage').onclick = () => { buildGarage(); showOnly('garage'); };
 document.getElementById('btnGarageBack').onclick = () => { buildMenu(); showOnly('menu'); };
 
+function drawGearShape(x, y, r, rot, fill) {
+  cx.save(); cx.translate(x, y); cx.rotate(rot); cx.beginPath();
+  for (let k = 0; k < 20; k++) { const a = k * Math.PI / 10, rr = k % 2 ? r * 0.8 : r; cx.lineTo(Math.cos(a - 0.08) * rr, Math.sin(a - 0.08) * rr); cx.lineTo(Math.cos(a + 0.08) * rr, Math.sin(a + 0.08) * rr); }
+  cx.closePath(); cx.moveTo(r * 0.35, 0); cx.arc(0, 0, r * 0.35, 0, 6.283, true);
+  if (fill) { cx.fillStyle = fill; cx.fill('evenodd'); } else cx.stroke();
+  cx.restore();
+}
+
 function drawHUD(main) {
   const pc = percent(), bw = Math.min(420, W * 0.5), bx = (W - bw) / 2;
   cx.fillStyle = '#ffffff22'; roundRect(bx, 14, bw, 14, 7); cx.fill();
-  cx.fillStyle = main; roundRect(bx, 14, Math.max(14, bw * pc / 100), 14, 7); cx.fill();
+  cx.save(); cx.shadowColor = main; cx.shadowBlur = 12; cx.fillStyle = main; roundRect(bx, 14, Math.max(14, bw * pc / 100), 14, 7); cx.fill(); cx.restore();
   cx.fillStyle = '#fff'; cx.font = 'bold 18px Arial'; cx.textAlign = 'center';
   cx.fillText(pc + '%', W / 2, 50);
   cx.textAlign = 'left'; cx.font = 'bold 20px Arial';
@@ -1184,7 +1255,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 112;
+const NH_BUILD = 113;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
