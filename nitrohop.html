@@ -49,12 +49,13 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V116</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V117</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
     <button id="btnPractice" class="alt toggle">Practice Mode: OFF</button>
     <button id="btnGarage">🎨 GARAGE · SKINS</button>
+    <button id="btnGuide" class="alt">📖 GUIDE</button>
     <button id="btnFx" class="alt fxBtn">✨ Effects: FULL</button>
   </div>
   <div class="help">
@@ -71,6 +72,13 @@
   <div class="sub">PICK A DESIGN FOR EACH VEHICLE · PAINT IT ANY COLOR</div>
   <div id="garageBody" style="text-align:center;max-width:1000px"></div>
   <div class="row"><button id="btnGarageBack">◀ BACK TO LEVELS</button></div>
+</div>
+
+<div id="guide" class="overlay hidden" style="justify-content:flex-start">
+  <h1 style="font-size:40px">📖 <i>GUIDE</i></h1>
+  <div class="sub">WHAT EVERYTHING DOES AND HOW TO USE IT</div>
+  <div id="guideBody" style="max-width:1000px;width:100%"></div>
+  <div class="row"><button id="btnGuideBack">◀ BACK TO LEVELS</button></div>
 </div>
 
 <div id="pause" class="overlay hidden">
@@ -670,7 +678,7 @@ function toMenu() {
   buildMenu(); showOnly('menu');
 }
 function showOnly(id) {
-  for (const k of ['menu', 'pause', 'done', 'garage']) document.getElementById(k).classList.toggle('hidden', k !== id);
+  for (const k of ['menu', 'pause', 'done', 'garage', 'guide']) document.getElementById(k).classList.toggle('hidden', k !== id);
 }
 
 // ---------- input (actions, not keys) ----------
@@ -1238,6 +1246,79 @@ function drawCrawler(px, py, rot, skin) {
   cx.restore();
 }
 
+
+// ===== Guide screen: what every object does =====
+const GUIDE = [
+  ['⚠️ Things that crash you', [
+    [{ t: 's', x: 0, y: 0, w: 1, h: 1 }, 'Cone', 'Touch it and you crash.', 'Jump over it. One jump can clear up to 3 cones in a row if you time it right.'],
+    [{ t: 's', x: 0, y: 0, w: 1, h: 1, flip: true }, 'Hanging cone', 'A cone stuck to a ceiling or under a roof.', "Don't jump too high under it, or flip away from it when you're upside down."],
+    [{ t: 'b', x: 0, y: 0, w: 2, h: 1 }, 'Steel crate', 'A solid block. The top is safe to stand on.', "Land on top. Hitting the side crashes you, but if you clip the top corner you'll snap up onto it."],
+  ]],
+  ['🟦 Pads (step on them, no tap needed)', [
+    [{ t: 'p', x: 0, y: 0, w: 1, h: 1, kind: 'jump' }, 'Launch pad (blue)', 'Throws you about twice as high as a jump.', 'Just run over it. Use it to reach high platforms or clear long cone rows.'],
+    [{ t: 'p', x: 0, y: 0, w: 1, h: 1, kind: 'hop' }, 'Hop pad (green)', 'A small bounce, lower than a normal jump.', 'Run over it to pop over a short gap.'],
+    [{ t: 'p', x: 0, y: 0, w: 1, h: 1, kind: 'flip' }, 'Flip pad (purple)', 'Flips gravity and throws you to the ceiling.', 'Run over it. Get ready to play upside down until something flips you back.'],
+  ]],
+  ['💠 Rings (tap while touching them)', [
+    [{ t: 'o', x: 0, y: 0, w: 1, h: 1, kind: 'boost' }, 'N₂O ring', 'A full jump in mid-air.', 'Tap (or be holding) while you touch it. Great for long gaps of cones.'],
+    [{ t: 'o', x: 0, y: 0, w: 1, h: 1, kind: 'hop' }, 'HOP ring', 'A small mid-air jump.', 'Tap while touching it for a little extra height.'],
+    [{ t: 'o', x: 0, y: 0, w: 1, h: 1, kind: 'flip' }, 'Flip ring ⇅', 'Flips gravity in mid-air.', 'Tap while touching it to fall up to the ceiling, or back down to the floor.'],
+    [{ t: 'o', x: 0, y: 0, w: 1, h: 1, kind: 'drop' }, 'Drop ring ⇓', 'Slams you straight down, fast.', 'Tap it to dive under a low roof of cones.'],
+  ]],
+  ['🚪 Vehicle gates (fly through to switch)', [
+    ['cube', 'CUBE', 'Normal mode. Tap to jump.', 'Hold to keep jumping every time you land.'],
+    ['ship', 'FLY', 'A flying jet.', 'Hold to rise, let go to drop. Small taps keep it steady.'],
+    ['ball', 'TIRE', 'Rolls on the floor or the ceiling.', 'Tap to flip to the other side. Flip before the cones, not on top of them.'],
+    ['ufo', 'HOVER', 'A hover pod that falls slowly.', 'Each tap is a little flap upward. Tap a rhythm to float through gaps.'],
+    ['wave', 'DART', 'Zig-zags at a 45° angle.', 'Hold to go up, let go to go down. It has a tiny hitbox but crashes on any wall.'],
+    ['spider', 'CRAWL', 'A robot that sticks to the floor or the ceiling.', 'Tap to TELEPORT straight across to the other side instantly.'],
+  ]],
+  ['🔀 Other gates', [
+    [{ t: 'g', x: 0, y: 0, w: 1, h: CEIL, mode: 'gravUp' }, '↑ GRAV / ↓ GRAV', 'Gravity up makes you fall to the ceiling. Gravity down puts it back.', 'Your jumps go downward while upside down.'],
+    [{ t: 'g', x: 0, y: 0, w: 1, h: CEIL, mode: 'mini' }, 'MINI / BIG', 'MINI shrinks you, BIG makes you normal size.', 'Mini is smaller with shorter jumps, so it fits under low roofs.'],
+    [{ t: 'g', x: 0, y: 0, w: 1, h: CEIL, mode: 'spd', val: 1.25 }, 'Speed gates', 'SLOW, NORMAL, FAST and FASTER change how quickly you move.', 'Faster means jumps go farther, so jump a little earlier.'],
+    [{ t: 'w', x: 0, y: 3, w: 1, h: 4, ty: 0 }, 'Warp gate', 'Teleports you to the circle at the end of the dotted line.', 'Fly through it. You keep moving forward from where you come out.'],
+  ]],
+  ['⭐ Extras', [
+    [{ t: 'c', x: 0, y: 0.5, w: 1, h: 1 }, 'Gold bolt', 'There are 3 hidden in every level. They unlock Garage designs.', 'They are usually off the main path, so they are risky. They only save when you finish the level (not in practice).'],
+    ['flag', 'Checkpoint flag', 'Practice mode only.', 'Press Z to drop one and X to remove it. Crash and you restart from the last flag.'],
+  ]],
+];
+function buildGuide() {
+  const box = document.getElementById('guideBody');
+  box.innerHTML = GUIDE.map(([title, items], si) => `<h2 style="text-align:left;margin:18px 6px 8px;font-size:20px">${title}</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px">` +
+    items.map((it, k) => `<div style="display:flex;gap:12px;align-items:center;background:#14181e;border:2px solid #2c3642;border-radius:14px;padding:10px;text-align:left">
+      <canvas data-g="${si}:${k}" width="90" height="90" style="width:90px;height:90px;border-radius:10px;flex:none"></canvas>
+      <div><div style="font-weight:900;font-size:17px">${it[1]}</div><div class="small" style="color:#cbd5df;margin:3px 0">${it[2]}</div>
+      <div class="small" style="color:#ffb35c">👉 ${it[3]}</div></div></div>`).join('') + '</div>').join('');
+  box.querySelectorAll('canvas[data-g]').forEach(cnv => {
+    const [si, k] = cnv.dataset.g.split(':').map(Number), it = GUIDE[si][1][k], g = cnv.getContext('2d');
+    const keep = [cx, S, camX, camY, baseY]; g.fillStyle = '#0d1015'; g.fillRect(0, 0, 90, 90);
+    try {
+      cx = g; camY = 0;
+      if (typeof it[0] === 'string') {
+        S = 50;
+        if (it[0] === 'flag') { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.moveTo(40, 78); g.lineTo(40, 18); g.stroke(); g.fillStyle = '#33e07a'; g.beginPath(); g.moveTo(40, 18); g.lineTo(70, 28); g.lineTo(40, 38); g.fill(); }
+        else drawVehicle(it[0], 45, 47, it[0] === 'ball' ? 20 : 0);
+      } else {
+        const o = it[0], tall = o.t === 'g' || o.t === 'w';
+        S = tall ? (o.t === 'w' ? 11 : 22) : o.w > 1 ? 34 : 48;
+        baseY = o.flip ? 10 + S : tall ? 86 : (o.t === 'c' || o.t === 'o') ? 70 + S * 0.5 : 74;
+        camX = o.x - (90 / S - o.w) / 2;
+        drawObj(o, -1, '#ff8a2b', 0.5);
+        if (o.t === 'g') {   // bigger, readable label for the guide picture
+          const lab = { gravUp: ['#ffd02b', '↑ GRAV'], mini: ['#ff4fd8', 'MINI'], spd: ['#22c55e', 'FAST'] }[o.mode];
+          g.fillStyle = '#111d'; roundRect(8, 34, 74, 24, 6); g.fill();
+          g.fillStyle = lab[0]; g.font = 'bold 14px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lab[1], 45, 46);
+        }
+      }
+    } finally { [cx, S, camX, camY, baseY] = keep; }
+  });
+}
+document.getElementById('btnGuide').onclick = () => { buildGuide(); showOnly('guide'); document.getElementById('guide').scrollTop = 0; };
+document.getElementById('btnGuideBack').onclick = () => showOnly('menu');
+
 // ===== Garage screen =====
 let garageTab = 'cube';
 function buildGarage() {
@@ -1305,7 +1386,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 116;
+const NH_BUILD = 117;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
