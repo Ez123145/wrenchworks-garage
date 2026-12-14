@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V113</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V114</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -99,9 +99,9 @@
 <script>
 'use strict';
 // ======================= CORE-START (game rules + levels) =======================
-const SPEED = 10;        // tiles per second at 1x
-const G = 105;           // gravity (cube, crawler)
-const JUMP_V = 24;       // jump speed (higher = taller jumps)
+const SPEED = 10.4;      // blocks per second at normal speed
+const G = 110;           // gravity (cube, crawler)
+const JUMP_V = 22;       // jump: 2.2 blocks high, ~4 blocks far at normal speed
 const PAD_V = 30, HOP_PAD_V = 20, FLIP_PAD_V = 14;
 const ORB_V = 22, HOP_ORB_V = 16, DROP_V = 26, FLIP_ORB_V = 10;
 const SHIP_ACC = 55, SHIP_MAX = 9;   // flyer
@@ -144,22 +144,22 @@ const PATTERNS = {
   s2(B, c, tight) { B.spike(c); B.spike(c + 1); return c + (tight ? 6 : 8); },
   s3(B, c, tight) { for (let i = 0; i < 3; i++) B.spike(c + i); return c + (tight ? 7 : 9); },
   dbl(B, c, tight) { B.spike(c); B.spike(c + 4); B.spike(c + 5); return c + (tight ? 10 : 11); },
-  step(B, c) { B.block(c, 0, 4, 1); B.spike(c + 4); return c + 11; },
-  stairs(B, c) { B.block(c, 0, 3, 1); B.block(c + 3, 0, 4, 2); return c + 13; },
+  step(B, c) { B.block(c, 0, 5, 1); B.spike(c + 5); return c + 12; },
+  stairs(B, c) { B.block(c, 0, 4, 1); B.block(c + 4, 0, 4, 2); return c + 14; },
   hop(B, c) {
-    B.block(c, 0, 3, 1); for (let i = 3; i <= 5; i++) B.spike(c + i);
-    B.block(c + 6, 0, 3, 1); B.spike(c + 9); B.spike(c + 10); return c + 15;
+    B.block(c, 0, 4, 1); for (let i = 4; i <= 6; i++) B.spike(c + i);
+    B.block(c + 7, 0, 4, 1); B.spike(c + 11); B.spike(c + 12); return c + 17;
   },
   plat(B, c) { for (let i = 1; i <= 8; i++) B.spike(c + i); B.block(c + 2, 1, 6, 0.5); return c + 14; },
   pad(B, c) { B.pad(c); for (let i = 2; i <= 4; i++) B.spike(c + i); return c + 10; },
   orb(B, c) { for (let i = 0; i < 6; i++) B.spike(c + i); B.orb(c + 2, 2.2); return c + 13; },
   tri(B, c) {
-    B.block(c, 0, 3, 1); B.block(c + 3, 0, 3, 2); B.block(c + 6, 0, 3, 3);
-    B.spike(c + 10); B.spike(c + 11); B.spike(c + 12); return c + 18;
+    B.block(c, 0, 4, 1); B.block(c + 4, 0, 4, 2); B.block(c + 8, 0, 4, 3);
+    B.spike(c + 13); B.spike(c + 14); B.spike(c + 15); return c + 21;
   },
   climb(B, c) {
-    B.block(c, 0, 3, 1); B.block(c + 3, 0, 3, 2); B.block(c + 6, 0, 3, 3); B.block(c + 9, 0, 3, 4);
-    for (let i = 13; i <= 15; i++) B.spike(c + i); return c + 22;
+    B.block(c, 0, 4, 1); B.block(c + 4, 0, 4, 2); B.block(c + 8, 0, 4, 3); B.block(c + 12, 0, 4, 4);
+    for (let i = 17; i <= 19; i++) B.spike(c + i); return c + 26;
   },
   padHigh(B, c) { B.pad(c); for (let i = 2; i <= 12; i++) B.spike(c + i); B.block(c + 4, 2.5, 6, 0.5); return c + 18; },
   pit(B, c) {
@@ -236,7 +236,7 @@ const LEVEL_DEFS = [
       lead:  [12,-1,19,-1,24,-1,19,12,-1,12,19,-1,24,19,-1,7],
       lead2: [12,-1,12,19,-1,24,-1,19,12,-1,7,-1,12,-1,19,-1] },
     seq: ['s1','s1','s2','s1','step','s2',['coin','s3',1,2.6],'hop','stairs','pad','s2','plat','s3','pad','orb',
-          'dbl','s2',['coin','tri',8,5.4],'s3','s1','hop','s2','stairs',['coin','orb',4,4.4],'s3','pad','s1','s2'],
+          'dbl','s2',['coin','tri',10,4.6],'s3','s1','hop','s2','stairs',['coin','orb',4,4.4],'s3','pad','s1','s2'],
   },
   {
     id: 'night', name: 'Night Shift', diff: 'Normal', stars: 2,
@@ -287,8 +287,8 @@ const LEVEL_DEFS = [
       lead2: [24,-1,27,24,19,-1,24,-1,19,-1,12,19,24,-1,27,-1] },
     seq: ['s2','s3','dbl','pit','s1','s1','s1',['coin','orb',4,4.4],'ceilSpikes','padHigh','climb','s3',
           ['ship',[2.5,4.5,6.5,8,6.5,4.5,2.5,4,6,8,6,4,2.5],3.2,5],
-          ['spd',1.3],'dbl','orb','pit','s3','s3','hop',['coin','grav',11,7.2],'tri','padHigh','s2','s1','s1',
-          ['ufo',[4,6,7.5,6,4,2.5,4.5,6.5,7.5,6,3.5],3.6,5],['spd',1],'s3','dbl',['coin','dropOrb',3,5.2],'s3'],
+          ['spd',1.25],'dbl','orb','pit','s3','s3','hop',['coin','grav',11,7.2],'tri','padHigh','s2','s1','s1',
+          ['ufo',[4,6,7.5,6,4,2.5,4.5,6.5,7.5,6,3.5],3.6,5],['spd',1],'s3','dbl',['coin','dropOrb',3,4.6],'s3'],
   },
   {
     id: 'afterburn', name: 'Afterburn', diff: 'Insane', stars: 5, tight: true,
@@ -296,10 +296,10 @@ const LEVEL_DEFS = [
     song: { bpm: 170, root: 52, prog: [0, 8, 3, 10],
       lead:  [12,19,24,31,24,19,12,19,24,31,36,31,24,19,12,7],
       lead2: [24,-1,24,27,-1,27,31,-1,24,-1,19,24,-1,19,12,-1] },
-    seq: [['spd',1.3],'s1','s1','s2','s1','s3','dbl','pit','ceilSpikes',['coin','orb',4,4.4],'padHigh','dbl','climb','s3','s2',
+    seq: [['spd',1.25],'s1','s1','s2','s1','s3','dbl','pit','ceilSpikes',['coin','orb',4,4.4],'padHigh','dbl','climb','s3','s2',
           ['wave',[2.5,4.5,6.5,8,6,4,2.5,4.5,6.5,8,6,3.5,2.5],2.6,5],
           'pit','orb','dbl','grav',['ball',8,6],'s1','s1','s2',['coin','padHigh',8,5.2],'tri','flipPad','hop','pit',
-          ['spd',1.6],['ship',[3,5.5,8,5.5,3,5,7,8,6,3.5,2.5,5,7.5],3,6],['spd',1.3],
+          ['spd',1.5],['ship',[3,5.5,8,5.5,3,5,7,8,6,3.5,2.5,5,7.5],3,6],['spd',1.25],
           's3','dbl',['coin','hopOrb',2.5,3],'pit','s2','s3'],
   },
   {
@@ -308,9 +308,9 @@ const LEVEL_DEFS = [
     song: { bpm: 164, root: 49, prog: [0, 3, 10, 8],
       lead:  [12,-1,15,19,-1,24,19,15,12,-1,15,19,24,27,24,-1],
       lead2: [24,27,24,19,15,-1,12,-1,24,-1,19,-1,15,19,12,-1] },
-    seq: ['s2','s3',['spd',1.3],'dbl','orb',['ball',8,6],'pit','grav',['coin','padHigh',8,5.2],
+    seq: ['s2','s3',['spd',1.25],'dbl','orb',['ball',8,6],'pit','grav',['coin','padHigh',8,5.2],
           ['ufo',[3,5,7,5,3,4,6,7.5,5.5,3.5],3.4,5],'warp','s3','dbl','mini','s1','s2','s1','dbl','big',
-          ['coin','hopOrb',2.5,3],['spider',8,5],'flipPad','climb',['spd',1.6],'s3','s2',['coin','dropOrb',3,5.2],'tri','s3'],
+          ['coin','hopOrb',2.5,3],['spider',8,5],'flipPad','climb',['spd',1.5],'s3','s2',['coin','dropOrb',3,4.6],'tri','s3'],
   },
   {
     id: 'overheat', name: 'Overheat', diff: 'Insane', stars: 6, tight: true,
@@ -318,8 +318,8 @@ const LEVEL_DEFS = [
     song: { bpm: 172, root: 54, prog: [0, 8, 10, 3],
       lead:  [12,19,24,19,27,24,19,24,12,19,24,31,27,24,19,15],
       lead2: [24,-1,27,-1,31,-1,27,24,19,-1,24,-1,19,15,12,-1] },
-    seq: [['spd',1.3],'s1','s2','s3','pit',['wave',[3,5,7,5,3,5,7,8,6,4,2.5,4.5],2.6,5],'dbl',['coin','orb',4,4.4],
-          ['spider',8,5],'s3','grav','hopPad','flipPad',['spd',1.6],['ship',[4,6.5,8,6,3.5,2.5,5,7.5,6,3.5],3,6],['spd',1.3],
+    seq: [['spd',1.25],'s1','s2','s3','pit',['wave',[3,5,7,5,3,5,7,8,6,4,2.5,4.5],2.6,5],'dbl',['coin','orb',4,4.4],
+          ['spider',8,5],'s3','grav','hopPad','flipPad',['spd',1.5],['ship',[4,6.5,8,6,3.5,2.5,5,7.5,6,3.5],3,6],['spd',1.25],
           'mini','s2','s1','s2','big',['coin','padHigh',8,5.2],['ball',10,6],'pit','dbl',
           ['wave',[2.5,4,5.5,7,8.5,7,5.5,4,2.5,4,5.5,7],2.4,5],['coin','hopOrb',2.5,3],'s3','dbl','s3'],
   },
@@ -329,10 +329,10 @@ const LEVEL_DEFS = [
     song: { bpm: 180, root: 50, prog: [0, 1, 8, 7],
       lead:  [12,13,19,12,24,19,13,12,24,25,24,19,13,12,7,12],
       lead2: [24,-1,25,24,19,-1,13,-1,24,25,31,25,24,19,13,-1] },
-    seq: [['spd',1.6],'s1','s2','dbl','pit',['ufo',[3,5,7,5,3,5,7,8,6,4],3.2,5],'s3','grav',
-          ['coin','orb',4,4.4],['spider',10,5],'warp','dbl',['spd',1.3],['wave',[2.5,4.5,6.5,8.5,6.5,4.5,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.3,5],
-          'mini','s1','s1','s2','dbl','big',['ball',10,6],['coin','flipPad',9,8.2],['spd',1.6],'s3','pit',
-          ['ship',[3,5.5,8,5.5,3,2.5,5,7.5,8,5.5,3],2.8,6],['coin','dropOrb',3,5.2],'s3','dbl','s3'],
+    seq: [['spd',1.5],'s1','s2','dbl','s3',['ufo',[3,5,7,5,3,5,7,8,6,4],3.2,5],'s3','grav',
+          ['coin','orb',4,4.4],['spider',10,5],'warp','dbl',['spd',1.25],['wave',[2.5,4.5,6.5,8.5,6.5,4.5,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.3,5],
+          'mini','s1','s1','s2','dbl','big',['ball',10,6],['coin','flipPad',9,8.2],['spd',1.5],'s3','s2',
+          ['ship',[3,5.5,8,5.5,3,2.5,5,7.5,8,5.5,3],2.8,6],['coin','dropOrb',3,4.6],'s3','dbl','s3'],
   },
   {
     id: 'totalloss', name: 'Total Loss', diff: 'Extreme', stars: 7, tight: true,
@@ -340,10 +340,10 @@ const LEVEL_DEFS = [
     song: { bpm: 188, root: 47, prog: [0, 8, 3, 1],
       lead:  [12,15,19,24,27,24,19,15,12,15,19,24,31,27,24,19],
       lead2: [24,-1,27,24,-1,19,15,-1,24,27,31,27,24,-1,19,-1] },
-    seq: [['spd',1.6],'s2','s3','dbl','pit',['coin','orb',4,4.4],['wave',[3,5,7,8.5,7,5,3,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.2,5],
-          ['spd',1.3],['spider',12,5],'grav','flipPad','hopPad',['ball',12,6],['coin','padHigh',8,5.2],
-          ['ufo',[3,5.5,8,6,3.5,2.5,5,7.5,8,5.5,3],3,5],'mini','s1','s2','s1','dbl','s1','big',['spd',1.6],
-          ['ship',[2.5,5,7.5,8,5.5,3,2.5,5,7.5,5,2.5],2.7,6],'warp','pit',['coin','dropOrb',3,5.2],
+    seq: [['spd',1.5],'s2','s3','dbl','s3',['coin','orb',4,4.4],['wave',[3,5,7,8.5,7,5,3,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.2,5],
+          ['spd',1.25],['spider',12,5],'grav','flipPad','hopPad',['ball',12,6],['coin','padHigh',8,5.2],
+          ['ufo',[3,5.5,8,6,3.5,2.5,5,7.5,8,5.5,3],3,5],'mini','s1','s2','s1','dbl','s1','big',['spd',1.5],
+          ['ship',[2.5,5,7.5,8,5.5,3,2.5,5,7.5,5,2.5],2.7,6],'warp','pit',['coin','dropOrb',3,4.6],
           ['wave',[2.5,4,5.5,7,8.5,7,5.5,4,2.5,4,5.5,7,8.5],2.1,5],'dbl','s3','pit','s3'],
   },
 ];
@@ -368,9 +368,9 @@ function clonePlayer(P) { return Object.assign({}, P, { used: Object.assign({}, 
 const ceilOn = P => P.mode !== 'cube' || P.grav < 0;
 function innerBox(P) {
   const s = P.sz;
-  if (P.mode === 'ship') return [P.x + 0.2 * s, P.y + 0.3 * s, 0.6 * s, 0.4 * s];
+  if (P.mode === 'ship') return [P.x + 0.12 * s, P.y + 0.22 * s, 0.76 * s, 0.56 * s];
   if (P.mode === 'wave') return [P.x + 0.3 * s, P.y + 0.3 * s, 0.4 * s, 0.4 * s];
-  return [P.x + 0.25 * s, P.y + 0.25 * s, 0.5 * s, 0.5 * s];
+  return [P.x + 0.12 * s, P.y + 0.12 * s, 0.76 * s, 0.76 * s];
 }
 // crawler: find where a straight teleport lands
 function crawlTarget(P, lv) {
@@ -424,15 +424,16 @@ function simStep(P, lv, held, tap, dt) {
     if (o.x + o.w < P.x - 1) continue;
     if (o.t === 'b') {
       if (lands && P.x + 0.9 * s > o.x && P.x + 0.1 * s < o.x + o.w) {
-        if (gg > 0) { const t = o.y + o.h; if (P.vy <= 0 && prevY >= t - 0.06 && P.y < t) { P.y = t; P.vy = 0; P.onGround = true; continue; } }
-        else if (P.vy >= 0 && prevY + s <= o.y + 0.06 && P.y + s > o.y) { P.y = o.y - s; P.vy = 0; P.onGround = true; continue; }
+        if (gg > 0) { const t = o.y + o.h; if (P.y < t && (P.vy <= 0 ? prevY >= t - 0.4 * s : P.y >= t - 0.25 * s)) { P.y = t; P.vy = 0; P.onGround = true; continue; } }
+        else { const b = o.y; if (P.y + s > b && (P.vy >= 0 ? prevY + s <= b + 0.4 * s : P.y + s <= b + 0.25 * s)) { P.y = b - s; P.vy = 0; P.onGround = true; continue; } }
       }
       const b = innerBox(P);
       if (overlap(b[0], b[1], b[2], b[3], o.x, o.y, o.w, o.h)) return 1;
     } else if (o.t === 's') {
-      const sy = o.flip ? o.y + 0.5 : o.y;
-      if (P.mode === 'wave') { const b = innerBox(P); if (overlap(b[0], b[1], b[2], b[3], o.x + 0.35, sy, 0.3, 0.5)) return 1; }
-      else if (overlap(P.x + 0.15 * s, P.y + 0.1 * s, 0.7 * s, 0.8 * s, o.x + 0.35, sy, 0.3, 0.5)) return 1;
+      const pb = P.mode === 'wave' ? innerBox(P) : [P.x + 0.12 * s, P.y + 0.08 * s, 0.76 * s, 0.82 * s];
+      const base = o.flip ? [o.y + 0.7, 0.3] : [o.y, 0.3], tip = o.flip ? [o.y + 0.35, 0.35] : [o.y + 0.3, 0.35];
+      if (overlap(pb[0], pb[1], pb[2], pb[3], o.x + 0.25, base[0], 0.5, base[1]) ||
+          overlap(pb[0], pb[1], pb[2], pb[3], o.x + 0.4, tip[0], 0.2, tip[1])) return 1;
     } else if (o.t === 'p') {
       if (!P.used[i] && lands && P.x + s / 2 >= o.x && P.x + s / 2 <= o.x + 1 &&
           (o.flip ? P.y + s >= o.y + 0.6 : P.y <= o.y + 0.4)) {
@@ -993,7 +994,7 @@ function drawObj(o, i, main, pulse) {
     // gates: two posts + energy field + a label so you know what it does
     const L = { cube: ['#2ee6ff', 'CUBE'], ship: ['#33e07a', 'FLY'], ball: ['#ff8a2b', 'TIRE'], ufo: ['#ffd02b', 'HOVER'], wave: ['#ff4fd8', 'DART'],
       spider: ['#c77dff', 'CRAWL'], gravUp: ['#ffd02b', '↑ GRAV'], gravDown: ['#3d8bff', '↓ GRAV'], mini: ['#ff4fd8', 'MINI'], big: ['#22c55e', 'BIG'],
-      spd: [o.val > 1.4 ? '#ff3b3b' : o.val > 1.1 ? '#22c55e' : o.val < 1 ? '#ffd02b' : '#3d8bff', (o.val || 1) + 'x'] }[o.mode] || ['#fff', '?'];
+      spd: [o.val > 1.4 ? '#ff3b3b' : o.val > 1.1 ? '#22c55e' : o.val < 1 ? '#ffd02b' : '#3d8bff', ({ 0.81: 'SLOW', 1: 'NORMAL', 1.25: 'FAST', 1.5: 'FASTER' })[o.val] || (o.val + 'x')] }[o.mode] || ['#fff', '?'];
     const c = L[0], x = X(o.x), yt = Y(CEIL), yb = Y(0);
     cx.save(); cx.shadowColor = c; cx.shadowBlur = 18; cx.fillStyle = c;
     cx.fillRect(x, yt, S * 0.14, yb - yt); cx.fillRect(x + S * 0.86, yt, S * 0.14, yb - yt);
@@ -1255,7 +1256,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 113;
+const NH_BUILD = 114;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
