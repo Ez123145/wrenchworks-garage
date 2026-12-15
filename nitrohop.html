@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V124</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V125</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -152,6 +152,7 @@ function pillars(B, x, centers, gap, spacing) {
   return x;
 }
 
+let PAT_SPD = 1; const patSpd = () => PAT_SPD;   // speed of the part being built (some gaps stretch with it)
 // Each pattern places obstacles starting at column c and returns where the next one starts.
 const PATTERNS = {
   s1(B, c, tight) { B.spike(c); return c + (tight ? 5 : 7); },
@@ -237,6 +238,46 @@ const PATTERNS = {
     }
     exitToCube(B, x + 1); return x + 12;
   },
+
+  // --- more running pieces (gaps stretch with speed: S = current speed) ---
+  gapRun(B, c, tight) { const p = Math.round(5 * patSpd()); for (let k = 0; k < 3; k++) { B.block(c + k * p, 0, p - 2, 1); B.spike(c + k * p + p - 2); B.spike(c + k * p + p - 1); } return c + 3 * p + 2; },
+  rise(B, c) { for (let i = 0; i <= 13; i++) B.spike(c + i); B.block(c + 1, 1, 2, 0.5); B.block(c + 5, 2, 2, 0.5); B.block(c + 9, 3, 2, 0.5); return c + 19; },
+  zig(B, c) { B.block(c, 0, 3, 1); for (let i = 3; i <= 5; i++) B.spike(c + i); B.block(c + 6, 0, 3, 2); for (let i = 9; i <= 11; i++) B.spike(c + i); B.block(c + 12, 0, 3, 1); B.spike(c + 15); B.spike(c + 16); return c + 22; },
+  tower(B, c) { B.block(c, 0, 3, 1); B.block(c + 3, 0, 3, 2); B.spike(c + 6); B.spike(c + 7); B.spike(c + 8); return c + 14; },
+  rh1(B, c, tight) { const k = patSpd(); B.spike(c); B.spike(c + Math.round(4 * k)); B.spike(c + Math.round(4 * k) + 1); B.spike(c + Math.round(10 * k)); return c + Math.round((tight ? 14 : 16) * k); },
+  rh2(B, c, tight) { const k = patSpd(); B.spike(c); B.spike(c + 1); B.spike(c + Math.round(5 * k)); const t = c + Math.round(10 * k); B.spike(t); B.spike(t + 1); B.spike(t + 2); return t + Math.round((tight ? 7 : 9) * k); },
+  spikeBox(B, c) { B.block(c, 0, 1, 0.5); B.spike(c, 0.5); B.spike(c + 1); return c + Math.round(8 * patSpd()); },
+  boxRow(B, c) { const p = Math.round(5 * patSpd()); for (let k = 0; k < 3; k++) { B.block(c + k * p, 0, 2, 1); B.spike(c + k * p + 3); } return c + 3 * p + 3; },
+  orbChain(B, c) { const d = 4 * patSpd(), e = Math.ceil(2 + 2 * d); for (let i = 0; i <= e; i++) B.spike(c + i); B.orb(c + 2, 2.2); B.orb(c + 2 + d, 2.2); B.orb(c + 2 + 2 * d, 2.2); return c + e + 6; },
+  padBlock(B, c) { c += 2; B.pad(c); for (let i = 2; i <= 5; i++) B.spike(c + i); B.block(c + 6, 0, 5, 2); B.spike(c + 11); B.spike(c + 12); return c + 18; },   // 2-block run-up so you land before the pad
+  ledge(B, c) { B.block(c, 0, 6, 1); B.block(c + 2, 2.4, 3, 0.5); B.spike(c + 6); B.spike(c + 7); return c + 13; },
+  // --- "don't hold jump" pieces (rotated so it's not always the same roof) ---
+  tunnel(B, c, tight, spdv = 1) {
+    const t0 = c + Math.round(4 + 2 * spdv), len = 8;
+    B.spike(c); B.block(t0, 1.7, len, 2.5); B.spike(t0 + len + 1); return t0 + len + Math.round(5 + 3 * spdv);
+  },
+  roofStep(B, c, tight, spdv = 1) {
+    const r0 = c + Math.round(4 + 2 * spdv), len = 5;
+    B.block(c, 0, 2, 1); B.block(r0, 1.7, len, 0.6); for (let i = 0; i < len; i++) B.spike(r0 + i, 2.3);
+    B.spike(r0 + len + 1); B.spike(r0 + len + 2); return r0 + len + Math.round(6 + 3 * spdv);
+  },
+  // --- vehicle variety ---
+  shipSpikes(B, c, tight, n = 5) {
+    B.portal(c, 'ship'); let x = c + 8;
+    for (let k = 0; k < n; k++) { const y = k % 2 ? 6 : 2.5; B.block(x, y, 2, 1.5); x += 7; }
+    for (let i = c + 6; i < x; i++) { B.spike(i); B.spike(i, CEIL - 1, true); }
+    exitToCube(B, x + 2); return x + 12;
+  },
+  ufoSteps(B, c, tight, n = 5) {
+    B.portal(c, 'ufo'); let x = c + 8;
+    for (let k = 0; k < n; k++) { B.block(x, 0, 2, k % 2 ? 3 : 1.5); B.block(x + 4, k % 2 ? 7 : 8, 2, CEIL - (k % 2 ? 7 : 8)); x += 8; }
+    exitToCube(B, x + 2); return x + 12;
+  },
+  ballBlocks(B, c, tight, n = 6, sp = 8) {
+    B.portal(c, 'ball'); let x = c + 7;
+    for (let i = 0; i < n; i++) { if (i % 2 === 0) B.block(x, 0, 2, 2); else B.block(x, CEIL - 2, 2, 2); x += sp; }
+    exitToCube(B, x + 1); return x + 12;
+  },
   // ['coin', pattern, dx, y, ...pattern args]: a pattern with a gold bolt hidden in it
   coin(B, c, tight, name, dx, y, ...args) { const n = PATTERNS[name](B, c, tight, ...args); B.coin(c + dx, y); return n; },
 };
@@ -248,8 +289,8 @@ const LEVEL_DEFS = [
     song: { bpm: 120, root: 60, prog: [0, 5, 8, 7],
       lead:  [12,-1,-1,19,-1,-1,24,-1,19,-1,12,-1,7,-1,12,-1],
       lead2: [19,-1,-1,24,-1,-1,19,-1,12,-1,19,-1,24,-1,-1,-1] },
-    seq: ['s1','s1',['coin','s2',0.5,2.6],'step','s1','s2','stairs','s1',['coin','pad',1.5,4],'s2','s3','hop','s1',
-          ['coin','orb',4,4.4],'s2','stairs','s3','pad','s1','s2'],
+    seq: ['hop','spikeBox',['coin','s2',0.5,2.6],'stairs','boxRow','pad','zig','s3',['coin','pad',1.5,4],'orb','tower',
+          'rh1','ledge',['coin','orb',4,4.4],'s1','gapRun','step','s2','hop','zig'],
   },
   {
     id: 'ember', name: 'Ember Run', diff: 'Easy', stars: 1,
@@ -257,8 +298,9 @@ const LEVEL_DEFS = [
     song: { bpm: 128, root: 57, prog: [0, 8, 3, 10],
       lead:  [12,-1,19,-1,24,-1,19,12,-1,12,19,-1,24,19,-1,7],
       lead2: [12,-1,12,19,-1,24,-1,19,12,-1,7,-1,12,-1,19,-1] },
-    seq: ['s1','s1','s2','s1','step','s2',['coin','s3',1,2.6],'hop','stairs','pad','s2','plat','s3','pad','orb',
-          'dbl','s2',['coin','tri',10,4.6],'s3','s1','hop','s2','stairs',['coin','orb',4,4.4],'s3','pad','s1','s2'],
+    seq: ['stairs','spikeBox','zig','hop','gapRun','tower',['coin','s3',1,2.6],'step','s2','orb','pad','ledge','s1',
+          'rh1','boxRow','s3','step',['coin','tri',10,4.6],'gapRun','s2','zig','tower','stairs',['coin','orb',4,4.4],
+          'ledge','hop','s3','pad'],
   },
   {
     id: 'night', name: 'Night Shift', diff: 'Normal', stars: 2,
@@ -266,9 +308,9 @@ const LEVEL_DEFS = [
     song: { bpm: 136, root: 55, prog: [0, 10, 8, 7],
       lead:  [12,19,-1,12,24,-1,19,-1,12,19,-1,24,-1,19,12,-1],
       lead2: [24,-1,19,-1,12,-1,19,24,-1,19,-1,12,7,-1,12,-1] },
-    seq: ['s2','s3','dbl','stairs','pad','orb',['coin','ship',29,5.4,[3,4,5,4,3,2.5,3.5,5,6,5,4],4,6],
-          's3','plat','tri',['coin','orb',4,4.4],'pad','hop','s3',['ship',[4,5.5,7,6,4.5,3,4,6,7,5.5,4],4,6],
-          'dbl','stairs','s3',['coin','padHigh',8,5.2],'s2','hop','pad','s3'],
+    seq: ['zig','dbl','ledge','s1','stairs','orbChain',['coin','ship',29,5.4,[3,4,5,4,3,2.5,3.5,5,6,5,4],4,6],'orb',
+          'pad','plat',['coin','orb',4,4.4],'gapRun','boxRow','hop',['ship',[4,5.5,7,6,4.5,3,4,6,7,5.5,4],4,6],'s3',
+          'tower','rise',['coin','padHigh',8,5.2],'step','spikeBox','rh1','s2'],
   },
   {
     id: 'overdrive', name: 'Overdrive', diff: 'Medium', stars: 2,
@@ -276,8 +318,9 @@ const LEVEL_DEFS = [
     song: { bpm: 140, root: 59, prog: [0, 8, 10, 7],
       lead:  [12,19,24,19,12,-1,24,-1,19,24,27,24,19,-1,12,-1],
       lead2: [24,-1,19,-1,24,27,24,-1,19,-1,12,-1,19,24,-1,-1] },
-    seq: ['s2','s3',['coin','padHigh',8,5.2],'dbl','climb','s3','orb','pit','hopPad',['ufo',[3,5,6.5,5,3,2.5,4,6,7,6,4.5,3],4,6],
-          'stairs','padHigh','s3',['coin','ceilSpikes',4,1.6],'orb','hop','grav','s2','tri','pit',['coin','orb',4,4.4],'s3'],
+    seq: ['orb','s1',['coin','padHigh',8,5.2],'boxRow','gapRun','stairs','pad','hop','hopPad',
+          ['ufo',[3,5,6.5,5,3,2.5,4,6,7,6,4.5,3],4,6],'padBlock','s2','dbl',['coin','ceilSpikes',4,1.6],'rh1','ledge',
+          'grav','zig','hopOrb','rise',['coin','orb',4,4.4],'plat'],
   },
   {
     id: 'redline', name: 'Redline', diff: 'Hard', stars: 3, tight: true,
@@ -285,11 +328,10 @@ const LEVEL_DEFS = [
     song: { bpm: 150, root: 52, prog: [0, 0, 8, 10],
       lead:  [12,12,19,-1,24,19,12,-1,12,19,24,27,24,19,12,7],
       lead2: [24,-1,24,19,-1,19,12,-1,24,-1,27,24,19,-1,12,-1] },
-    seq: ['s1','s1','s2','s3','dbl','hop','s2','stairs',['coin','orb',4,4.4],'pad','s3','tri','plat','orb',
-          ['ship',[2.5,4,5.5,4,2.5,4,6,7.5,6,4,2.5],3.4,5],
-          's3','s3','dbl','hop',['coin','hopOrb',2.5,3],'s2','tri','pad','s3','plat','s2',['ball',6,7],
-          ['ship',[3,5,7,7.5,6,4,2.5,4,6,7,5,3],3.4,5],
-          's3','dbl',['coin','padHigh',8,5.2],'s1','s1','s2','tri','s3'],
+    seq: ['rh2','hop','spikeBox','pit','zig','s3','tri','pad',['coin','orb',4,4.4],'padHigh','orbChain','orb',
+          'ceilSpikes','gapRun',['ship',[2.5,4,5.5,4,2.5,4,6,7.5,6,4,2.5],3.4,5],'padBlock','boxRow','rise','step',
+          ['coin','hopOrb',2.5,3],'rh1','s2','plat','ledge','tower','hopOrb',['ball',6,7],['shipSpikes',5],'stairs','s1',
+          ['coin','padHigh',8,5.2],'climb','dbl','step','ledge','tower'],
   },
   {
     id: 'static', name: 'Static', diff: 'Hard', stars: 3, tight: true,
@@ -297,9 +339,9 @@ const LEVEL_DEFS = [
     song: { bpm: 146, root: 50, prog: [0, 3, 8, 10],
       lead:  [12,-1,24,12,-1,19,-1,24,12,-1,27,-1,24,19,12,-1],
       lead2: [24,24,-1,19,-1,12,19,-1,24,-1,19,-1,27,24,-1,19] },
-    seq: ['s1','s2','s3','ceilSpikes','dbl','pit',['coin','orb',4,4.4],'padHigh','s3','s1','s1','s2','stairs','climb','dbl',
-          ['wave',[3,4.5,6,4.5,3,4.5,6,7.5,6,4.5,3],3,6],'s3','pit','warp',['coin','ceilSpikes',4,1.6],'s2','s2',
-          ['spider',6,7],'padHigh','tri','dbl',['coin','hopOrb',2.5,3],'s3'],
+    seq: ['s3','orb','hopOrb','rh2','s2','plat',['coin','orb',4,4.4],'gapRun','tower','ceilSpikes','hop','pad',
+          'padBlock','boxRow','orbChain',['wave',[3,4.5,6,4.5,3,4.5,6,7.5,6,4.5,3],3,6],'rise','climb','warp',
+          ['coin','ceilSpikes',4,1.6],'zig','tri',['spider',6,7],'s1','pit','step',['coin','hopOrb',2.5,3],'ledge'],
   },
   {
     id: 'thunderhead', name: 'Thunderhead', diff: 'Harder', stars: 4, tight: true,
@@ -307,10 +349,10 @@ const LEVEL_DEFS = [
     song: { bpm: 158, root: 53, prog: [0, 10, 8, 10],
       lead:  [12,24,19,24,12,24,19,27,12,24,19,24,31,27,24,19],
       lead2: [24,-1,27,24,19,-1,24,-1,19,-1,12,19,24,-1,27,-1] },
-    seq: ['s2','s3','dbl','pit','s1','s1','s1',['coin','orb',4,4.4],'ceilSpikes','padHigh','climb','s3',
-          ['ship',[2.5,4.5,6.5,8,6.5,4.5,2.5,4,6,8,6,4,2.5],3.2,5],
-          ['spd',1.25],'dbl','orb','pit','s3','s3','hop',['coin','grav',11,7.2],'tri','padHigh','s2','s1','s1',
-          ['ufo',[4,6,7.5,6,4,2.5,4.5,6.5,7.5,6,3.5],3.6,5],['spd',1],'s3','dbl',['coin','dropOrb',3,4.6],'s3'],
+    seq: ['hopOrb','boxRow','orbChain','tri','s3','s2','climb',['coin','orb',4,4.4],'hop','ledge','gapRun','rh1',
+          ['ship',[2.5,4.5,6.5,8,6.5,4.5,2.5,4,6,8,6,4,2.5],3.2,5],['spd',1.25],'orb','rise','spikeBox','rh2','tower',
+          'plat',['coin','grav',11,7.2],'padBlock','s1','padHigh','ceilSpikes','zig',
+          ['ufo',[4,6,7.5,6,4,2.5,4.5,6.5,7.5,6,3.5],3.6,5],['spd',1],'pit','pad',['coin','dropOrb',3,4.6],'step'],
   },
   {
     id: 'afterburn', name: 'Afterburn', diff: 'Insane', stars: 5, tight: true,
@@ -318,11 +360,11 @@ const LEVEL_DEFS = [
     song: { bpm: 170, root: 52, prog: [0, 8, 3, 10],
       lead:  [12,19,24,31,24,19,12,19,24,31,36,31,24,19,12,7],
       lead2: [24,-1,24,27,-1,27,31,-1,24,-1,19,24,-1,19,12,-1] },
-    seq: [['spd',1.25],'s1','s1','s2','s1','s3','dbl','pit','ceilSpikes',['coin','orb',4,4.4],'padHigh','dbl','climb','s3','s2',
-          ['wave',[2.5,4.5,6.5,8,6,4,2.5,4.5,6.5,8,6,3.5,2.5],2.6,5],
-          'pit','orb','dbl','grav',['ball',8,6],'s1','s1','s2',['coin','padHigh',8,5.2],'tri','flipPad','hop','pit',
-          ['spd',1.5],['ship',[3,5.5,8,5.5,3,5,7,8,6,3.5,2.5,5,7.5],3,6],['spd',1.25],
-          's3','dbl',['coin','hopOrb',2.5,3],'pit','s2','s3'],
+    seq: [['spd',1.25],'ledge','plat','s1','rh2','padHigh','pad','spikeBox','pit',['coin','orb',4,4.4],'gapRun','step',
+          'stairs','climb','padBlock',['wave',[2.5,4.5,6.5,8,6,4,2.5,4.5,6.5,8,6,3.5,2.5],2.6,5],'zig','rise','boxRow',
+          'grav',['ballBlocks',8],'tower','rh1','s2',['coin','padHigh',8,5.2],'orb','flipPad','tri','hopOrb',['spd',1.5],
+          ['ship',[3,5.5,8,5.5,3,5,7,8,6,3.5,2.5,5,7.5],3,6],['spd',1.25],'dbl','hop',['coin','hopOrb',2.5,3],
+          'ceilSpikes','orbChain','s3'],
   },
   {
     id: 'gearbox', name: 'Gearbox', diff: 'Insane', stars: 5, tight: true,
@@ -330,9 +372,10 @@ const LEVEL_DEFS = [
     song: { bpm: 164, root: 49, prog: [0, 3, 10, 8],
       lead:  [12,-1,15,19,-1,24,19,15,12,-1,15,19,24,27,24,-1],
       lead2: [24,27,24,19,15,-1,12,-1,24,-1,19,-1,15,19,12,-1] },
-    seq: ['s2','s3',['spd',1.25],'dbl','orb',['ball',8,6],'pit','grav',['coin','padHigh',8,5.2],
-          ['ufo',[3,5,7,5,3,4,6,7.5,5.5,3.5],3.4,5],'warp','s3','dbl','mini','s1','s2','s1','dbl','big',
-          ['coin','hopOrb',2.5,3],['spider',8,5],'flipPad','climb',['spd',1.5],'s3','s2',['coin','dropOrb',3,4.6],'tri','s3'],
+    seq: ['padHigh','stairs',['spd',1.25],'orb','zig',['ballBlocks',8],'tri','grav',['coin','padHigh',8,5.2],
+          ['ufo',[3,5,7,5,3,4,6,7.5,5.5,3.5],3.4,5],'warp','rise','s1','mini','s1','s2','s1','dbl','big',
+          ['coin','hopOrb',2.5,3],['spider',8,5],'flipPad','rh2',['spd',1.5],'padBlock','tower',['coin','dropOrb',3,4.6],
+          'orbChain','s3'],
   },
   {
     id: 'overheat', name: 'Overheat', diff: 'Insane', stars: 6, tight: true,
@@ -340,10 +383,11 @@ const LEVEL_DEFS = [
     song: { bpm: 172, root: 54, prog: [0, 8, 10, 3],
       lead:  [12,19,24,19,27,24,19,24,12,19,24,31,27,24,19,15],
       lead2: [24,-1,27,-1,31,-1,27,24,19,-1,24,-1,19,15,12,-1] },
-    seq: [['spd',1.25],'s1','s2','s3','pit',['wave',[3,5,7,5,3,5,7,8,6,4,2.5,4.5],2.6,5],'dbl',['coin','orb',4,4.4],
-          ['spider',8,5],'s3','grav','hopPad','flipPad',['spd',1.5],['ship',[4,6.5,8,6,3.5,2.5,5,7.5,6,3.5],3,6],['spd',1.25],
-          'mini','s2','s1','s2','big',['coin','padHigh',8,5.2],['ball',10,6],'pit','dbl',
-          ['wave',[2.5,4,5.5,7,8.5,7,5.5,4,2.5,4,5.5,7],2.4,5],['coin','hopOrb',2.5,3],'s3','dbl','s3'],
+    seq: [['spd',1.25],'orb','stairs','tri','boxRow',['wave',[3,5,7,5,3,5,7,8,6,4,2.5,4.5],2.6,5],'rise',
+          ['coin','orb',4,4.4],['spider',8,5],'s1','grav','hopPad','flipPad',['spd',1.5],
+          ['ship',[4,6.5,8,6,3.5,2.5,5,7.5,6,3.5],3,6],['spd',1.25],'mini','s2','s1','s2','big',['coin','padHigh',8,5.2],
+          ['ballBlocks',10],'climb','orbChain',['wave',[2.5,4,5.5,7,8.5,7,5.5,4,2.5,4,5.5,7],2.4,5],
+          ['coin','hopOrb',2.5,3],'zig','ledge','padBlock'],
   },
   {
     id: 'redzone', name: 'Red Zone', diff: 'Extreme', stars: 7, tight: true,
@@ -351,10 +395,11 @@ const LEVEL_DEFS = [
     song: { bpm: 180, root: 50, prog: [0, 1, 8, 7],
       lead:  [12,13,19,12,24,19,13,12,24,25,24,19,13,12,7,12],
       lead2: [24,-1,25,24,19,-1,13,-1,24,25,31,25,24,19,13,-1] },
-    seq: [['spd',1.5],'s1','s2','dbl','s3',['ufo',[3,5,7,5,3,5,7,8,6,4],3.2,5],'s3','grav',
-          ['coin','orb',4,4.4],['spider',10,5],'warp','dbl',['spd',1.25],['wave',[2.5,4.5,6.5,8.5,6.5,4.5,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.3,5],
-          'mini','s1','s1','s2','dbl','big',['ball',10,6],['coin','flipPad',9,8.2],['spd',1.5],'s3','s2',
-          ['ship',[3,5.5,8,5.5,3,2.5,5,7.5,8,5.5,3],2.8,6],['coin','dropOrb',3,4.6],'s3','dbl','s3'],
+    seq: [['spd',1.5],'orbChain','zig','pit','step',['ufo',[3,5,7,5,3,5,7,8,6,4],3.2,5],'padHigh','grav',
+          ['coin','orb',4,4.4],['spider',10,5],'warp','stairs',['spd',1.25],
+          ['wave',[2.5,4.5,6.5,8.5,6.5,4.5,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.3,5],'mini','s1','s1','s2','dbl','big',
+          ['ballBlocks',10],['coin','flipPad',9,8.2],['spd',1.5],'orb','padBlock',
+          ['ship',[3,5.5,8,5.5,3,2.5,5,7.5,8,5.5,3],2.8,6],['coin','dropOrb',3,4.6],'spikeBox','boxRow','plat'],
   },
   {
     id: 'totalloss', name: 'Total Loss', diff: 'Extreme', stars: 7, tight: true,
@@ -362,29 +407,33 @@ const LEVEL_DEFS = [
     song: { bpm: 188, root: 47, prog: [0, 8, 3, 1],
       lead:  [12,15,19,24,27,24,19,15,12,15,19,24,31,27,24,19],
       lead2: [24,-1,27,24,-1,19,15,-1,24,27,31,27,24,-1,19,-1] },
-    seq: [['spd',1.5],'s2','s3','dbl','s3',['coin','orb',4,4.4],['wave',[3,5,7,8.5,7,5,3,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.2,5],
-          ['spd',1.25],['spider',12,5],'grav','flipPad','hopPad',['ball',12,6],['coin','padHigh',8,5.2],
-          ['ufo',[3,5.5,8,6,3.5,2.5,5,7.5,8,5.5,3],3,5],'mini','s1','s2','s1','dbl','s1','big',['spd',1.5],
-          ['ship',[2.5,5,7.5,8,5.5,3,2.5,5,7.5,5,2.5],2.7,6],'warp','pit',['coin','dropOrb',3,4.6],
-          ['wave',[2.5,4,5.5,7,8.5,7,5.5,4,2.5,4,5.5,7,8.5],2.1,5],'dbl','s3','pit','s3'],
+    seq: [['spd',1.5],'rh2','rise','s3','padBlock',['coin','orb',4,4.4],
+          ['wave',[3,5,7,8.5,7,5,3,2.5,4.5,6.5,8.5,6.5,4.5,2.5],2.2,5],['spd',1.25],['spider',12,5],'grav','flipPad',
+          'hopPad',['ballBlocks',12],['coin','padHigh',8,5.2],['ufo',[3,5.5,8,6,3.5,2.5,5,7.5,8,5.5,3],3,5],'mini','s1',
+          's2','s1','dbl','s1','big',['spd',1.5],['ship',[2.5,5,7.5,8,5.5,3,2.5,5,7.5,5,2.5],2.7,6],'warp','orbChain',
+          ['coin','dropOrb',3,4.6],['wave',[2.5,4,5.5,7,8.5,7,5.5,4,2.5,4,5.5,7,8.5],2.1,5],'zig','rh1','ledge','plat'],
   },
 ];
 
 // patterns that end in another vehicle or change settings (not plain cube running)
-const NOT_CUBE = ['ship', 'ufo', 'wave', 'ball', 'spider', 'grav', 'flipPad', 'spd', 'big', 'mini'];
+const NOT_CUBE = ['ship', 'ufo', 'wave', 'ball', 'spider', 'grav', 'flipPad', 'spd', 'big', 'mini', 'shipSpikes', 'ufoSteps', 'ballBlocks'];
+// the "don't hold jump" pieces take turns so you don't see the same roof over and over
+const ANTI_HOLD = ['roof', 'tunnel', 'roofStep'];
 function buildLevel(def) {
   const B = makeBuilder();
-  let c = 20, spdv = 1;
+  let c = 20, spdv = 1, ah = def.id.length % ANTI_HOLD.length; PAT_SPD = 1;
   const gap = def.stars <= 1 ? 32 : def.stars <= 3 ? 22 : 16;   // most blocks allowed between low roofs (so you can't just hold jump)
   c = PATTERNS.roof(B, c, !!def.tight, 1); let lastRoof = c;    // every level opens with a low roof
   for (const item of def.seq) {
     const name = Array.isArray(item) ? (item[0] === 'coin' ? item[1] : item[0]) : item;
+    PAT_SPD = spdv;
     if (Array.isArray(item)) { const [n, ...args] = item; c = PATTERNS[n](B, c, !!def.tight, ...args); }
     else c = PATTERNS[item](B, c, !!def.tight);
     if (name === 'spd') spdv = item[1];
     if (NOT_CUBE.includes(name)) { lastRoof = c; continue; }
-    if (c - lastRoof >= gap) { c = PATTERNS.roof(B, c, !!def.tight, spdv); lastRoof = c; }
+    if (c - lastRoof >= gap) { c = PATTERNS[ANTI_HOLD[ah++ % ANTI_HOLD.length]](B, c, !!def.tight, spdv); lastRoof = c; }
   }
+  PAT_SPD = 1;
   B.objs.sort((a, b) => a.x - b.x);
   const coins = [];
   B.objs.forEach((o, i) => { if (o.t === 'c') coins.push(i); });
@@ -1576,7 +1625,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 124;
+const NH_BUILD = 125;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
