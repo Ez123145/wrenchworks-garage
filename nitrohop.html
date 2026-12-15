@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V123</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V124</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
@@ -1576,7 +1576,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 123;
+const NH_BUILD = 124;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
@@ -1588,7 +1588,7 @@ async function nhCheckVersion() {
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
     d.innerHTML = '<span>🆕 Version ' + m[1] + ' of Nitro Hop is out!</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
-    d.querySelector('button').onclick = async () => { try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {} location.reload(); };
+    d.querySelector('button').onclick = async()=>{const bt=d.querySelector('button');bt.textContent='UPDATING…';bt.disabled=true;try{await fetch(location.pathname,{cache:'reload'});}catch(e){}try{const sw=navigator.serviceWorker;const reg=sw&&await sw.getRegistration();if(reg){await reg.update();const nw=reg.installing||reg.waiting;if(nw&&sw.controller)await new Promise(ok=>{const t=setTimeout(ok,4000);sw.addEventListener('controllerchange',()=>{clearTimeout(t);ok();},{once:true});});}}catch(e){}location.reload();};
     document.body.appendChild(d);
   } catch (e) {}
 }
