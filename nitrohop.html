@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V128</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V129</div>
   <div id="practiceTag" class="small" style="display:none;margin:-4px 0 8px;color:#33e07a;font-weight:800">🏁 PRACTICE MODE IS ON (turn it off in ⚙ Settings)</div>
   <div class="cards" id="cards"></div>
   <div class="row">
@@ -1624,7 +1624,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 128;
+const NH_BUILD = 129;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
