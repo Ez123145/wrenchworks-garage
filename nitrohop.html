@@ -49,7 +49,7 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V126</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V127</div>
   <div id="practiceTag" class="small" style="display:none;margin:-4px 0 8px;color:#33e07a;font-weight:800">🏁 PRACTICE MODE IS ON (turn it off in ⚙ Settings)</div>
   <div class="cards" id="cards"></div>
   <div class="row">
@@ -249,7 +249,7 @@ const PATTERNS = {
   spikeBox(B, c) { B.block(c, 0, 1, 0.5); B.spike(c, 0.5); B.spike(c + 1); return c + Math.round(8 * patSpd()); },
   boxRow(B, c) { const p = Math.round(5 * patSpd()); for (let k = 0; k < 3; k++) { B.block(c + k * p, 0, 2, 1); B.spike(c + k * p + 3); } return c + 3 * p + 3; },
   orbChain(B, c) { const d = 4 * patSpd(), e = Math.ceil(2 + 2 * d); for (let i = 0; i <= e; i++) B.spike(c + i); B.orb(c + 2, 2.2); B.orb(c + 2 + d, 2.2); B.orb(c + 2 + 2 * d, 2.2); return c + e + 6; },
-  padBlock(B, c) { c += 2; B.pad(c); for (let i = 2; i <= 5; i++) B.spike(c + i); B.block(c + 6, 0, 5, 2); B.spike(c + 11); B.spike(c + 12); return c + 18; },   // 2-block run-up so you land before the pad
+  padBlock(B, c) { c += 2; B.pad(c); for (let i = 2; i <= 4; i++) B.spike(c + i); B.block(c + 5, 0, 6, 2); B.spike(c + 11); B.spike(c + 12); return c + 18; },   // the pad alone lands you on the block at any speed   // 2-block run-up so you land before the pad
   ledge(B, c) { B.block(c, 0, 6, 1); B.block(c + 2, 2.4, 3, 0.5); B.spike(c + 6); B.spike(c + 7); return c + 13; },
   // --- "don't hold jump" pieces (rotated so it's not always the same roof) ---
   tunnel(B, c, tight, spdv = 1) {
@@ -1624,7 +1624,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 126;
+const NH_BUILD = 127;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
