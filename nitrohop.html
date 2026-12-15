@@ -49,11 +49,11 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V125</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V126</div>
+  <div id="practiceTag" class="small" style="display:none;margin:-4px 0 8px;color:#33e07a;font-weight:800">🏁 PRACTICE MODE IS ON (turn it off in ⚙ Settings)</div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
-    <button id="btnPractice" class="alt toggle">Practice Mode: OFF</button>
     <button id="btnGarage">🎨 GARAGE · SKINS</button>
     <button id="btnGuide" class="alt">📖 GUIDE</button>
     <button id="btnSettings" class="alt">⚙ SETTINGS</button>
@@ -702,7 +702,7 @@ function setMuted(m) {
 // ---------- game state ----------
 const ORDER = ['lowgear', 'ember', 'night', 'overdrive', 'redline', 'static', 'thunderhead', 'afterburn', 'gearbox', 'overheat', 'redzone', 'totalloss'];
 const LEVELS = ORDER.map(id => ({ def: LEVEL_DEFS.find(d => d.id === id), built: null }));
-let lv = null, lvIdx = 0, state = 'menu', practice = false;
+let lv = null, lvIdx = 0, state = 'menu', practice = !!save.practice;
 let P = newPlayer(), attempts = 1, jumps = 0, runTime = 0, deadT = 0, shakeT = 0;
 let checkpoints = [], particles = [], camY = 0, menuScroll = 0, waveTrail = [];
 let held = false, pressT = -9, simT = 0;
@@ -871,6 +871,8 @@ function buildSettings() {
   const tog = (key, label, def) => { const on = save[key] == null ? def : save[key];
     return `<div style="display:flex;align-items:center;gap:12px;margin:8px 0"><span style="flex:1;font-weight:700">${label}</span><button class="${on ? 'toggle on' : 'alt'}" data-tog="${key}" style="min-width:90px;padding:8px 12px;font-size:14px">${on ? 'ON' : 'OFF'}</button></div>`; };
   box.innerHTML =
+    card('🏁 Practice Mode', tog('practice', 'Practice Mode (place checkpoints, no music, progress saves as practice %)', false) +
+      `<div class="small" style="margin-top:4px">While it's ON, press <b>${keyName(keysFor('place')[0])}</b> to drop a checkpoint and <b>${keyName(keysFor('remove')[0])}</b> to remove one. Gold bolts don't save in practice.</div>`) +
     card('🎮 Controls', keyRows + `<div class="small" style="margin-top:8px">Click a box, then press the key you want. Click and tap on the screen always jump too.</div>
       <div style="margin-top:10px"><button class="alt" data-act="resetKeys" style="padding:8px 14px;font-size:14px">↺ Reset controls</button></div>`) +
     card('🔊 Sound', slider('musicVol', 'Music') + slider('sfxVol', 'Sound effects') + tog('muted', 'Mute everything', false)) +
@@ -887,8 +889,9 @@ document.getElementById('settings').addEventListener('click', e => {
   const t = e.target.closest('[data-bind],[data-tog],[data-act]'); if (!t) return;
   if (t.dataset.bind) { const [a, i] = t.dataset.bind.split(':'); rebinding = [a, +i]; buildSettings(); return; }
   if (t.dataset.tog) {
-    const k = t.dataset.tog, def = k === 'muted' ? false : true, cur = save[k] == null ? def : save[k];
+    const k = t.dataset.tog, def = (k === 'muted' || k === 'practice') ? false : true, cur = save[k] == null ? def : save[k];
     if (k === 'muted') setMuted(!cur); else { save[k] = !cur; persist(); }
+    if (k === 'practice') { practice = !!save.practice; syncPracticeTag(); }
     buildSettings(); return;
   }
   if (t.dataset.act === 'unlockBot') {
@@ -926,14 +929,10 @@ document.getElementById('btnMenu').onclick = toMenu;
 document.getElementById('btnMenu2').onclick = toMenu;
 document.getElementById('btnReplay').onclick = () => startLevel(lvIdx);
 document.getElementById('btnNext').onclick = () => startLevel(Math.min(lvIdx + 1, LEVELS.length - 1));
-document.getElementById('btnPractice').onclick = () => {
-  practice = !practice;
-  const b = document.getElementById('btnPractice');
-  b.textContent = 'Practice Mode: ' + (practice ? 'ON' : 'OFF');
-  b.classList.toggle('on', practice);
-};
 
+function syncPracticeTag() { const el = document.getElementById('practiceTag'); if (el) el.style.display = practice ? '' : 'none'; }
 function buildMenu() {
+  syncPracticeTag();
   const cards = document.getElementById('cards'); cards.innerHTML = '';
   LEVELS.forEach((L, i) => {
     const d = L.def, b = bestOf(d.id);
@@ -1625,7 +1624,7 @@ function drawHUD(main) {
 </script>
 <script>
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 125;
+const NH_BUILD = 126;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
