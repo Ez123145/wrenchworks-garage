@@ -49,14 +49,16 @@
 
 <div id="menu" class="overlay">
   <h1>NITRO <i>HOP</i></h1>
-  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V129</div>
+  <div class="sub">A WRENCHWORKS GARAGE GAME · GAME BY EZRA STRICKLAND · V130</div>
   <div id="practiceTag" class="small" style="display:none;margin:-4px 0 8px;color:#33e07a;font-weight:800">🏁 PRACTICE MODE IS ON (turn it off in ⚙ Settings)</div>
+  <div id="acctChip" class="small" style="margin:-4px 0 8px;font-weight:700"></div>
   <div class="cards" id="cards"></div>
   <div class="row">
     <a href="./index.html" style="text-decoration:none"><button type="button" class="alt">◀ WRENCHWORKS MENU</button></a>
     <button id="btnGarage">🎨 GARAGE · SKINS</button>
     <button id="btnGuide" class="alt">📖 GUIDE</button>
     <button id="btnSettings" class="alt">⚙ SETTINGS</button>
+    <button id="btnAccount" class="alt">☁ ACCOUNT</button>
   </div>
   <div class="help">
     <span id="helpKeys"></span>
@@ -77,6 +79,12 @@
   <div class="row"><button id="btnGuideBack">◀ BACK TO LEVELS</button></div>
 </div>
 
+<div id="account" class="overlay hidden">
+  <h1>☁ <i>ACCOUNT</i></h1>
+  <div class="sub">SYNC NITRO HOP ACROSS YOUR DEVICES</div>
+  <div id="acctBody" style="background:#14181e;border:2px solid #2c3642;border-radius:16px;padding:18px;margin:12px auto;max-width:520px;width:94%;text-align:center"></div>
+  <div class="row"><button id="btnAccountBack">◀ BACK TO LEVELS</button></div>
+</div>
 <div id="settings" class="overlay hidden" style="justify-content:flex-start">
   <h1 style="font-size:40px" id="settingsTitle">⚙ <i>SETTINGS</i></h1>
   <div class="sub">CONTROLS · SOUND · VISUALS</div>
@@ -1623,8 +1631,120 @@ function drawHUD(main) {
 }
 </script>
 <script>
+/* ===== ☁ Account sync inside Nitro Hop =====
+   Same account and same online save as WrenchWorks / Street Tuners (Firebase, saves/<uid>).
+   The save format matches the main game exactly, so both pages stay in step. */
+(function () {
+  const WW_FIREBASE = { apiKey: 'AIzaSyBLSFAbu-BXlxPEiqY0nCQnyPgBT0G5494', authDomain: 'wrenchworks-garage-7d0aa.firebaseapp.com', projectId: 'wrenchworks-garage-7d0aa', storageBucket: 'wrenchworks-garage-7d0aa.firebasestorage.app', messagingSenderId: '478280012891', appId: '1:478280012891:web:e9cba3300afe58ab8c1b7e' };
+  const SKIP = new Set(['wwFriendId', 'wwAcctUid', 'wwNetLocal', 'wwAcctSeen', 'wwSyncBase', 'wwSyncHash', 'wwSyncDirty', 'wwCloudOn', 'wwSaveBackup', 'wwSaveBackupAt', 'wwLocalAt', 'wwSaveHist']);
+  const EXTRA = new Set(['nitrohop_v1']), KEEP_IF_MISSING = new Set(['nitrohop_v1', 'wwgn-save']);
+  const isSave = k => (/^ww/i.test(k) || EXTRA.has(k)) && !SKIP.has(k);
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: k => { try { localStorage.removeItem(k); } catch (e) {} } };
+  function snapshot() { const o = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (isSave(k)) o[k] = localStorage.getItem(k); } } catch (e) {} return o; }
+  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + s.length; }
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function pack(obj) { const raw = new TextEncoder().encode(JSON.stringify({ v: 1, at: Date.now(), d: obj }));
+    if (window.CompressionStream) { const cs = new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip')); return 'WW1:' + b64(new Uint8Array(await new Response(cs).arrayBuffer())); }
+    return 'WW0:' + b64(raw); }
+  async function unpack(code) { const m = String(code || '').trim().replace(/\s+/g, '').match(/^WW([01]):(.+)$/); if (!m) throw new Error('bad save');
+    let bytes = unb64(m[2]); if (m[1] === '1') { const ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')); bytes = new Uint8Array(await new Response(ds).arrayBuffer()); }
+    const o = JSON.parse(new TextDecoder().decode(bytes)); if (!o || o.v !== 1 || typeof o.d !== 'object') throw new Error('bad save'); return o; }
+  function applySave(d) {   // same as the main game: back up, then replace this device's save with the online one
+    const cur = snapshot(); if (Object.keys(cur).length) { LS.set('wwSaveBackup', JSON.stringify(cur)); LS.set('wwSaveBackupAt', String(Date.now())); }
+    Object.keys(cur).forEach(k => { if (KEEP_IF_MISSING.has(k) && !(k in d)) return; LS.del(k); });
+    for (const k in d) if (isSave(k)) LS.set(k, d[k]);
+  }
+  const dirty = () => !!LS.get('wwSyncDirty') || hashStr(JSON.stringify(snapshot())) !== LS.get('wwSyncHash');
+  // a device that never synced and has no real progress yet just takes the online save, no question
+  function localEmpty() {
+    if (LS.get('wwSyncBase')) return false;
+    const snap = snapshot();
+    if (Object.keys(snap).some(k => k !== 'nitrohop_v1')) return false;
+    try { const nh = JSON.parse(snap.nitrohop_v1 || '{}'); return !Object.values(nh.best || {}).some(b => b && (b.n > 0 || b.p > 0 || (b.bolts && b.bolts.length))); } catch (e) { return false; }
+  }
+  const FB = { user: null, ready: null, busy: false, last: 0, msg: '',
+    load() { if (this.ready) return this.ready;
+      const V = '10.12.2', src = n => 'https://www.gstatic.com/firebasejs/' + V + '/' + n + '.js';
+      const add = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('Could not reach the save server. Check your internet.')); document.head.appendChild(s); });
+      return this.ready = add(src('firebase-app-compat')).then(() => Promise.all([add(src('firebase-auth-compat')), add(src('firebase-firestore-compat'))])).then(() => {
+        if (!firebase.apps.length) firebase.initializeApp(WW_FIREBASE); this.auth = firebase.auth(); this.db = firebase.firestore();
+        return new Promise(ok => { let first = true; this.auth.onAuthStateChanged(u => { this.user = u; if (u) { LS.set('wwCloudOn', '1'); LS.set('wwAcctUid', u.uid); this.sync('open').catch(() => {}); } render(); if (first) { first = false; ok(); } }); });
+      }); },
+    doc() { return this.db.collection('saves').doc(this.user.uid); },
+    async upload() {
+      if (window.nhOutdatedFlag) throw new Error('A newer version is out. Tap UPDATE first so your save stays safe.');
+      const snap = snapshot(), code = await pack(snap), at = Date.now();
+      if (code.length > 900000) throw new Error('Your save is too big to sync.');
+      try { await this.doc().set({ code, at, game: 'WrenchWorks Garage', v: 71 }, { merge: false }); }
+      catch (e) { if (/permission/i.test(String(e && (e.code || e.message)))) await this.doc().set({ code, at, game: 'WrenchWorks Garage' }); else throw e; }
+      LS.set('wwSyncBase', String(at)); LS.set('wwSyncHash', hashStr(JSON.stringify(snap))); LS.del('wwSyncDirty'); this.last = Date.now();
+    },
+    async sync(mode) {   // mode: 'quiet' (never ask), 'ask' (button press)
+      if (!this.user || this.busy) return; this.busy = true; render();
+      try {
+        const snap = await this.doc().get(), cloud = snap.exists ? snap.data() : null, base = +LS.get('wwSyncBase') || 0, d = dirty();
+        if (cloud && cloud.at > base) {
+          let useCloud = true;
+          if (d && !localEmpty()) { if (mode === 'quiet') { this.msg = '⚠ Online save is newer. Open ☁ Account to choose.'; return; } useCloud = await choose(cloud.at); }
+          if (useCloud) { const o = await unpack(cloud.code); applySave(o.d); LS.set('wwSyncBase', String(cloud.at)); LS.set('wwSyncHash', hashStr(JSON.stringify(snapshot()))); LS.del('wwSyncDirty'); LS.set('wwLocalAt', String(cloud.at));
+            this.msg = '☁ Loaded your online save.'; render(); setTimeout(() => location.reload(), 500); return; }
+          await this.upload(); this.msg = '☁ Saved this device\'s progress online.'; return;
+        }
+        if (d || !cloud) { await this.upload(); this.msg = '☁ Synced.'; } else { this.last = Date.now(); this.msg = '☁ Up to date.'; }
+      } catch (e) { this.msg = '⚠ ' + (e && e.message || 'Sync failed'); }
+      finally { this.busy = false; render(); }
+    } };
+  window.nhAccount = FB;
+  function choose(cloudAt) {
+    return new Promise(res => {
+      const d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:14px;font-family:Arial,sans-serif';
+      d.innerHTML = '<div style="background:#14181e;border:2px solid #ff8a2b;border-radius:16px;max-width:420px;width:100%;padding:18px;color:#fff"><h3 style="margin:0 0 8px">Which save do you want?</h3><p style="color:#aab6c3;font-size:14px;margin:0 0 10px">Your online save was updated on another device (' + new Date(cloudAt).toLocaleString() + '), and this device has progress too.</p>' +
+        '<button data-c="1" style="display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:2px solid #22c55e;background:#123a22;color:#fff;font:800 15px Arial;cursor:pointer">☁ Use the ONLINE save</button>' +
+        '<button data-c="0" style="display:block;width:100%;margin:6px 0;padding:12px;border-radius:12px;border:2px solid #3a4654;background:#1a2028;color:#fff;font:800 15px Arial;cursor:pointer">📱 Keep THIS device\'s save (and put it online)</button></div>';
+      d.onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; d.remove(); res(b.dataset.c === '1'); };
+      document.body.appendChild(d);
+    });
+  }
+  // ---- UI: menu chip + account panel ----
+  function ago(t) { if (!t) return ''; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; }
+  function render() {
+    const chip = document.getElementById('acctChip'); if (chip) {
+      chip.textContent = FB.busy ? '☁ Syncing…' : FB.user ? '☁ ' + (FB.user.email || 'Signed in') + (FB.msg && FB.msg[0] === '⚠' ? ' · ' + FB.msg : FB.last ? ' · synced ' + ago(FB.last) : '') : '☁ Not signed in: progress only saves on this device';
+      chip.style.color = FB.user ? '#7fd0ff' : '#ffb26b'; }
+    const box = document.getElementById('acctBody'); if (!box || box.closest('.hidden')) return;
+    const b = (id, label, alt) => '<button data-a="' + id + '" class="' + (alt ? 'alt' : '') + '" style="padding:10px 16px;font-size:15px;margin:4px">' + label + '</button>';
+    box.innerHTML = FB.user
+      ? '<p style="margin:0 0 10px">Signed in as <b>' + (FB.user.email || FB.user.displayName || 'your account') + '</b></p><p class="small" style="margin:0 0 12px">Your Nitro Hop levels, gold bolts and skins sync with your WrenchWorks / Street Tuners save. It syncs by itself when you open Nitro Hop, every minute while you play, and when you leave.</p>' +
+        b('sync', FB.busy ? 'Syncing…' : '☁ SYNC NOW') + b('out', 'Sign out', true) + '<p class="small" style="margin-top:10px;color:#9fe7a0">' + (FB.msg || (FB.last ? 'Last synced ' + ago(FB.last) : '')) + '</p>'
+      : '<p class="small" style="margin:0 0 12px">Sign in with the same account you use in WrenchWorks / Street Tuners, and your Nitro Hop progress follows you to every device.</p>' + b('google', 'Sign in with Google') +
+        '<div style="margin:12px auto 0;max-width:320px;text-align:left"><input id="acEmail" type="email" placeholder="Email" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #556;background:#0d1015;color:#fff;font:600 15px Arial"><input id="acPass" type="password" placeholder="Password" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #556;background:#0d1015;color:#fff;font:600 15px Arial"></div>' +
+        b('email', 'Sign in with email', true) + '<p class="small" style="margin-top:8px">New here? Make an account from the WrenchWorks menu → Account.</p><p class="small" style="margin-top:6px;color:#ff9a9a">' + (FB.msg || '') + '</p>';
+  }
+  window.nhAcctRender = render;
+  document.addEventListener('click', async e => {
+    if (e.target.closest('#btnAccount')) { document.getElementById('account').classList.remove('hidden'); document.getElementById('menu').classList.add('hidden'); FB.msg = ''; render(); FB.load().then(render).catch(er => { FB.msg = '⚠ ' + er.message; render(); }); return; }
+    if (e.target.closest('#btnAccountBack')) { document.getElementById('account').classList.add('hidden'); document.getElementById('menu').classList.remove('hidden'); return; }
+    const t = e.target.closest('#acctBody [data-a]'); if (!t) return;
+    try {
+      await FB.load();
+      if (t.dataset.a === 'google') { const p = new firebase.auth.GoogleAuthProvider(); try { await FB.auth.signInWithPopup(p); } catch (er) { if (er && (er.code === 'auth/popup-blocked' || er.code === 'auth/operation-not-supported-in-this-environment')) return FB.auth.signInWithRedirect(p); throw er; } }
+      if (t.dataset.a === 'email') await FB.auth.signInWithEmailAndPassword(document.getElementById('acEmail').value.trim(), document.getElementById('acPass').value);
+      if (t.dataset.a === 'out') { await FB.auth.signOut(); LS.del('wwAcctUid'); FB.msg = 'Signed out.'; }
+      if (t.dataset.a === 'sync') await FB.sync('ask');
+    } catch (er) { FB.msg = '⚠ ' + String(er && er.message || er).replace('Firebase: ', ''); }
+    render();
+  });
+  // auto: connect on open if this device was signed in before; sync every minute when there's new progress, and when leaving
+  if (LS.get('wwCloudOn') || LS.get('wwAcctUid')) FB.load().catch(() => {});
+  setInterval(() => { if (FB.user && dirty()) FB.sync('quiet').catch(() => {}); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!FB.user) return; if (document.hidden) { if (dirty()) FB.sync('quiet').catch(() => {}); } else FB.sync('quiet').catch(() => {}); });
+  addEventListener('load', render);
+})();
+
 /* Update button (same as WrenchWorks / Street Tuners): checks the live sw.js version; if it's newer, shows UPDATE. */
-const NH_BUILD = 129;
+const NH_BUILD = 130;
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 let nhOutdated = false;
 async function nhCheckVersion() {
@@ -1632,7 +1752,7 @@ async function nhCheckVersion() {
     if (!/^https?:/.test(location.protocol) || nhOutdated) return;
     const r = await fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
     const m = (await r.text()).match(/wrenchworks-v(\d+)/); if (!m || +m[1] <= NH_BUILD) return;
-    nhOutdated = true;
+    nhOutdated = true; window.nhOutdatedFlag = true;
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99;background:#14181e;border:2px solid #22c55e;border-radius:14px;padding:10px 14px;color:#fff;font:600 15px Arial,sans-serif;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:94vw';
     d.innerHTML = '<span>🆕 Version ' + m[1] + ' of Nitro Hop is out!</span><button style="font:800 15px Arial;padding:9px 14px;border-radius:10px;border:0;background:#22c55e;color:#06210f;cursor:pointer">UPDATE</button>';
